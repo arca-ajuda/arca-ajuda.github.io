@@ -817,7 +817,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.35|30/11/2026 16:00'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.36|30/11/2026 18:00'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -849,7 +849,7 @@ var VER='3.9.35|30/11/2026 16:00'.split('|'); A.versao='v'+VER[0]; A.versaoFull=
 /* v3.9.20: depois de uma atualização, quem estiver na app vê qual é a versão e o que mudou (uma vez por aparelho) */
 (function(){
   var K='arca_ver_vista', cur=VER[0];
-  var NOTA='Acessos: ao criar ou editar uma conta (Definições → Acessos) já se escolhe se pode usar as Faturas. Já não é preciso pedir a ninguém.';
+  var NOTA='Aniversários: quando há atletas a fazer anos, aparece um aviso ao entrar na Gestão (e na app Sócios), e é enviado um email de manhã. Atas e Ofícios guardam na Drive pelo servidor, com o ícone 📁 para abrir a pasta.';
   var vista=null; try{vista=localStorage.getItem(K)}catch(e){}
   if(vista===cur)return;
   function mostra(){
@@ -930,6 +930,53 @@ function initDock(){
   }catch(e){}
 }
 
+/* v3.9.36: aniversários dos atletas (Atletismo) — popup ao entrar e faixa na app Sócios. Só lê (nada é alterado). Quem não tem acesso ao Atletismo não vê nada. */
+A.aniv={_p:null,_t:0};
+A.aniv.carregar=function(){
+  if(A.aniv._p&&Date.now()-A.aniv._t<1800000) return A.aniv._p;
+  A.aniv._t=Date.now();
+  var p=A.api('/rest/v1/atl_atletas?ativo=eq.true&data_nascimento=not.is.null&select=nome_completo,nome_desportivo,data_nascimento,n_socio');
+  A.aniv._p=p.then(function(r){ return Array.isArray(r)?r:[] }).catch(function(){ A.aniv._p=null; return null });
+  return A.aniv._p;
+};
+A.aniv.lista=function(rows,dias){
+  var hoje=new Date(); hoje=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate());
+  var bis=function(y){ return (y%4===0&&y%100!==0)||y%400===0 };
+  var mk=function(y,m,d){ if(m===1&&d===29&&!bis(y)) d=28; return new Date(y,m,d) };
+  var out=[];
+  (rows||[]).forEach(function(a){
+    var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(a.data_nascimento||''); if(!m) return;
+    var ano=+m[1], mes=+m[2]-1, dia=+m[3];
+    var prox=mk(hoje.getFullYear(),mes,dia); if(prox<hoje) prox=mk(hoje.getFullYear()+1,mes,dia);
+    var d=Math.round((prox-hoje)/86400000);
+    if(d<=dias) out.push({nome:a.nome_completo||a.nome_desportivo||'',idade:prox.getFullYear()-ano,dias:d,socio:String(a.n_socio||'').trim(),dm:('0'+dia).slice(-2)+'/'+('0'+(mes+1)).slice(-2)});
+  });
+  out.sort(function(x,y){ return x.dias-y.dias||x.nome.localeCompare(y.nome,'pt') });
+  return out;
+};
+A.aniv.texto=function(x,comData){ return x.nome+' ('+(comData?x.dm+', ':'')+x.idade+' anos'+(x.socio?', sócio nº '+x.socio:'')+')' };
+/* popup: uma vez por dia e por conta, só nos dias em que há aniversários */
+A.aniv.popup=function(){
+  try{
+    if(!A.user) return;
+    var chave='arca_aniv_'+(A.user.id||A.user.email||'u')+'_'+A.today();
+    try{ if(localStorage.getItem(chave)) return }catch(e){}
+    A.aniv.carregar().then(function(rows){
+      if(!rows||!A.user) return;
+      var l=A.aniv.lista(rows,7), hoje=l.filter(function(x){return x.dias===0}), prox=l.filter(function(x){return x.dias>0});
+      if(!hoje.length) return;
+      try{ localStorage.setItem(chave,'1') }catch(e){}
+      var body=A.h('div',null,
+        A.h('p',{text:hoje.length===1?'Hoje faz anos (Atletismo):':'Hoje fazem anos (Atletismo):',style:{margin:'0 0 8px',fontWeight:'600'}}),
+        A.h('ul',{style:{margin:'0 0 12px',paddingLeft:'20px',fontSize:'15px'}},hoje.map(function(x){ return A.h('li',{text:'🎂 '+A.aniv.texto(x,false),style:{margin:'4px 0'}}) })));
+      if(prox.length) body.appendChild(A.h('div',{style:{fontSize:'13px',color:'#64748b'}},
+        A.h('div',{text:'Nos próximos 7 dias:',style:{marginBottom:'4px'}}),
+        A.h('ul',{style:{margin:'0',paddingLeft:'20px'}},prox.map(function(x){ return A.h('li',{text:A.aniv.texto(x,true)}) }))));
+      A.modal({title:'🎂 Aniversários de hoje',body:body,noFocus:true,actions:[{text:'Fechar',cls:'',value:true}]});
+    });
+  }catch(e){}
+};
+
 A.refreshApp=function(){
   var go=function(){ try{ location.reload() }catch(e){ location.href=location.href } };
   var jobs=[];
@@ -941,7 +988,7 @@ A.refreshApp=function(){
 async function start(){
   $('#login').hidden=true; $('#login').innerHTML='';
   document.body.classList.remove('out'); document.body.classList.add('in');
-  applyUi(); A.fundoCustom('app').then(function(){applyUi()}); buildNav(); if(A.dockFit)A.dockFit(); startIdle(); if(A.drive)A.drive.start();
+  applyUi(); A.fundoCustom('app').then(function(){applyUi()}); buildNav(); if(A.dockFit)A.dockFit(); startIdle(); if(A.drive)A.drive.start(); try{ setTimeout(function(){ if(A.aniv)A.aniv.popup() },2500) }catch(e){}
   if(!location.hash){ if(/\/apkSocios\/?$/i.test(location.pathname))location.hash='#/socios'; else history.replaceState(null,'',location.pathname+location.search); }
   route();
 }
@@ -2116,6 +2163,13 @@ function viewLista(body){
   if(nSemVal)alertar('📅 '+nSemVal+(nSemVal===1?' sócio ativo sem data de validade da quota.':' sócios ativos sem data de validade da quota.')+' Aparecem como vencidos até registar o pagamento.','Ver','semval');
   if(S.f.extra)alerts.appendChild(h('div',{class:'s2-alert info'},h('span',{text:'A mostrar apenas: '+(S.f.extra==='online'?'inscrições online por confirmar':'sócios sem data de validade')+'.'}),h('button',{class:'btn sm line',type:'button',text:'Mostrar todos',onclick:function(){S.f.extra='';viewLista(body)}})));
   body.appendChild(alerts);
+  /* v3.9.36: aniversários (Atletismo) — hoje e próximos 7 dias */
+  if(A.aniv)A.aniv.carregar().then(function(rows){
+    if(!rows||!alerts.isConnected) return;
+    var l=A.aniv.lista(rows,7), hoje=l.filter(function(x){return x.dias===0}), prox=l.filter(function(x){return x.dias>0});
+    if(hoje.length) alerts.appendChild(h('div',{class:'s2-alert new'},h('span',{text:'🎂 '+(hoje.length===1?'Hoje faz anos: ':'Hoje fazem anos: ')+hoje.map(function(x){return A.aniv.texto(x,false)}).join('; ')+'.'})));
+    if(prox.length) alerts.appendChild(h('div',{class:'s2-alert info'},h('span',{text:'🎈 Próximos 7 dias: '+prox.map(function(x){return A.aniv.texto(x,true)}).join('; ')+'.'})));
+  });
 
   /* pesquisa e opções */
   var q=h('input',{class:'input',type:'search',placeholder:'Pesquisar por nome, nº, NIF, email, telemóvel…',value:S.f.q,autocomplete:'off','aria-label':'Pesquisar sócios',oninput:A.debounce(function(){S.f.q=q.value;S.f.n=0;drawList()},200)});
