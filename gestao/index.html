@@ -817,7 +817,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.40|30/11/2026 23:00'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.41|30/11/2026 23:30'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -2079,11 +2079,16 @@ function msgAuto(s,canal,forcar){
     return {tipo:tipo,texto:texto,assunto:assunto,nome:MSG_NOME[tipo]};
   }catch(e){return null}
 }
+/* v3.9.41: no computador abre direto o WhatsApp Web (o salto por wa.me estragava os emojis); no telemóvel mantém wa.me */
+function waLink(n,texto){
+  var enc=encodeURIComponent(texto), mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'');
+  return mobile?'https://wa.me/'+n+'?text='+enc:'https://web.whatsapp.com/send?phone='+n+'&text='+enc;
+}
 function telEl(t,s){
   var n=waNum(t);
   if(!n)return document.createTextNode(String(t));
   var m=s?msgAuto(s,'wa'):null;
-  return h('a',{class:'s2-tel',href:'https://wa.me/'+n+(m?'?text='+encodeURIComponent(m.texto):''),target:'_blank',rel:'noopener',title:'Abrir o WhatsApp com '+t+(m?' — mensagem pronta: '+m.nome:''),onclick:function(e){e.stopPropagation();try{if(m)A.log('mensagem:whatsapp:'+m.tipo,s.nome)}catch(x){}},onkeydown:function(e){e.stopPropagation()},text:String(t)});
+  return h('a',{class:'s2-tel',href:(m?waLink(n,m.texto):'https://wa.me/'+n),target:'_blank',rel:'noopener',title:'Abrir o WhatsApp com '+t+(m?' — mensagem pronta: '+m.nome:''),onclick:function(e){e.stopPropagation();try{if(m)A.log('mensagem:whatsapp:'+m.tipo,s.nome)}catch(x){}},onkeydown:function(e){e.stopPropagation()},text:String(t)});
 }
 function mailEl(s){
   var em=String(s.email).trim(), m=msgAuto(s,'email');
@@ -2214,7 +2219,7 @@ function viewLista(body){
       var so=S.socios.filter(function(y){return String(y.num)===String(x.socio)})[0]; if(!so||so.estado==='FALECEU'||so.estado==='INATIVO')return;
       var mw=msgAuto(so,'wa','parabens'), me=msgAuto(so,'email','parabens'), n=so.tel?waNum(so.tel):'';
       var box=h('div',{class:'s2-alert new'},h('span',{text:'🎂 Enviar parabéns a '+so.nome+': '}));
-      if(n&&mw)box.appendChild(h('a',{class:'btn sm line',href:'https://wa.me/'+n+'?text='+encodeURIComponent(mw.texto),target:'_blank',rel:'noopener',text:'💬 WhatsApp',onclick:function(){try{A.log('mensagem:whatsapp:parabens',so.nome)}catch(e){}}}));
+      if(n&&mw)box.appendChild(h('a',{class:'btn sm line',href:waLink(n,mw.texto),target:'_blank',rel:'noopener',text:'💬 WhatsApp',onclick:function(){try{A.log('mensagem:whatsapp:parabens',so.nome)}catch(e){}}}));
       if(so.email&&me)box.appendChild(h('a',{class:'btn sm line',href:'mailto:'+String(so.email).trim()+'?subject='+encodeURIComponent(me.assunto)+'&body='+encodeURIComponent(me.texto),text:'✉ Email',onclick:function(){try{A.log('mensagem:email:parabens',so.nome)}catch(e){}}}));
       if(box.children.length>1)alerts.appendChild(box);
     });
