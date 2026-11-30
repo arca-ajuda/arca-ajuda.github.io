@@ -817,7 +817,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.39|30/11/2026 22:00'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.40|30/11/2026 23:00'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -2052,12 +2052,12 @@ function waNum(t){
 }
 /* v3.9.39: mensagem pré-escrita ao carregar no telemóvel (WhatsApp) ou no email do sócio — tom formal, muda conforme a situação */
 var MSG_AUTO={
-  parabens:'{trat} {nome},\n\nA Direção e todos na {assoc} desejam-lhe um muito feliz aniversário, com saúde e muitas alegrias! 🎂\n\nCom os melhores cumprimentos,\nA Direção',
+  parabens:'🎉 Feliz Aniversário! 🎂\n\n{trat} {nome},\n\nA Direção e toda a família {assoc} desejam-lhe um dia muito feliz, repleto de alegria, carinho e bons momentos!\n\nQue este novo ano de vida lhe traga muita saúde, felicidade e muitas conquistas.\n\nReceba os nossos votos de um excelente aniversário e um abraço amigo de toda a equipa da {assoc}!\n\nCom amizade e consideração,\nA Direção da {assoc}',
   vencida:'{trat} {nome},\n\nA {assoc} informa que a quota de sócio(a) nº {num} se encontra em atraso{desde}. Agradecemos que regularize a situação assim que possível.{pag}\n\nCaso já tenha efetuado o pagamento, pedimos que desconsidere esta mensagem.\n\nCom os melhores cumprimentos,\nA Direção',
   avencer:'{trat} {nome},\n\nA {assoc} lembra que a quota de sócio(a) nº {num} termina a {data}. Para continuar a usufruir das vantagens e a apoiar a nossa associação, agradecemos que proceda à renovação.{pag}\n\nCom os melhores cumprimentos,\nA Direção',
   geral:'{trat} {nome},\n\nEm nome da {assoc}, agradecemos o seu apoio como sócio(a) nº {num}. Se precisar de alguma informação, estamos ao seu dispor.\n\nCom os melhores cumprimentos,\nA Direção'
 };
-var MSG_ASSUNTO={parabens:'Feliz aniversário — {assoc}',vencida:'Quota em atraso — {assoc}',avencer:'Quota a terminar — {assoc}',geral:'Mensagem da {assoc}'};
+var MSG_ASSUNTO={parabens:'🎉 Feliz Aniversário! — {assoc}',vencida:'Quota em atraso — {assoc}',avencer:'Quota a terminar — {assoc}',geral:'Mensagem da {assoc}'};
 var MSG_NOME={parabens:'parabéns de aniversário',vencida:'lembrete de quota em atraso',avencer:'aviso de quota a terminar',geral:'saudação'};
 function msgAuto(s,canal,forcar){
   try{
