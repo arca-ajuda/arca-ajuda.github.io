@@ -817,7 +817,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.37|30/11/2026 20:00'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.38|30/11/2026 21:00'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -849,7 +849,7 @@ var VER='3.9.37|30/11/2026 20:00'.split('|'); A.versao='v'+VER[0]; A.versaoFull=
 /* v3.9.20: depois de uma atualização, quem estiver na app vê qual é a versão e o que mudou (uma vez por aparelho) */
 (function(){
   var K='arca_ver_vista', cur=VER[0];
-  var NOTA='Sócios: já há o campo «Data de nascimento» (opcional) na ficha do sócio, na importação/exportação e na ficha de inscrição. Os aniversários de sócios e atletas aparecem ao entrar na Gestão.';
+  var NOTA='Sócios: a data de nascimento (🎂) já aparece na linha de cada sócio e pode ser editada na ficha, importada e exportada. Os aniversários de sócios e atletas aparecem ao entrar na Gestão.';
   var vista=null; try{vista=localStorage.getItem(K)}catch(e){}
   if(vista===cur)return;
   function mostra(){
@@ -2219,7 +2219,8 @@ function viewLista(body){
     var cor=ina?'#9ca3af':SIT_COR[x];
     var chipCls={'EM DIA':'ok','VENCIDO':'bad','A TERMINAR':'warn','ISENTO':'info'}[x]||'mute';
     var tc=tipoCor(s.tipo);
-    var subEl=h('div',{class:'s2-sub'},'Nº '+s.num,s.tipo?' · ':null,s.tipo?h('span',{class:'s2-tipo',style:{background:tc[0],color:tc[1]},text:s.tipo}):null,s.tel?' · ':null,s.tel?telEl(s.tel):null);
+    var dnM=/^(\d{4})-(\d{2})-(\d{2})/.exec(s.data_nascimento||''), dnTxt=dnM?dnM[3]+'/'+dnM[2]+'/'+dnM[1]:'';
+    var subEl=h('div',{class:'s2-sub'},'Nº '+s.num,s.tipo?' · ':null,s.tipo?h('span',{class:'s2-tipo',style:{background:tc[0],color:tc[1]},text:s.tipo}):null,s.tel?' · ':null,s.tel?telEl(s.tel):null,dnTxt?' · ':null,dnTxt?h('span',{class:'s2-dn',title:'Data de nascimento',text:'🎂 '+dnTxt}):null);
     var online=String(s.obs||'').indexOf('Inscrição online')>=0&&!s.validade_quota;
     var obsTxt=String(s.obs||'').replace(/[ \t\r\n]+/g,' ').trim();
     var btn=function(txt,title,fn,cls){return h('button',{class:'btn sm '+(cls||'line'),type:'button',title:title,'aria-label':title,text:txt,onclick:function(e){e.stopPropagation();fn()}})};
