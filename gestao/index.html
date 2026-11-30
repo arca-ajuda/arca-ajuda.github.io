@@ -817,7 +817,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.36|30/11/2026 18:00'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.37|30/11/2026 20:00'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -849,7 +849,7 @@ var VER='3.9.36|30/11/2026 18:00'.split('|'); A.versao='v'+VER[0]; A.versaoFull=
 /* v3.9.20: depois de uma atualização, quem estiver na app vê qual é a versão e o que mudou (uma vez por aparelho) */
 (function(){
   var K='arca_ver_vista', cur=VER[0];
-  var NOTA='Aniversários: quando há atletas a fazer anos, aparece um aviso ao entrar na Gestão (e na app Sócios), e é enviado um email de manhã. Atas e Ofícios guardam na Drive pelo servidor, com o ícone 📁 para abrir a pasta.';
+  var NOTA='Sócios: já há o campo «Data de nascimento» (opcional) na ficha do sócio, na importação/exportação e na ficha de inscrição. Os aniversários de sócios e atletas aparecem ao entrar na Gestão.';
   var vista=null; try{vista=localStorage.getItem(K)}catch(e){}
   if(vista===cur)return;
   function mostra(){
@@ -935,8 +935,15 @@ A.aniv={_p:null,_t:0};
 A.aniv.carregar=function(){
   if(A.aniv._p&&Date.now()-A.aniv._t<1800000) return A.aniv._p;
   A.aniv._t=Date.now();
-  var p=A.api('/rest/v1/atl_atletas?ativo=eq.true&data_nascimento=not.is.null&select=nome_completo,nome_desportivo,data_nascimento,n_socio');
-  A.aniv._p=p.then(function(r){ return Array.isArray(r)?r:[] }).catch(function(){ A.aniv._p=null; return null });
+  var pa=A.api('/rest/v1/atl_atletas?ativo=eq.true&data_nascimento=not.is.null&select=nome_completo,nome_desportivo,data_nascimento,n_socio').then(function(r){ return Array.isArray(r)?r:null }).catch(function(){ return null });
+  var ps=A.api('/rest/v1/socios?data_nascimento=not.is.null&estado=in.(ATIVO,%22ATEN%C3%87%C3%83O%22)&select=num,nome,data_nascimento').then(function(r){ return Array.isArray(r)?r:null }).catch(function(){ return null });
+  A.aniv._p=Promise.all([pa,ps]).then(function(x){
+    if(x[0]===null&&x[1]===null){ A.aniv._p=null; return null }
+    var at=x[0]||[], so=x[1]||[], out=at.slice(), nums={};
+    at.forEach(function(a){ var n=String(a.n_socio||'').trim(); if(n)nums[n]=1 });
+    so.forEach(function(s){ if(nums[String(s.num)])return; out.push({nome_completo:s.nome,data_nascimento:s.data_nascimento,n_socio:String(s.num)}) });
+    return out;
+  });
   return A.aniv._p;
 };
 A.aniv.lista=function(rows,dias){
@@ -967,7 +974,7 @@ A.aniv.popup=function(){
       if(!hoje.length) return;
       try{ localStorage.setItem(chave,'1') }catch(e){}
       var body=A.h('div',null,
-        A.h('p',{text:hoje.length===1?'Hoje faz anos (Atletismo):':'Hoje fazem anos (Atletismo):',style:{margin:'0 0 8px',fontWeight:'600'}}),
+        A.h('p',{text:hoje.length===1?'Hoje faz anos:':'Hoje fazem anos:',style:{margin:'0 0 8px',fontWeight:'600'}}),
         A.h('ul',{style:{margin:'0 0 12px',paddingLeft:'20px',fontSize:'15px'}},hoje.map(function(x){ return A.h('li',{text:'🎂 '+A.aniv.texto(x,false),style:{margin:'4px 0'}}) })));
       if(prox.length) body.appendChild(A.h('div',{style:{fontSize:'13px',color:'#64748b'}},
         A.h('div',{text:'Nos próximos 7 dias:',style:{marginBottom:'4px'}}),
@@ -2292,14 +2299,14 @@ function toRow(f){
   var q=parseFloat(String(f.quota).replace('€','').replace(',','.'));
   return {num:f.num,nome:f.nome.trim(),sexo:n(f.sexo),nif:n(f.nif),tipo:n(f.tipo),data_inscricao:n(f.di),data_pagamento:n(f.dp),periodo_quota:n(f.per),validade_quota:n(f.val),
     estado:f.estado||'ATIVO',tel:n(f.tel),morada:n(f.morada),cp:n(f.cp),email:n(f.email),quota:isNaN(q)?null:q,situacao:f.situacao||'EM DIA',obs:n(f.obs),isento:!!f.isento,
-    aceita_email:!!f.ae,aceita_sms:!!f.as};
+    aceita_email:!!f.ae,aceita_sms:!!f.as,data_nascimento:n(f.dn)};
 }
 function editSocio(id){
   var s=id?byId(id):null; if(id&&!s)return;
   var v=s||{num:nextNum(),tipo:S.tipos[0]?S.tipos[0].nome:'EFETIVO',sexo:'M',estado:'ATIVO',periodo_quota:'1ano',data_inscricao:A.today()};
   var I=function(type,val,ph){return h('input',{class:'input',type:type,value:val==null?'':val,placeholder:ph||''})};
   var num=I('number',v.num), nome=I('text',v.nome), nif=I('text',v.nif), tel=I('text',v.tel), morada=I('text',v.morada), cp=I('text',v.cp,'9000-000'), email=I('email',v.email);
-  var di=I('date',v.data_inscricao), dp=I('date',v.data_pagamento), val=I('date',v.validade_quota), quota=I('text',v.quota!=null?v.quota:''), obs=h('textarea',{class:'textarea',rows:'3',text:v.obs||''});
+  var dn=I('date',v.data_nascimento), di=I('date',v.data_inscricao), dp=I('date',v.data_pagamento), val=I('date',v.validade_quota), quota=I('text',v.quota!=null?v.quota:''), obs=h('textarea',{class:'textarea',rows:'3',text:v.obs||''});
   var S1=function(opts,cur){var e=h('select',{class:'select'});opts.forEach(function(o){var a=Array.isArray(o)?o:[o,o];e.appendChild(h('option',{value:a[0],text:a[1],selected:String(a[0])===String(cur)}))});return e};
   var tipo=S1(tiposNomes(),v.tipo), sexo=S1([['','—'],['M','Masculino'],['F','Feminino']],v.sexo||''), per=S1(PERIODOS.map(function(p){return [p.k,p.t]}),v.periodo_quota||'1ano'), estado=S1(ESTADOS,v.estado||'ATIVO');
   var isento=h('input',{type:'checkbox'}); isento.checked=!!v.isento;
@@ -2318,7 +2325,7 @@ function editSocio(id){
   var F=function(l,e,c){return A.field(l,e,c)};
   var SEC=function(t){return h('div',{class:'full s2-sec',text:t})};
   var body=h('div',null,h('div',{class:'form-grid'},
-    SEC('Identificação'),F('Nº sócio',num),F('Tipo',tipo),F('Nome completo *',nome,'full'),F('Sexo',sexo),F('NIF',nif),
+    SEC('Identificação'),F('Nº sócio',num),F('Tipo',tipo),F('Nome completo *',nome,'full'),F('Sexo',sexo),F('Data de nascimento',dn),F('NIF',nif),
     SEC('Contactos'),F('Telemóvel',tel),F('Email',email),F('Morada',morada,'full'),F('Código postal',cp),
     SEC('Quota'),F('Data de inscrição',di),F('Último pagamento',dp),F('Período da quota',per),F('Valor da quota (€)',quota),F('Válido até',val),
     h('div',{class:'full small muted',text:'Ao indicar a data do último pagamento, a validade é calculada automaticamente.'}),
@@ -2333,10 +2340,11 @@ function editSocio(id){
       if(!nome.value.trim()){A.toast('O nome é obrigatório.','bad');return false}
       var n=parseInt(num.value)||nextNum();
       if(S.socios.some(function(x){return x.num===n&&(!s||x.id!==s.id)})){A.toast('Já existe um sócio com o nº '+n+'.','bad');return false}
+      if(dn.value&&(dn.value>A.today()||dn.value<'1900-01-01')){A.toast('A data de nascimento não é válida.','bad');return false}
       var valid=val.value; if(dp.value&&!valid)valid=calcValidade(dp.value,per.value);
       var tmp={isento:isento.checked,tipo:tipo.value,num:n,validade_quota:valid};
       var sit=(tmp.isento||tipoIsento(tmp.tipo)||emDirecaoIsento(tmp))?'ISENTO':(valid?sitOf(tmp):'VENCIDO');
-      var row=toRow({num:n,nome:nome.value,sexo:sexo.value,nif:nif.value,tipo:tipo.value,di:di.value,dp:dp.value,per:per.value,val:valid,estado:estado.value,tel:tel.value,
+      var row=toRow({num:n,nome:nome.value,sexo:sexo.value,dn:dn.value,nif:nif.value,tipo:tipo.value,di:di.value,dp:dp.value,per:per.value,val:valid,estado:estado.value,tel:tel.value,
         morada:morada.value,cp:cp.value,email:email.value,quota:quota.value==='Isento'?'':quota.value,situacao:sit,obs:obs.value,isento:isento.checked,ae:ae.checked,as:as.checked});
       if(s){var r=await A.update('socios','id=eq.'+s.id,row);var i=S.socios.indexOf(s);if(r&&r[0])S.socios[i]=r[0];A.log('editar',row.nome);A.toast('Sócio atualizado.','ok')}
       else{var r2=await A.insert('socios',row);if(r2&&r2[0])S.socios.push(r2[0]);S.socios.sort(function(a,b){return a.num-b.num});A.log('criar',row.nome);A.toast('Sócio adicionado.','ok')}
@@ -2383,7 +2391,7 @@ function copy(text,msg){
 function exportCSV(){
   var rows=filtered();
   A.log('exportar','','CSV de sócios ('+rows.length+' registos)');
-  var cols=[['Nº','num'],['Nome','nome'],['Sexo','sexo'],['NIF','nif'],['Tipo','tipo'],['Data inscrição','data_inscricao'],['Estado','estado'],['Telemóvel','tel'],['Morada','morada'],['C. postal','cp'],['Email','email'],['Quota','quota'],['Obs.','obs'],['Validade quota','validade_quota'],['Data pagamento','data_pagamento']].map(function(c){return {t:c[0],v:function(s){return s[c[1]]}}});
+  var cols=[['Nº','num'],['Nome','nome'],['Sexo','sexo'],['NIF','nif'],['Tipo','tipo'],['Data nascimento','data_nascimento'],['Data inscrição','data_inscricao'],['Estado','estado'],['Telemóvel','tel'],['Morada','morada'],['C. postal','cp'],['Email','email'],['Quota','quota'],['Obs.','obs'],['Validade quota','validade_quota'],['Data pagamento','data_pagamento']].map(function(c){return {t:c[0],v:function(s){return s[c[1]]}}});
   cols.push({t:'Situação',v:function(s){return inativo(s)?'':sitOf(s)}});
   A.download('ARCA_Socios_'+A.today()+'.csv',A.csv(rows,cols),'text/csv;charset=utf-8');
   A.toast('CSV exportado ('+rows.length+' sócios). Contém dados pessoais — guarde-o em local seguro.','ok');
@@ -2698,7 +2706,7 @@ function cfgMsgs(c){
 }
 
 /* importação */
-var SIN={num:['Nº SÓCIO','Nº','NUM','NUMERO'],nome:['NOME COMPLETO','NOME'],sexo:['SEXO'],nif:['NIF'],tipo:['TIPO SÓCIO','TIPO'],di:['DATA INSCRIÇÃO'],estado:['ESTADO SÓCIO','ESTADO'],tel:['TELEMÓVEL','TELEFONE'],morada:['MORADA'],cp:['C-POSTAL','CPOSTAL','C. POSTAL'],email:['E-MAIL','EMAIL'],quota:['VALOR QUOTAS','QUOTA'],obs:['OBSERVAÇÕES','OBS'],val:['TERMINA','VALIDADE'],dp:['DATA PAGAMENTO']};
+var SIN={num:['Nº SÓCIO','Nº','NUM','NUMERO'],nome:['NOME COMPLETO','NOME'],sexo:['SEXO'],nif:['NIF'],tipo:['TIPO SÓCIO','TIPO'],di:['DATA INSCRIÇÃO'],dn:['DATA DE NASCIMENTO','DATA NASCIMENTO','NASCIMENTO'],estado:['ESTADO SÓCIO','ESTADO'],tel:['TELEMÓVEL','TELEFONE'],morada:['MORADA'],cp:['C-POSTAL','CPOSTAL','C. POSTAL'],email:['E-MAIL','EMAIL'],quota:['VALOR QUOTAS','QUOTA'],obs:['OBSERVAÇÕES','OBS'],val:['TERMINA','VALIDADE'],dp:['DATA PAGAMENTO']};
 function normH(x){return String(x==null?'':x).toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[º°ª\.]/g,'').replace(/\s+/g,' ').trim()}
 function numCol(head){var n=head.map(normH),ex=['N SOCIO','N','NUM','NUM SOCIO','NUMERO','NUMERO SOCIO','NUMERO DE SOCIO','N DE SOCIO','N ASSOCIADO','NUMERO DE ASSOCIADO','SOCIO N'];
   for(var i=0;i<ex.length;i++){var j=n.indexOf(ex[i]);if(j>-1)return j}
@@ -2735,7 +2743,8 @@ async function importRows(rows,msg){
     var tipo=(String(g(l,'tipo')||'EFETIVO').trim().toUpperCase())||'EFETIVO';var est=String(g(l,'estado')||'ATIVO').trim().toUpperCase();if(ESTADOS.indexOf(est)<0)est='ATIVO';
     var val=pData(g(l,'val')),sit=tipoIsento(tipo)?'ISENTO':(val?sitOf({validade_quota:val,tipo:tipo,num:n}):'VENCIDO');
     var cell=function(k){var v=g(l,k);return typeof v==='number'?String(Math.round(v)):String(v==null?'':v).trim()};
-    var row=toRow({num:n,nome:nome,sexo:String(g(l,'sexo')||'').toUpperCase().slice(0,1),nif:cell('nif'),tipo:tipo,di:pData(g(l,'di')),dp:pData(g(l,'dp')),per:'1ano',val:val,estado:est,tel:cell('tel'),morada:cell('morada'),cp:cell('cp'),email:cell('email'),quota:String(g(l,'quota')||'').replace('€','').replace(',','.'),situacao:sit,obs:cell('obs'),isento:tipoIsento(tipo)});
+    var dnv=pData(g(l,'dn')); if(dnv&&(dnv>A.today()||dnv<'1900-01-01'))dnv='';
+    var row=toRow({num:n,nome:nome,sexo:String(g(l,'sexo')||'').toUpperCase().slice(0,1),dn:dnv,nif:cell('nif'),tipo:tipo,di:pData(g(l,'di')),dp:pData(g(l,'dp')),per:'1ano',val:val,estado:est,tel:cell('tel'),morada:cell('morada'),cp:cell('cp'),email:cell('email'),quota:String(g(l,'quota')||'').replace('€','').replace(',','.'),situacao:sit,obs:cell('obs'),isento:tipoIsento(tipo)});
     try{var r=await A.insert('socios',row);S.socios.push(r[0]);exist[n]=1;ok++;if(S.tipos.every(function(t){return t.nome!==tipo})&&novos.indexOf(tipo)<0)novos.push(tipo);if(ok%20===0)msg.textContent='A importar… '+(ok+dup+bad)+'/'+data.length}
     catch(e){bad++;if(e.message==='AUTH_EXPIRED')break}
   }
