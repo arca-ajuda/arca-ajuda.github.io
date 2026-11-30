@@ -817,7 +817,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.38|30/11/2026 21:00'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.39|30/11/2026 22:00'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -849,7 +849,7 @@ var VER='3.9.38|30/11/2026 21:00'.split('|'); A.versao='v'+VER[0]; A.versaoFull=
 /* v3.9.20: depois de uma atualização, quem estiver na app vê qual é a versão e o que mudou (uma vez por aparelho) */
 (function(){
   var K='arca_ver_vista', cur=VER[0];
-  var NOTA='Sócios: a data de nascimento (🎂) já aparece na linha de cada sócio e pode ser editada na ficha, importada e exportada. Os aniversários de sócios e atletas aparecem ao entrar na Gestão.';
+  var NOTA='Sócios: ao carregar no telemóvel (WhatsApp) ou no email de um sócio, abre já uma mensagem pronta (aniversário, quota em atraso, quota a terminar ou saudação), em tom formal. Basta rever e enviar. No dia de anos aparece também o botão «Enviar parabéns».';
   var vista=null; try{vista=localStorage.getItem(K)}catch(e){}
   if(vista===cur)return;
   function mostra(){
@@ -2050,10 +2050,45 @@ function waNum(t){
   if(d.length===9)d='351'+d;
   return d.length>=11?d:'';
 }
-function telEl(t){
+/* v3.9.39: mensagem pré-escrita ao carregar no telemóvel (WhatsApp) ou no email do sócio — tom formal, muda conforme a situação */
+var MSG_AUTO={
+  parabens:'{trat} {nome},\n\nA Direção e todos na {assoc} desejam-lhe um muito feliz aniversário, com saúde e muitas alegrias! 🎂\n\nCom os melhores cumprimentos,\nA Direção',
+  vencida:'{trat} {nome},\n\nA {assoc} informa que a quota de sócio(a) nº {num} se encontra em atraso{desde}. Agradecemos que regularize a situação assim que possível.{pag}\n\nCaso já tenha efetuado o pagamento, pedimos que desconsidere esta mensagem.\n\nCom os melhores cumprimentos,\nA Direção',
+  avencer:'{trat} {nome},\n\nA {assoc} lembra que a quota de sócio(a) nº {num} termina a {data}. Para continuar a usufruir das vantagens e a apoiar a nossa associação, agradecemos que proceda à renovação.{pag}\n\nCom os melhores cumprimentos,\nA Direção',
+  geral:'{trat} {nome},\n\nEm nome da {assoc}, agradecemos o seu apoio como sócio(a) nº {num}. Se precisar de alguma informação, estamos ao seu dispor.\n\nCom os melhores cumprimentos,\nA Direção'
+};
+var MSG_ASSUNTO={parabens:'Feliz aniversário — {assoc}',vencida:'Quota em atraso — {assoc}',avencer:'Quota a terminar — {assoc}',geral:'Mensagem da {assoc}'};
+var MSG_NOME={parabens:'parabéns de aniversário',vencida:'lembrete de quota em atraso',avencer:'aviso de quota a terminar',geral:'saudação'};
+function msgAuto(s,canal,forcar){
+  try{
+    if(!s||s.estado==='FALECEU')return null;
+    var hoje=new Date(), md=('0'+(hoje.getMonth()+1)).slice(-2)+'-'+('0'+hoje.getDate()).slice(-2);
+    var tipo='geral';
+    if(s.estado!=='INATIVO'&&s.data_nascimento&&String(s.data_nascimento).slice(5,10)===md)tipo='parabens';
+    else if(s.estado!=='INATIVO'){var x=sitOf(s); if(x==='VENCIDO')tipo='vencida'; else if(x==='A TERMINAR')tipo='avencer'}
+    if(forcar)tipo=forcar;
+    var assoc=S.cfg.assoc_nome||'ARCA d’Ajuda', pg=assocPagamento();
+    var trat=s.sexo==='M'?'Exmo. Sr.':s.sexo==='F'?'Exma. Sra.':'Exmo(a). Sr(a).';
+    var dat=s.validade_quota?A.date(s.validade_quota):'';
+    var texto=(S.cfg['msg_'+tipo]||MSG_AUTO[tipo])
+      .replace(/\{trat\}/g,trat).replace(/\{nome\}/g,s.nome||'').replace(/\{num\}/g,s.num||'').replace(/\{assoc\}/g,assoc)
+      .replace(/\{data\}/g,dat).replace(/\{desde\}/g,dat?' desde '+dat:'')
+      .replace(/\{pag\}/g,pg.length?'\n\nFormas de pagamento:\n'+pg.join('\n'):'');
+    if(canal==='email'&&S.cfg.assoc_email)texto+='\n'+assoc+'\n'+S.cfg.assoc_email;
+    var assunto=(MSG_ASSUNTO[tipo]).replace(/\{assoc\}/g,assoc);
+    return {tipo:tipo,texto:texto,assunto:assunto,nome:MSG_NOME[tipo]};
+  }catch(e){return null}
+}
+function telEl(t,s){
   var n=waNum(t);
   if(!n)return document.createTextNode(String(t));
-  return h('a',{class:'s2-tel',href:'https://wa.me/'+n,target:'_blank',rel:'noopener',title:'Abrir o WhatsApp com '+t,onclick:function(e){e.stopPropagation()},onkeydown:function(e){e.stopPropagation()},text:String(t)});
+  var m=s?msgAuto(s,'wa'):null;
+  return h('a',{class:'s2-tel',href:'https://wa.me/'+n+(m?'?text='+encodeURIComponent(m.texto):''),target:'_blank',rel:'noopener',title:'Abrir o WhatsApp com '+t+(m?' — mensagem pronta: '+m.nome:''),onclick:function(e){e.stopPropagation();try{if(m)A.log('mensagem:whatsapp:'+m.tipo,s.nome)}catch(x){}},onkeydown:function(e){e.stopPropagation()},text:String(t)});
+}
+function mailEl(s){
+  var em=String(s.email).trim(), m=msgAuto(s,'email');
+  var href='mailto:'+em+(m?'?subject='+encodeURIComponent(m.assunto)+'&body='+encodeURIComponent(m.texto):'');
+  return h('a',{class:'s2-sub s2-mail',href:href,title:'Enviar email a '+s.email+(m?' — mensagem pronta: '+m.nome:''),onclick:function(e){e.stopPropagation();try{if(m)A.log('mensagem:email:'+m.tipo,s.nome)}catch(x){}},onkeydown:function(e){e.stopPropagation()},text:'✉ '+s.email});
 }
 
 /* ---------- ecrã principal ---------- */
@@ -2175,6 +2210,14 @@ function viewLista(body){
     if(!rows||!alerts.isConnected) return;
     var l=A.aniv.lista(rows,7), hoje=l.filter(function(x){return x.dias===0}), prox=l.filter(function(x){return x.dias>0});
     if(hoje.length) alerts.appendChild(h('div',{class:'s2-alert new'},h('span',{text:'🎂 '+(hoje.length===1?'Hoje faz anos: ':'Hoje fazem anos: ')+hoje.map(function(x){return A.aniv.texto(x,false)}).join('; ')+'.'})));
+    hoje.forEach(function(x){
+      var so=S.socios.filter(function(y){return String(y.num)===String(x.socio)})[0]; if(!so||so.estado==='FALECEU'||so.estado==='INATIVO')return;
+      var mw=msgAuto(so,'wa','parabens'), me=msgAuto(so,'email','parabens'), n=so.tel?waNum(so.tel):'';
+      var box=h('div',{class:'s2-alert new'},h('span',{text:'🎂 Enviar parabéns a '+so.nome+': '}));
+      if(n&&mw)box.appendChild(h('a',{class:'btn sm line',href:'https://wa.me/'+n+'?text='+encodeURIComponent(mw.texto),target:'_blank',rel:'noopener',text:'💬 WhatsApp',onclick:function(){try{A.log('mensagem:whatsapp:parabens',so.nome)}catch(e){}}}));
+      if(so.email&&me)box.appendChild(h('a',{class:'btn sm line',href:'mailto:'+String(so.email).trim()+'?subject='+encodeURIComponent(me.assunto)+'&body='+encodeURIComponent(me.texto),text:'✉ Email',onclick:function(){try{A.log('mensagem:email:parabens',so.nome)}catch(e){}}}));
+      if(box.children.length>1)alerts.appendChild(box);
+    });
     if(prox.length) alerts.appendChild(h('div',{class:'s2-alert info'},h('span',{text:'🎈 Próximos 7 dias: '+prox.map(function(x){return A.aniv.texto(x,true)}).join('; ')+'.'})));
   });
 
@@ -2220,7 +2263,7 @@ function viewLista(body){
     var chipCls={'EM DIA':'ok','VENCIDO':'bad','A TERMINAR':'warn','ISENTO':'info'}[x]||'mute';
     var tc=tipoCor(s.tipo);
     var dnM=/^(\d{4})-(\d{2})-(\d{2})/.exec(s.data_nascimento||''), dnTxt=dnM?dnM[3]+'/'+dnM[2]+'/'+dnM[1]:'';
-    var subEl=h('div',{class:'s2-sub'},'Nº '+s.num,s.tipo?' · ':null,s.tipo?h('span',{class:'s2-tipo',style:{background:tc[0],color:tc[1]},text:s.tipo}):null,s.tel?' · ':null,s.tel?telEl(s.tel):null,dnTxt?' · ':null,dnTxt?h('span',{class:'s2-dn',title:'Data de nascimento',text:'🎂 '+dnTxt}):null);
+    var subEl=h('div',{class:'s2-sub'},'Nº '+s.num,s.tipo?' · ':null,s.tipo?h('span',{class:'s2-tipo',style:{background:tc[0],color:tc[1]},text:s.tipo}):null,s.tel?' · ':null,s.tel?telEl(s.tel,s):null,dnTxt?' · ':null,dnTxt?h('span',{class:'s2-dn',title:'Data de nascimento',text:'🎂 '+dnTxt}):null);
     var online=String(s.obs||'').indexOf('Inscrição online')>=0&&!s.validade_quota;
     var obsTxt=String(s.obs||'').replace(/[ \t\r\n]+/g,' ').trim();
     var btn=function(txt,title,fn,cls){return h('button',{class:'btn sm '+(cls||'line'),type:'button',title:title,'aria-label':title,text:txt,onclick:function(e){e.stopPropagation();fn()}})};
@@ -2231,7 +2274,7 @@ function viewLista(body){
     var el=h('div',{class:'s2-item',role:'button',tabindex:'0',onclick:function(){editSocio(s.id)},onkeydown:function(e){if(e.key==='Enter'&&e.target===el)editSocio(s.id)}},
       h('div',{class:'s2-av',style:{background:cor},text:iniciais(s.nome)}),
       h('div',{class:'s2-main'},h('div',{class:'s2-name',style:{opacity:ina?.65:1},text:s.nome}),subEl,
-        (s.email?h('a',{class:'s2-sub s2-mail',href:'mailto:'+String(s.email).trim(),title:'Enviar email a '+s.email,onclick:function(e){e.stopPropagation()},onkeydown:function(e){e.stopPropagation()},text:'✉ '+s.email}):null),
+        (s.email?mailEl(s):null),
         (obsTxt?h('div',{class:'s2-obs',title:obsTxt,text:'📝 '+obsTxt}):null),
         (online?h('div',{class:'s2-sub'},h('span',{class:'chip new',text:'Inscrição online'})):null)),
       h('div',{class:'s2-sit'},ina?A.chip(s.estado==='FALECEU'?'Falecido/a':'Inativo','mute'):A.chip(x==='ISENTO'?'Isento':x==='EM DIA'?'Em dia':x==='A TERMINAR'?'A terminar':'Vencido',chipCls),h('small',{text:ina?'':sitTexto(s)})),
