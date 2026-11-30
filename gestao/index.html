@@ -817,7 +817,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.42|30/11/2026 23:50'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.43|01/12/2026 00:10'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -2067,14 +2067,14 @@ function msgAuto(s,canal,forcar){
     if(s.estado!=='INATIVO'&&s.data_nascimento&&String(s.data_nascimento).slice(5,10)===md)tipo='parabens';
     else if(s.estado!=='INATIVO'){var x=sitOf(s); if(x==='VENCIDO')tipo='vencida'; else if(x==='A TERMINAR')tipo='avencer'}
     if(forcar)tipo=forcar;
-    var assoc=S.cfg.assoc_nome||'ARCA d’Ajuda', pg=assocPagamento();
+    var assocFull=S.cfg.assoc_nome||'ARCA d’Ajuda', assoc=String(assocFull).split(/\s+[–—-]\s+/)[0].trim()||assocFull, pg=assocPagamento();
     var trat=s.sexo==='M'?'Exmo. Sr.':s.sexo==='F'?'Exma. Sra.':'Exmo(a). Sr(a).';
     var dat=s.validade_quota?A.date(s.validade_quota):'';
     var texto=(S.cfg['msg_'+tipo]||MSG_AUTO[tipo])
       .replace(/\{trat\}/g,trat).replace(/\{nome\}/g,s.nome||'').replace(/\{num\}/g,s.num||'').replace(/\{assoc\}/g,assoc)
       .replace(/\{data\}/g,dat).replace(/\{desde\}/g,dat?' desde '+dat:'')
       .replace(/\{pag\}/g,pg.length?'\n\nFormas de pagamento:\n'+pg.join('\n'):'');
-    if(canal==='email'&&S.cfg.assoc_email)texto+='\n'+assoc+'\n'+S.cfg.assoc_email;
+    if(canal==='email'&&S.cfg.assoc_email)texto+='\n'+assocFull+'\n'+S.cfg.assoc_email;
     var assunto=(MSG_ASSUNTO[tipo]).replace(/\{assoc\}/g,assoc);
     return {tipo:tipo,texto:texto,assunto:assunto,nome:MSG_NOME[tipo]};
   }catch(e){return null}
