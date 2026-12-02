@@ -817,7 +817,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.48|02/12/2026 14:00'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.49|02/12/2026 14:30'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -2334,9 +2334,32 @@ function viewLista(body){
     lst.innerHTML='';
     if(!rows.length){lst.appendChild(h('div',{class:'s2-empty'},h('b',{text:'Nenhum sócio encontrado.'}),h('p',{class:'small muted',text:'Experimente outra pesquisa ou limpe os filtros.'})));if(!resumo.hidden)drawResumo();return}
     var max=(S.f.n||0)||80, box=h('div',{class:'s2-list'});
-    rows.slice(0,max).forEach(function(s){box.appendChild(item(s))});
+    /* v3.9.49: carrega mais sócios sem redesenhar a lista (não salta) — automático ao chegar ao fundo, ou por botão */
+    var shown=Math.min(rows.length,max), moreEl=null;
+    if(lst.__io){try{lst.__io.disconnect()}catch(_){}lst.__io=null}
+    rows.slice(0,shown).forEach(function(s){box.appendChild(item(s))});
     lst.appendChild(box);
-    if(rows.length>max)lst.appendChild(h('div',{class:'s2-more'},h('button',{class:'btn line',type:'button',text:'Mostrar mais ('+(rows.length-max)+' por ver)',onclick:function(){S.f.n=max+120;drawList()}})));
+    function addMais(k){
+      var to=Math.min(rows.length,shown+k);
+      for(var i=shown;i<to;i++)box.appendChild(item(rows[i]));
+      shown=to;S.f.n=shown;upMais();
+    }
+    function upMais(){
+      if(lst.__io){try{lst.__io.disconnect()}catch(_){}lst.__io=null}
+      if(moreEl&&moreEl.parentNode)moreEl.parentNode.removeChild(moreEl);
+      moreEl=null;
+      if(shown>=rows.length)return;
+      var rest=rows.length-shown;
+      moreEl=h('div',{class:'s2-more',style:{display:'flex',gap:'10px',justifyContent:'center',flexWrap:'wrap'}},
+        h('button',{class:'btn line',type:'button',text:'Mostrar mais ('+rest+' por ver)',onclick:function(){addMais(200)}}),
+        h('button',{class:'btn line',type:'button',text:'Mostrar todos ('+rows.length+')',onclick:function(){addMais(rows.length)}}));
+      lst.appendChild(moreEl);
+      if('IntersectionObserver' in window){
+        var io=new IntersectionObserver(function(es){if(es[0]&&es[0].isIntersecting)addMais(200)},{rootMargin:'400px'});
+        io.observe(moreEl);lst.__io=io;
+      }
+    }
+    upMais();
     if(!resumo.hidden)drawResumo();
   }
   draw=drawList; draw.full=function(){viewLista(body)};
