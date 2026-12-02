@@ -817,7 +817,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.47|02/12/2026 13:00'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.48|02/12/2026 14:00'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -1950,7 +1950,7 @@ var ESTADOS=['ATIVO','INATIVO','ATENÇÃO','FALECEU'];
 var SITS=['EM DIA','A TERMINAR','VENCIDO','ISENTO'];
 var CARGOS=['Presidente','Vice-Presidente','Tesoureiro/a','Secretário/a','Diretor/a Desportivo/a','Diretor/a Cultural','Diretor/a Financeiro/a','Vogal','Vogal Suplente','Fiscal Único','Outro'];
 
-var S={socios:[],tipos:[],precos:{},direcao:[],direcaoIsenta:true,cfg:{},loaded:false,f:{q:'',estado:'',sit:'',tipo:'',extra:'',ord:'num',n:0}};
+var S={socios:[],tipos:[],modalidades:[],precos:{},direcao:[],direcaoIsenta:true,cfg:{},loaded:false,f:{q:'',estado:'',sit:'',tipo:'',extra:'',ord:'num',n:0}};
 var root,ctx;
 
 /* ---------- lógica de quotas ---------- */
@@ -1986,14 +1986,21 @@ async function loadAll(force){
     A.getAll('socios_tipos','order=ordem.asc,id.asc').catch(function(){return []}),
     A.getAll('socios_precos').catch(function(){return []}),
     A.getAll('direcao_membros','order=ordem.asc,id.asc').catch(function(){return []}),
-    A.getAll('config_app').catch(function(){return []})
+    A.getAll('config_app').catch(function(){return []}),
+    A.getAll('modalidades','select=slug,nome,ativa,ordem&order=ordem.asc,nome.asc').catch(function(){return null})
   ]);
   S.socios=r[0]; S.tipos=r[1];
+  if(Array.isArray(r[5]))S.modalidades=r[5].filter(function(m){return m.ativa!==false});
   S.precos={}; r[2].forEach(function(p){(S.precos[p.tipo]=S.precos[p.tipo]||{})[p.periodo]=parseFloat(p.valor)||0});
   S.direcao=r[3]; S.cfg={}; r[4].forEach(function(c){S.cfg[c.chave]=c.valor});
   S.direcaoIsenta=S.cfg.direcao_isenta!=='false';
   S.loaded=true; S.at=Date.now();
 }
+/* v3.9.48: modalidades do sócio — lista viva das modalidades ATIVAS do site (tabela modalidades); uso interno, nunca na ficha pública */
+function modShort(n){ n=String(n||'').replace(/^[^A-Za-zÀ-ÿ0-9]+/,''); n=n.split(/\s+[–—-]\s+/)[0]; n=n.replace(/\s*\(.*$/,''); return n.trim() }
+function modAtivas(){ return (S.modalidades||[]).filter(function(m){return m.ativa!==false}) }
+function modDe(s){ var a=Array.isArray(s.modalidades)?s.modalidades:[]; return modAtivas().filter(function(m){return a.indexOf(m.slug)>=0}) }
+async function modRefresh(){ try{ var r=await A.getAll('modalidades','select=slug,nome,ativa,ordem&order=ordem.asc,nome.asc'); S.modalidades=r.filter(function(m){return m.ativa!==false}); return true }catch(e){ return false } }
 function tiposNomes(){var n=S.tipos.map(function(t){return t.nome}); S.socios.forEach(function(s){if(s.tipo&&n.indexOf(s.tipo)<0)n.push(s.tipo)}); return n}
 function nextNum(){return S.socios.reduce(function(m,s){return Math.max(m,s.num||0)},0)+1}
 function loadScript(url,test){
@@ -2031,6 +2038,8 @@ function injectCSS(){
   '.s2-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;flex:0 0 auto}',
   '.s2-main{flex:1;min-width:0}',
   '.s2-name{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+  '.s2-mods{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}',
+  '.s2-mod{font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:99px;background:#EEF2FF;color:#3730A3;border:1px solid #C7D2FE}',
   '.s2-tipo{display:inline-block;font-weight:700;font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;padding:1px 8px;border-radius:99px;vertical-align:1px}',
   'a.s2-mail{display:block;color:#1E6FAE;text-decoration:none;width:fit-content;max-width:100%}a.s2-mail:hover,a.s2-tel:hover{text-decoration:underline}a.s2-tel{color:#1E6FAE;text-decoration:none}',
   '.s2-sub{font-size:12px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}',
@@ -2188,6 +2197,7 @@ function filtered(){
   var out=S.socios.filter(function(s){
     if(f.estado&&s.estado!==f.estado)return false;
     if(f.tipo&&s.tipo!==f.tipo)return false;
+    if(f.mod){ var ms=Array.isArray(s.modalidades)?s.modalidades:[]; if(f.mod==='__none'){ if(modDe(s).length)return false } else if(ms.indexOf(f.mod)<0)return false }
     if(f.sit&&(inativo(s)||sitOf(s)!==f.sit))return false;
     if(f.extra&&!extraMatch(s,f.extra))return false;
     return matchSocio(s,f.q);
@@ -2258,10 +2268,14 @@ function viewLista(body){
   var tipoSel=h('select',{class:'select','aria-label':'Filtrar por tipo',onchange:function(){S.f.tipo=tipoSel.value;S.f.n=0;drawList()}});
   tipoSel.appendChild(h('option',{value:'',text:'Todos os tipos'}));
   tiposNomes().forEach(function(o){tipoSel.appendChild(h('option',{value:o,text:o,selected:S.f.tipo===o}))});
+  var modFil=h('select',{class:'select','aria-label':'Filtrar por modalidade',onchange:function(){S.f.mod=modFil.value;S.f.n=0;drawList()}});
+  modFil.appendChild(h('option',{value:'',text:'Todas as modalidades'}));
+  modAtivas().forEach(function(m){modFil.appendChild(h('option',{value:m.slug,text:modShort(m.nome),selected:S.f.mod===m.slug}))});
+  modFil.appendChild(h('option',{value:'__none',text:'Sem modalidade',selected:S.f.mod==='__none'}));
   var ordSel=h('select',{class:'select','aria-label':'Ordenar',onchange:function(){S.f.ord=ordSel.value;S.f.n=0;drawList()}});
   [['num','Ordenar: nº sócio (1 → último)'],['numdesc','Ordenar: nº sócio (último → 1)'],['nome','Ordenar: nome A–Z'],['val','Ordenar: validade da quota'],['novos','Ordenar: mais recentes']].forEach(function(o){ordSel.appendChild(h('option',{value:o[0],text:o[1],selected:(S.f.ord||'num')===o[0]}))});
   var cntEl=h('span',{class:'s2-count'});
-  var bar=h('div',{class:'s2-bar'},h('div',{class:'s2-search'},q),tipoSel,ordSel,
+  var bar=h('div',{class:'s2-bar'},h('div',{class:'s2-search'},q),tipoSel,modFil,ordSel,
     h('button',{class:'btn line sm',type:'button',onclick:function(){S.f={q:'',estado:'',sit:'',tipo:'',extra:'',ord:S.f.ord||'num',n:0};viewLista(body)},text:'Limpar filtros'}),
     h('button',{class:'btn line sm',type:'button',onclick:function(){resumo.hidden=!resumo.hidden;if(!resumo.hidden)drawResumo()},text:'📊 Contagem por tipo'}));
   body.appendChild(bar);
@@ -2306,6 +2320,7 @@ function viewLista(body){
     var el=h('div',{class:'s2-item',role:'button',tabindex:'0',onclick:function(){editSocio(s.id)},onkeydown:function(e){if(e.key==='Enter'&&e.target===el)editSocio(s.id)}},
       h('div',{class:'s2-av',style:{background:cor},text:iniciais(s.nome)}),
       h('div',{class:'s2-main'},h('div',{class:'s2-name',style:{opacity:ina?.65:1},text:s.nome}),subEl,
+        (modDe(s).length?h('div',{class:'s2-mods'},modDe(s).map(function(m){return h('span',{class:'s2-mod',title:m.nome,text:modShort(m.nome)})})):null),
         (s.email?mailEl(s):null),
         (obsTxt?h('div',{class:'s2-obs',title:obsTxt,text:'📝 '+obsTxt}):null),
         (online?h('div',{class:'s2-sub'},h('span',{class:'chip new',text:'Inscrição online'})):null)),
@@ -2314,7 +2329,7 @@ function viewLista(body){
     return el;
   }
   function drawList(){
-    var rows=filtered(); var fl=S.f.q||S.f.estado||S.f.sit||S.f.tipo||S.f.extra;
+    var rows=filtered(); var fl=S.f.q||S.f.estado||S.f.sit||S.f.tipo||S.f.extra||S.f.mod;
     cntEl.textContent=fl?rows.length+' de '+all.length+' sócios':all.length+' sócios';upBtn();
     lst.innerHTML='';
     if(!rows.length){lst.appendChild(h('div',{class:'s2-empty'},h('b',{text:'Nenhum sócio encontrado.'}),h('p',{class:'small muted',text:'Experimente outra pesquisa ou limpe os filtros.'})));if(!resumo.hidden)drawResumo();return}
@@ -2373,9 +2388,11 @@ function refreshList(){ if((ctx.route[0]||'lista')==='lista'&&draw.full)draw.ful
 function toRow(f){
   var n=function(v){v=(v==null?'':String(v)).trim();return v===''?null:v};
   var q=parseFloat(String(f.quota).replace('€','').replace(',','.'));
-  return {num:f.num,nome:f.nome.trim(),sexo:n(f.sexo),nif:n(f.nif),tipo:n(f.tipo),data_inscricao:n(f.di),data_pagamento:n(f.dp),periodo_quota:n(f.per),validade_quota:n(f.val),
+  var row={num:f.num,nome:f.nome.trim(),sexo:n(f.sexo),nif:n(f.nif),tipo:n(f.tipo),data_inscricao:n(f.di),data_pagamento:n(f.dp),periodo_quota:n(f.per),validade_quota:n(f.val),
     estado:f.estado||'ATIVO',tel:n(f.tel),morada:n(f.morada),cp:n(f.cp),email:n(f.email),quota:isNaN(q)?null:q,situacao:f.situacao||'EM DIA',obs:n(f.obs),isento:!!f.isento,
     aceita_email:!!f.ae,aceita_sms:!!f.as,data_nascimento:n(f.dn)};
+  if(Array.isArray(f.mods))row.modalidades=f.mods;   /* só se o formulário a enviou (importações não apagam as modalidades) */
+  return row;
 }
 function editSocio(id){
   var s=id?byId(id):null; if(id&&!s)return;
@@ -2388,6 +2405,20 @@ function editSocio(id){
   var isento=h('input',{type:'checkbox'}); isento.checked=!!v.isento;
   var ae=h('input',{type:'checkbox'}); ae.checked=v.aceita_email===true;
   var as=h('input',{type:'checkbox'}); as.checked=v.aceita_sms===true;
+  var modSel=Array.isArray(v.modalidades)?v.modalidades.slice():[];   /* slugs; os de modalidades já retiradas do site ficam guardados mas não aparecem */
+  var modBox=h('div',{class:'full'});
+  function modDraw(){
+    modBox.innerHTML=''; var l=modAtivas();
+    if(!l.length){ modBox.appendChild(h('div',{class:'small muted',text:'Não há modalidades ativas no site.'})); return }
+    var wrap=h('div',{style:{display:'flex',flexWrap:'wrap',gap:'8px 18px'}});
+    l.forEach(function(m){
+      var c=h('input',{type:'checkbox'}); c.checked=modSel.indexOf(m.slug)>=0;
+      c.onchange=function(){ var i=modSel.indexOf(m.slug); if(c.checked&&i<0)modSel.push(m.slug); if(!c.checked&&i>=0)modSel.splice(i,1) };
+      wrap.appendChild(h('label',{class:'chk',style:{marginTop:0},title:m.nome},c,modShort(m.nome)));
+    });
+    modBox.appendChild(wrap);
+  }
+  modDraw(); modRefresh().then(function(ok){ if(ok)modDraw() });
   var info=h('div',{class:'small muted'});
   function recalc(fromType){
     var t=tipo.value;
@@ -2402,6 +2433,7 @@ function editSocio(id){
   var SEC=function(t){return h('div',{class:'full s2-sec',text:t})};
   var body=h('div',null,h('div',{class:'form-grid'},
     SEC('Identificação'),F('Nº sócio',num),F('Tipo',tipo),F('Nome completo *',nome,'full'),F('Sexo',sexo),F('Data de nascimento',dn),F('NIF',nif),
+    SEC('Modalidades (uso interno)'),modBox,h('div',{class:'full small muted',text:'Só visível ao pessoal da ARCA — não aparece na ficha de inscrição pública. A lista é a das modalidades ativas no site (se uma sair do site, deixa de aparecer aqui). Um sócio pode estar em várias e continua com um só nº.'}),
     SEC('Contactos'),F('Telemóvel',tel),F('Email',email),F('Morada',morada,'full'),F('Código postal',cp),
     SEC('Quota'),F('Data de inscrição',di),F('Último pagamento',dp),F('Período da quota',per),F('Valor da quota (€)',quota),F('Válido até',val),
     h('div',{class:'full small muted',text:'Ao indicar a data do último pagamento, a validade é calculada automaticamente.'}),
@@ -2421,7 +2453,7 @@ function editSocio(id){
       var tmp={isento:isento.checked,tipo:tipo.value,num:n,validade_quota:valid};
       var sit=(tmp.isento||tipoIsento(tmp.tipo)||emDirecaoIsento(tmp))?'ISENTO':(valid?sitOf(tmp):'VENCIDO');
       var row=toRow({num:n,nome:nome.value,sexo:sexo.value,dn:dn.value,nif:nif.value,tipo:tipo.value,di:di.value,dp:dp.value,per:per.value,val:valid,estado:estado.value,tel:tel.value,
-        morada:morada.value,cp:cp.value,email:email.value,quota:quota.value==='Isento'?'':quota.value,situacao:sit,obs:obs.value,isento:isento.checked,ae:ae.checked,as:as.checked});
+        morada:morada.value,cp:cp.value,email:email.value,quota:quota.value==='Isento'?'':quota.value,situacao:sit,obs:obs.value,isento:isento.checked,ae:ae.checked,as:as.checked,mods:modSel});
       if(s){var r=await A.update('socios','id=eq.'+s.id,row);var i=S.socios.indexOf(s);if(r&&r[0])S.socios[i]=r[0];A.log('editar',row.nome);A.toast('Sócio atualizado.','ok')}
       else{var r2=await A.insert('socios',row);if(r2&&r2[0])S.socios.push(r2[0]);S.socios.sort(function(a,b){return a.num-b.num});A.log('criar',row.nome);A.toast('Sócio adicionado.','ok')}
       refreshList();
@@ -2469,6 +2501,7 @@ function exportCSV(){
   A.log('exportar','','CSV de sócios ('+rows.length+' registos)');
   var cols=[['Nº','num'],['Nome','nome'],['Sexo','sexo'],['NIF','nif'],['Tipo','tipo'],['Data nascimento','data_nascimento'],['Data inscrição','data_inscricao'],['Estado','estado'],['Telemóvel','tel'],['Morada','morada'],['C. postal','cp'],['Email','email'],['Quota','quota'],['Obs.','obs'],['Validade quota','validade_quota'],['Data pagamento','data_pagamento']].map(function(c){return {t:c[0],v:function(s){return s[c[1]]}}});
   cols.push({t:'Situação',v:function(s){return inativo(s)?'':sitOf(s)}});
+  cols.push({t:'Modalidades',v:function(s){return modDe(s).map(function(m){return modShort(m.nome)}).join(' / ')}});
   A.download('ARCA_Socios_'+A.today()+'.csv',A.csv(rows,cols),'text/csv;charset=utf-8');
   A.toast('CSV exportado ('+rows.length+' sócios). Contém dados pessoais — guarde-o em local seguro.','ok');
 }
@@ -2854,7 +2887,7 @@ async function cfgDados(c){
 
 A.register({id:'socios',title:'Sócios',icon:'👥',color:'sky',group:'Gestão',desc:'Registo de sócios, quotas, cartões e direção.',roles:['direcao','admin'],mount:mount,
   onRoute:function(rest){ctx.route=rest;root.innerHTML='';render()},
-  reset:function(){S.loaded=false;S.socios=[];S.cfg={};S.tipos=[];S.direcao=[];S.precos={};S.f={q:'',estado:'',sit:'',tipo:'',extra:'',ord:'num',n:0};logoImg=null}});
+  reset:function(){S.loaded=false;S.socios=[];S.cfg={};S.tipos=[];S.modalidades=[];S.direcao=[];S.precos={};S.f={q:'',estado:'',sit:'',tipo:'',extra:'',ord:'num',n:0};logoImg=null}});
 })();
 
 /* GERADO por legacy.py a partir da aplicação original (não editar à mão) */
