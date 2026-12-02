@@ -817,7 +817,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.49|02/12/2026 14:30'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.50|02/12/2026 15:30'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -2000,6 +2000,9 @@ async function loadAll(force){
 function modShort(n){ n=String(n||'').replace(/^[^A-Za-zÀ-ÿ0-9]+/,''); n=n.split(/\s+[–—-]\s+/)[0]; n=n.replace(/\s*\(.*$/,''); return n.trim() }
 function modAtivas(){ return (S.modalidades||[]).filter(function(m){return m.ativa!==false}) }
 function modDe(s){ var a=Array.isArray(s.modalidades)?s.modalidades:[]; return modAtivas().filter(function(m){return a.indexOf(m.slug)>=0}) }
+/* v3.9.50: atividades extra / ofertas de quota — texto livre por sócio (coluna socios.atividades_extra); uso interno */
+function extraDe(s){ var a=Array.isArray(s.atividades_extra)?s.atividades_extra:[]; return a.map(function(x){return String(x||'').trim()}).filter(Boolean) }
+function extraTodas(){ var seen={},out=[]; (S.socios||[]).forEach(function(s){ extraDe(s).forEach(function(x){ var k=x.toLowerCase(); if(!seen[k]){seen[k]=1;out.push(x)} }) }); return out.sort(function(a,b){return a.localeCompare(b,'pt')}) }
 async function modRefresh(){ try{ var r=await A.getAll('modalidades','select=slug,nome,ativa,ordem&order=ordem.asc,nome.asc'); S.modalidades=r.filter(function(m){return m.ativa!==false}); return true }catch(e){ return false } }
 function tiposNomes(){var n=S.tipos.map(function(t){return t.nome}); S.socios.forEach(function(s){if(s.tipo&&n.indexOf(s.tipo)<0)n.push(s.tipo)}); return n}
 function nextNum(){return S.socios.reduce(function(m,s){return Math.max(m,s.num||0)},0)+1}
@@ -2039,6 +2042,7 @@ function injectCSS(){
   '.s2-main{flex:1;min-width:0}',
   '.s2-name{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
   '.s2-mods{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}',
+  '.s2-mod.x{background:#FEF3C7;color:#92400E;border-color:#FCD34D}',
   '.s2-mod{font-size:10.5px;font-weight:700;padding:1px 8px;border-radius:99px;background:#EEF2FF;color:#3730A3;border:1px solid #C7D2FE}',
   '.s2-tipo{display:inline-block;font-weight:700;font-size:10.5px;letter-spacing:.4px;text-transform:uppercase;padding:1px 8px;border-radius:99px;vertical-align:1px}',
   'a.s2-mail{display:block;color:#1E6FAE;text-decoration:none;width:fit-content;max-width:100%}a.s2-mail:hover,a.s2-tel:hover{text-decoration:underline}a.s2-tel{color:#1E6FAE;text-decoration:none}',
@@ -2197,7 +2201,7 @@ function filtered(){
   var out=S.socios.filter(function(s){
     if(f.estado&&s.estado!==f.estado)return false;
     if(f.tipo&&s.tipo!==f.tipo)return false;
-    if(f.mod){ var ms=Array.isArray(s.modalidades)?s.modalidades:[]; if(f.mod==='__none'){ if(modDe(s).length)return false } else if(ms.indexOf(f.mod)<0)return false }
+    if(f.mod){ var ms=Array.isArray(s.modalidades)?s.modalidades:[]; if(f.mod==='__none'){ if(modDe(s).length)return false } else if(f.mod.indexOf('x:')===0){ var xq=f.mod.slice(2).toLowerCase(); if(!extraDe(s).some(function(x){return x.toLowerCase()===xq}))return false } else if(ms.indexOf(f.mod)<0)return false }
     if(f.sit&&(inativo(s)||sitOf(s)!==f.sit))return false;
     if(f.extra&&!extraMatch(s,f.extra))return false;
     return matchSocio(s,f.q);
@@ -2272,6 +2276,7 @@ function viewLista(body){
   modFil.appendChild(h('option',{value:'',text:'Todas as modalidades'}));
   modAtivas().forEach(function(m){modFil.appendChild(h('option',{value:m.slug,text:modShort(m.nome),selected:S.f.mod===m.slug}))});
   modFil.appendChild(h('option',{value:'__none',text:'Sem modalidade',selected:S.f.mod==='__none'}));
+  extraTodas().forEach(function(x){modFil.appendChild(h('option',{value:'x:'+x,text:'Extra: '+x,selected:S.f.mod==='x:'+x}))});
   var ordSel=h('select',{class:'select','aria-label':'Ordenar',onchange:function(){S.f.ord=ordSel.value;S.f.n=0;drawList()}});
   [['num','Ordenar: nº sócio (1 → último)'],['numdesc','Ordenar: nº sócio (último → 1)'],['nome','Ordenar: nome A–Z'],['val','Ordenar: validade da quota'],['novos','Ordenar: mais recentes']].forEach(function(o){ordSel.appendChild(h('option',{value:o[0],text:o[1],selected:(S.f.ord||'num')===o[0]}))});
   var cntEl=h('span',{class:'s2-count'});
@@ -2320,7 +2325,7 @@ function viewLista(body){
     var el=h('div',{class:'s2-item',role:'button',tabindex:'0',onclick:function(){editSocio(s.id)},onkeydown:function(e){if(e.key==='Enter'&&e.target===el)editSocio(s.id)}},
       h('div',{class:'s2-av',style:{background:cor},text:iniciais(s.nome)}),
       h('div',{class:'s2-main'},h('div',{class:'s2-name',style:{opacity:ina?.65:1},text:s.nome}),subEl,
-        (modDe(s).length?h('div',{class:'s2-mods'},modDe(s).map(function(m){return h('span',{class:'s2-mod',title:m.nome,text:modShort(m.nome)})})):null),
+        ((modDe(s).length||extraDe(s).length)?h('div',{class:'s2-mods'},modDe(s).map(function(m){return h('span',{class:'s2-mod',title:m.nome,text:modShort(m.nome)})}).concat(extraDe(s).map(function(x){return h('span',{class:'s2-mod x',title:'Atividade extra / oferta de quota',text:x})}))):null),
         (s.email?mailEl(s):null),
         (obsTxt?h('div',{class:'s2-obs',title:obsTxt,text:'📝 '+obsTxt}):null),
         (online?h('div',{class:'s2-sub'},h('span',{class:'chip new',text:'Inscrição online'})):null)),
@@ -2414,6 +2419,7 @@ function toRow(f){
   var row={num:f.num,nome:f.nome.trim(),sexo:n(f.sexo),nif:n(f.nif),tipo:n(f.tipo),data_inscricao:n(f.di),data_pagamento:n(f.dp),periodo_quota:n(f.per),validade_quota:n(f.val),
     estado:f.estado||'ATIVO',tel:n(f.tel),morada:n(f.morada),cp:n(f.cp),email:n(f.email),quota:isNaN(q)?null:q,situacao:f.situacao||'EM DIA',obs:n(f.obs),isento:!!f.isento,
     aceita_email:!!f.ae,aceita_sms:!!f.as,data_nascimento:n(f.dn)};
+  if(Array.isArray(f.exts))row.atividades_extra=f.exts;
   if(Array.isArray(f.mods))row.modalidades=f.mods;   /* só se o formulário a enviou (importações não apagam as modalidades) */
   return row;
 }
@@ -2442,6 +2448,29 @@ function editSocio(id){
     modBox.appendChild(wrap);
   }
   modDraw(); modRefresh().then(function(ok){ if(ok)modDraw() });
+  var extSel=extraDe(v);
+  var extBox=h('div',{class:'full'});
+  var extIn=h('input',{class:'input',style:{width:'100%',boxSizing:'border-box'},type:'text',maxlength:'60',placeholder:'Escreva e carregue em Enter (ex.: Cruzeiro, Formação de voz)',autocomplete:'off','aria-label':'Atividade extra / oferta de quota',list:'dl-atv-extra'});
+  var extDl=h('datalist',{id:'dl-atv-extra'}); extraTodas().forEach(function(x){extDl.appendChild(h('option',{value:x}))});
+  var extChips=h('div',{style:{display:'flex',flexWrap:'wrap',gap:'6px',marginTop:'8px'}});
+  function extDraw(){
+    extChips.innerHTML='';
+    extSel.forEach(function(x,i){
+      var b=h('button',{type:'button',class:'s2-mod x',title:'Tirar',style:{cursor:'pointer',fontSize:'12px',padding:'3px 10px',whiteSpace:'nowrap'},onclick:function(){extSel.splice(i,1);extDraw()}},x+'  ✕');
+      extChips.appendChild(b);
+    });
+  }
+  function extAdd(){
+    var t=String(extIn.value||'').replace(/\s+/g,' ').trim().slice(0,60); extIn.value='';
+    if(!t)return;
+    if(extSel.some(function(x){return x.toLowerCase()===t.toLowerCase()}))return;
+    if(extSel.length>=12)return;
+    extSel.push(t); extDraw();
+  }
+  function extGet(){ extAdd(); return extSel.slice() }
+  extIn.onkeydown=function(e){ if(e.key==='Enter'||e.key===','){ e.preventDefault(); e.stopPropagation(); extAdd() } };
+  extIn.onchange=function(){ extAdd() };
+  extBox.appendChild(extIn); extBox.appendChild(extDl); extBox.appendChild(extChips); extDraw();
   var info=h('div',{class:'small muted'});
   function recalc(fromType){
     var t=tipo.value;
@@ -2457,6 +2486,7 @@ function editSocio(id){
   var body=h('div',null,h('div',{class:'form-grid'},
     SEC('Identificação'),F('Nº sócio',num),F('Tipo',tipo),F('Nome completo *',nome,'full'),F('Sexo',sexo),F('Data de nascimento',dn),F('NIF',nif),
     SEC('Modalidades (uso interno)'),modBox,h('div',{class:'full small muted',text:'Só visível ao pessoal da ARCA — não aparece na ficha de inscrição pública. A lista é a das modalidades ativas no site (se uma sair do site, deixa de aparecer aqui). Um sócio pode estar em várias e continua com um só nº.'}),
+    h('div',{class:'full',style:{fontWeight:'700',marginTop:'6px'},text:'Outras atividades / ofertas de quota'}),extBox,h('div',{class:'full small muted',text:'Campo livre, só para a equipa: escreva o que quiser (ex.: Cruzeiro, Formação de voz) para quem tem a quota oferecida por frequentar atividades extra.'}),
     SEC('Contactos'),F('Telemóvel',tel),F('Email',email),F('Morada',morada,'full'),F('Código postal',cp),
     SEC('Quota'),F('Data de inscrição',di),F('Último pagamento',dp),F('Período da quota',per),F('Valor da quota (€)',quota),F('Válido até',val),
     h('div',{class:'full small muted',text:'Ao indicar a data do último pagamento, a validade é calculada automaticamente.'}),
@@ -2476,7 +2506,7 @@ function editSocio(id){
       var tmp={isento:isento.checked,tipo:tipo.value,num:n,validade_quota:valid};
       var sit=(tmp.isento||tipoIsento(tmp.tipo)||emDirecaoIsento(tmp))?'ISENTO':(valid?sitOf(tmp):'VENCIDO');
       var row=toRow({num:n,nome:nome.value,sexo:sexo.value,dn:dn.value,nif:nif.value,tipo:tipo.value,di:di.value,dp:dp.value,per:per.value,val:valid,estado:estado.value,tel:tel.value,
-        morada:morada.value,cp:cp.value,email:email.value,quota:quota.value==='Isento'?'':quota.value,situacao:sit,obs:obs.value,isento:isento.checked,ae:ae.checked,as:as.checked,mods:modSel});
+        morada:morada.value,cp:cp.value,email:email.value,quota:quota.value==='Isento'?'':quota.value,situacao:sit,obs:obs.value,isento:isento.checked,ae:ae.checked,as:as.checked,mods:modSel,exts:extGet()});
       if(s){var r=await A.update('socios','id=eq.'+s.id,row);var i=S.socios.indexOf(s);if(r&&r[0])S.socios[i]=r[0];A.log('editar',row.nome);A.toast('Sócio atualizado.','ok')}
       else{var r2=await A.insert('socios',row);if(r2&&r2[0])S.socios.push(r2[0]);S.socios.sort(function(a,b){return a.num-b.num});A.log('criar',row.nome);A.toast('Sócio adicionado.','ok')}
       refreshList();
@@ -2525,6 +2555,7 @@ function exportCSV(){
   var cols=[['Nº','num'],['Nome','nome'],['Sexo','sexo'],['NIF','nif'],['Tipo','tipo'],['Data nascimento','data_nascimento'],['Data inscrição','data_inscricao'],['Estado','estado'],['Telemóvel','tel'],['Morada','morada'],['C. postal','cp'],['Email','email'],['Quota','quota'],['Obs.','obs'],['Validade quota','validade_quota'],['Data pagamento','data_pagamento']].map(function(c){return {t:c[0],v:function(s){return s[c[1]]}}});
   cols.push({t:'Situação',v:function(s){return inativo(s)?'':sitOf(s)}});
   cols.push({t:'Modalidades',v:function(s){return modDe(s).map(function(m){return modShort(m.nome)}).join(' / ')}});
+  cols.push({t:'Atividades extra',v:function(s){return extraDe(s).join(' / ')}});
   A.download('ARCA_Socios_'+A.today()+'.csv',A.csv(rows,cols),'text/csv;charset=utf-8');
   A.toast('CSV exportado ('+rows.length+' sócios). Contém dados pessoais — guarde-o em local seguro.','ok');
 }
