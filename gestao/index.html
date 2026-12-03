@@ -817,7 +817,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.50|02/12/2026 15:30'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.51|03/12/2026 16:20'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -1784,7 +1784,7 @@ A.drive.appPasta=function(app){
 (function(){
 var A=window.ARCA, h=A.h, SUPA=A.cfg.SUPA, KEY=A.cfg.KEY;
 var APPS=[['financeiro','Financeiro'],['socios','Sócios'],['atas','Atas'],['oficios','Ofícios e Protocolos'],['atl','ATL — ARCA Kids'],
-          ['salas','Gestão das Salas'],['inscricoes','Fichas de Inscrição'],['parceiros','Benefícios'],['carrinha','Carrinha'],['cartazes','Cartazes e Flyers']];
+          ['salas','Gestão das Salas'],['inscricoes','Fichas de Inscrição'],['parceiros','Benefícios'],['carrinha','Carrinha'],['cartazes','Cartazes e Flyers'],['atletismo','Atletismo — Provas']];
 var APPNAME={}; APPS.forEach(function(a){APPNAME[a[0]]=a[1]});
 var NIVEIS={total:'Acesso total',completo:'Completo',limitado:'Limitado',normal:'Normal (como antes)'};
 
@@ -1903,7 +1903,7 @@ function paneAcessos(el){
       {text:'Cancelar',cls:'sec',value:false},
       {text:novo?'Enviar convite':'Guardar',cls:'go',close:false,onClick:async function(api){
         var apps=APPS.map(function(a){return a[0]}).filter(function(k){return cbs[k].checked});
-        var r=await fn({acao:'guardar',email:em.value,nome:nm.value,nivel:sel.value,apps:apps,so_leitura:ro.checked,ativo:at.checked,faturas:fat.checked});
+        var r=await fn({acao:'guardar',email:em.value,nome:nm.value,nivel:sel.value,apps:apps,apps_painel:APPS.map(function(a){return a[0]}),so_leitura:ro.checked,ativo:at.checked,faturas:fat.checked});
         A.toast(r.criado?'Convite enviado a '+em.value.trim()+'.':'Acesso guardado.','ok');
         if(r.faturas&&/^erro/.test(r.faturas))A.toast('Atenção: o acesso às Faturas não ficou atualizado ('+r.faturas+').','bad');
         api.close(); A.loading(box,'A atualizar…'); load(); return false;
@@ -2000,6 +2000,7 @@ async function loadAll(force){
 function modShort(n){ n=String(n||'').replace(/^[^A-Za-zÀ-ÿ0-9]+/,''); n=n.split(/\s+[–—-]\s+/)[0]; n=n.replace(/\s*\(.*$/,''); return n.trim() }
 function modAtivas(){ return (S.modalidades||[]).filter(function(m){return m.ativa!==false}) }
 function modDe(s){ var a=Array.isArray(s.modalidades)?s.modalidades:[]; return modAtivas().filter(function(m){return a.indexOf(m.slug)>=0}) }
+/* v3.9.51: Acessos — nova aplicação «Atletismo — Provas» (chave atletismo, separada do ATL — ARCA Kids); o painel envia a lista das aplicações que conhece (apps_painel) para a função gerir-acessos não retirar as que um painel antigo não mostra */
 /* v3.9.50: atividades extra / ofertas de quota — texto livre por sócio (coluna socios.atividades_extra); uso interno */
 function extraDe(s){ var a=Array.isArray(s.atividades_extra)?s.atividades_extra:[]; return a.map(function(x){return String(x||'').trim()}).filter(Boolean) }
 function extraTodas(){ var seen={},out=[]; (S.socios||[]).forEach(function(s){ extraDe(s).forEach(function(x){ var k=x.toLowerCase(); if(!seen[k]){seen[k]=1;out.push(x)} }) }); return out.sort(function(a,b){return a.localeCompare(b,'pt')}) }
