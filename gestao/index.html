@@ -798,6 +798,7 @@ salas:'<path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-5h6v5"/
 inscricoes:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>',
 parceiros:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
 cartazes:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
+tv:'<rect x="2" y="7" width="20" height="15" rx="2"/><path d="m17 2-5 5-5-5"/>',
 atletismo:'<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>',
 carrinha:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>'
 };
@@ -818,7 +819,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.52|03/12/2026 16:35'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.53|03/12/2026 16:45'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -872,7 +873,7 @@ var SHORT={oficios:'Ofícios',atl:'ATL',salas:'Salas',inscricoes:'Inscrições',
 function buildNav(){
   var n=$('#nav'); n.innerHTML='';
   var mk=function(id,icon,title,cls){
-    var b=A.h('button',{class:'nav-i '+(cls||''),'data-id':id,type:'button',title:title,onclick:function(){A.go(id)}},A.h('span',{class:'ic'}),A.h('span',{text:SHORT[id]||title})); setIcon(b.querySelector('.ic'),id,icon); return b};
+    var b=A.h('button',{class:'nav-i '+(cls||''),'data-id':id,type:'button',title:title,onclick:function(){ var mx=A.modules.filter(function(x){return x.id===id})[0]; if(mx&&mx.externo){ try{A.log(id,'','Abriu '+mx.title)}catch(e){} window.open(mx.externo,'_blank','noopener'); return; } A.go(id) }},A.h('span',{class:'ic'}),A.h('span',{text:SHORT[id]||title})); setIcon(b.querySelector('.ic'),id,icon); return b};
   var hb=mk('','','Início','c-teal'); hb.querySelector('.ic').innerHTML=HOME_SVG; n.appendChild(hb);
   var o=ordenados();
   if(o.pri.length){ n.appendChild(A.h('span',{class:'sep'})); o.pri.forEach(function(m){n.appendChild(mk(m.id,m.icon,m.title,'c-'+m.color))}); }
@@ -1785,7 +1786,7 @@ A.drive.appPasta=function(app){
 (function(){
 var A=window.ARCA, h=A.h, SUPA=A.cfg.SUPA, KEY=A.cfg.KEY;
 var APPS=[['financeiro','Financeiro'],['socios','Sócios'],['atas','Atas'],['oficios','Ofícios e Protocolos'],['atl','ATL — ARCA Kids'],
-          ['salas','Gestão das Salas'],['inscricoes','Fichas de Inscrição'],['parceiros','Benefícios'],['carrinha','Carrinha'],['cartazes','Cartazes e Flyers'],['atletismo','Atletismo — Provas']];
+          ['salas','Gestão das Salas'],['inscricoes','Fichas de Inscrição'],['parceiros','Benefícios'],['carrinha','Carrinha'],['cartazes','Cartazes e Flyers'],['atletismo','Atletismo']];
 var APPNAME={}; APPS.forEach(function(a){APPNAME[a[0]]=a[1]});
 var NIVEIS={total:'Acesso total',completo:'Completo',limitado:'Limitado',normal:'Normal (como antes)'};
 
@@ -2001,6 +2002,7 @@ async function loadAll(force){
 function modShort(n){ n=String(n||'').replace(/^[^A-Za-zÀ-ÿ0-9]+/,''); n=n.split(/\s+[–—-]\s+/)[0]; n=n.replace(/\s*\(.*$/,''); return n.trim() }
 function modAtivas(){ return (S.modalidades||[]).filter(function(m){return m.ativa!==false}) }
 function modDe(s){ var a=Array.isArray(s.modalidades)?s.modalidades:[]; return modAtivas().filter(function(m){return a.indexOf(m.slug)>=0}) }
+/* v3.9.53: o cartão do atletismo passa a chamar-se só «Atletismo»; novo cartão «ARCA TV» (abre arcadajuda.pt/tv?nav=1 num separador novo, para ver o que está a passar na TV); na barra de cima estes dois abrem logo o separador */
 /* v3.9.52: cartão «Atletismo — Provas» na página inicial (abre a app de Atletismo num separador novo; contas limitadas só o veem com a aplicação «atletismo» autorizada) */
 /* v3.9.51: Acessos — nova aplicação «Atletismo — Provas» (chave atletismo, separada do ATL — ARCA Kids); o painel envia a lista das aplicações que conhece (apps_painel) para a função gerir-acessos não retirar as que um painel antigo não mostra */
 /* v3.9.50: atividades extra / ofertas de quota — texto livre por sócio (coluna socios.atividades_extra); uso interno */
@@ -3014,15 +3016,20 @@ var HTML="<!DOCTYPE html>\n<html lang=\"pt-PT\">\n<head>\n<script>\n(function(){
 ARCA.register(ARCA.legacy({id:"cartazes",title:"Cartazes e Flyers",icon:"🖼️",color:"sky",group:"Comunicação",desc:"Arquivo de cartazes e flyers por ano, faixas e impressão.",url:"https://www.arcadajuda.pt/apkCartazes",roles:['direcao','admin'],html:HTML}));
 })();
 
-/* Atletismo — Provas: aplicação própria (arcadajuda.pt/atletismo-provas), com a mesma conta. O cartão abre-a num separador novo. */
+/* Aplicações próprias que abrem num separador novo (têm ecrã e endereço próprios): Atletismo e ARCA TV. */
 (function(){
-var URL_ATL='https://www.arcadajuda.pt/atletismo-provas';
-ARCA.register({id:'atletismo',title:'Atletismo — Provas',icon:'🏅',color:'sky',group:'Atividades',desc:'Atletas, provas e resultados, relatórios, conta da secção e dados oficiais da AARAM.',roles:['direcao','admin'],externo:URL_ATL,
-  mount:function(el){
-    el.appendChild(ARCA.h('div',{class:'card'},ARCA.h('h3',{text:'Atletismo — Provas'}),
-      ARCA.h('p',{class:'muted',text:'A app de Atletismo abre num separador próprio. Entra-se com a mesma conta (email e palavra-passe).'}),
-      ARCA.h('p',{style:{marginTop:'12px'}},ARCA.h('a',{class:'btn',href:URL_ATL,target:'_blank',rel:'noopener',text:'Abrir a app de Atletismo ↗'}))));
-  }});
+function externo(id,title,icon,color,group,desc,url,texto,botao){
+  ARCA.register({id:id,title:title,icon:icon,color:color,group:group,desc:desc,roles:['direcao','admin'],externo:url,
+    mount:function(el){
+      el.appendChild(ARCA.h('div',{class:'card'},ARCA.h('h3',{text:title}),
+        ARCA.h('p',{class:'muted',text:texto}),
+        ARCA.h('p',{style:{marginTop:'12px'}},ARCA.h('a',{class:'btn',href:url,target:'_blank',rel:'noopener',text:botao}))));
+    }});
+}
+externo('atletismo','Atletismo','🏅','sky','Atividades','Atletas, provas e resultados, relatórios, conta da secção e dados oficiais da AARAM.','https://www.arcadajuda.pt/atletismo-provas',
+  'A app de Atletismo abre num separador próprio. Entra-se com a mesma conta (email e palavra-passe).','Abrir a app de Atletismo ↗');
+externo('tv','ARCA TV','📺','purple','Comunicação','Ver o que está a passar na TV da ARCA, com os botões de navegação.','https://www.arcadajuda.pt/tv?nav=1',
+  'A ARCA TV abre num separador próprio, com os botões de navegação, para ver o que está a passar no ecrã.','Abrir a ARCA TV ↗');
 })();
 
 /* Áreas ainda não migradas: ligam à aplicação atual (que continua a funcionar). */
