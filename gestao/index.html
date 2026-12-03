@@ -184,7 +184,7 @@ div.info{background:var(--sky-l);color:var(--sky-d);border-radius:10px;padding:9
 
 /* home */
 .grp{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--text-3);font-weight:700;margin:22px 0 8px}
-.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .tile .chip{max-width:100%;white-space:normal;font-size:10.5px;padding:2px 8px;align-self:flex-start}
 .tile{background:rgb(255 255 255/var(--cA,1));border:1px solid var(--line);border-radius:14px;padding:11px 12px;display:flex;flex-direction:column;gap:5px;text-align:left;border-top:4px solid var(--a);transition:transform .15s,box-shadow .15s}
 .tile:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(30,60,90,.12)}
@@ -214,7 +214,7 @@ body.in.dock-rest #view.legacy .lg-frame{height:calc(100% - 60px)}
 #driveBtn[hidden]{display:none}
 #driveBtn .dd{width:9px;height:9px;border-radius:50%;background:#9aa4b2;flex:0 0 auto}
 @media (max-width:760px){#driveBtn .dl{display:none}}
-@media (max-width:1000px){.tiles{gap:8px}.tile{padding:9px 10px}.tile h3{font-size:13px}.tile p{font-size:11px;-webkit-line-clamp:3}}
+@media (max-width:1000px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tile{padding:9px 10px}.tile h3{font-size:13px}.tile p{font-size:11px;-webkit-line-clamp:3}}
 @media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tile .tg,.tile p,.tile .chip{display:none}.tile{flex-direction:row;align-items:center;gap:8px;padding:10px}.tile .ic{flex:0 0 auto}.tile h3{flex:1 1 0;min-width:0;text-align:left;font-size:13.5px}}
 @media (max-width:330px){.tiles{grid-template-columns:1fr}}
 
@@ -819,7 +819,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.53|03/12/2026 16:45'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.54|03/12/2026 16:50'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -2002,6 +2002,7 @@ async function loadAll(force){
 function modShort(n){ n=String(n||'').replace(/^[^A-Za-zÀ-ÿ0-9]+/,''); n=n.split(/\s+[–—-]\s+/)[0]; n=n.replace(/\s*\(.*$/,''); return n.trim() }
 function modAtivas(){ return (S.modalidades||[]).filter(function(m){return m.ativa!==false}) }
 function modDe(s){ var a=Array.isArray(s.modalidades)?s.modalidades:[]; return modAtivas().filter(function(m){return a.indexOf(m.slug)>=0}) }
+/* v3.9.54: página inicial em 4 colunas (3 em ecrãs até 1000 px; 2 e 1 em telemóveis, como antes) */
 /* v3.9.53: o cartão do atletismo passa a chamar-se só «Atletismo»; novo cartão «ARCA TV» (abre arcadajuda.pt/tv?nav=1 num separador novo, para ver o que está a passar na TV); na barra de cima estes dois abrem logo o separador */
 /* v3.9.52: cartão «Atletismo — Provas» na página inicial (abre a app de Atletismo num separador novo; contas limitadas só o veem com a aplicação «atletismo» autorizada) */
 /* v3.9.51: Acessos — nova aplicação «Atletismo — Provas» (chave atletismo, separada do ATL — ARCA Kids); o painel envia a lista das aplicações que conhece (apps_painel) para a função gerir-acessos não retirar as que um painel antigo não mostra */
