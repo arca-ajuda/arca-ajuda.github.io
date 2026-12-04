@@ -166,6 +166,7 @@ main{padding-top:14px}
 .rgrid .btn{margin:6px;min-height:38px}
 .fileinfo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:.92rem}
 .fileinfo b{word-break:break-all}
+.fileinfo[hidden]{display:none}
 footer{color:var(--mut);font-size:.8rem;text-align:center;padding:6px 0 14px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -283,6 +284,7 @@ footer{color:var(--mut);font-size:.8rem;text-align:center;padding:6px 0 14px}
       <h2>1. Escolhe o PDF</h2>
       <div class="row">
         <button class="btn primary" type="button" id="btnPdf">Escolher PDF</button>
+        <button class="btn danger" type="button" id="btnPdfClear" disabled>Limpar</button>
       </div>
       <input class="sr" type="file" id="fPdf" accept="application/pdf,.pdf" tabindex="-1">
       <div class="fileinfo" id="pdfInfo" hidden></div>
@@ -330,6 +332,7 @@ footer{color:var(--mut);font-size:.8rem;text-align:center;padding:6px 0 14px}
       <h2>1. Escolhe as imagens</h2>
       <div class="row">
         <button class="btn primary" type="button" id="btnConvPick">Escolher imagens</button>
+        <button class="btn danger" type="button" id="btnConvClear" disabled>Limpar</button>
       </div>
       <input class="sr" type="file" id="fConv" accept="image/*" multiple tabindex="-1">
       <div class="fileinfo" id="convInfo" hidden></div>
@@ -377,7 +380,7 @@ footer{color:var(--mut);font-size:.8rem;text-align:center;padding:6px 0 14px}
 </section>
 
 </main>
-<footer>Imagens e PDF · v1.0 · funciona sem internet depois de instalada</footer>
+<footer>Imagens e PDF · v1.1 · funciona sem internet depois de instalada</footer>
 </div>
 
 <script>
@@ -555,7 +558,11 @@ async function buildPdf(pages, onProgress) {
    Lista de resultados (usada em "PDF → Imagens" e "Converter imagens")
    ===================================================================== */
 const liveUrls = new WeakMap();
-function showResults(host, files, zipName, title) {
+function clearHost(host) {
+  (liveUrls.get(host) || []).forEach((u) => URL.revokeObjectURL(u));
+  liveUrls.delete(host); host.innerHTML = ''; host.hidden = true;
+}
+function showResults(host, files, zipName, title, onClear) {
   (liveUrls.get(host) || []).forEach((u) => URL.revokeObjectURL(u));
   const urls = [];
   liveUrls.set(host, urls);
@@ -586,6 +593,10 @@ function showResults(host, files, zipName, title) {
     const s = document.createElement('button'); s.type = 'button'; s.className = 'btn'; s.textContent = 'Partilhar';
     s.onclick = () => share(fobjs, title);
     row.append(s);
+  }
+  if (onClear) {
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'btn danger'; c.textContent = 'Limpar';
+    c.onclick = onClear; row.append(c);
   }
   host.append(row);
 
@@ -909,12 +920,19 @@ async function loadPdf(file) {
     const b = document.createElement('b'); b.textContent = file.name;
     const sp = document.createElement('span'); sp.textContent = pdfDoc.numPages + (pdfDoc.numPages === 1 ? ' página' : ' páginas') + ' · ' + fmtBytes(file.size);
     info.append(b, sp); info.hidden = false;
-    $('#btnPdfGo').disabled = false;
+    $('#btnPdfGo').disabled = false; $('#btnPdfClear').disabled = false;
   } catch (e) {
     pdfDoc = null;
     showMsg($('#pdfErr'), e && e.name === 'PasswordException' ? 'Não foi possível abrir: palavra-passe necessária.' : 'Não consegui abrir este PDF. ' + (e && e.message ? e.message : ''));
   } finally { hideEl($('#pdfProg')); }
 }
+function clearPdf() {
+  if (pdfDoc) { try { pdfDoc.destroy(); } catch (e) {} }
+  pdfDoc = null; pdfName = '';
+  $('#pdfInfo').hidden = true; clearHost($('#pdfRes')); showMsg($('#pdfErr'), '');
+  $('#pRange').value = ''; $('#btnPdfGo').disabled = true; $('#btnPdfClear').disabled = true;
+}
+$('#btnPdfClear').onclick = clearPdf;
 $('#btnPdf').onclick = () => $('#fPdf').click();
 $('#fPdf').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) loadPdf(f); });
 
@@ -965,7 +983,7 @@ $('#btnPdfGo').addEventListener('click', async () => {
       freeCanvas(c); page.cleanup();
       out.push({ name: pdfName + '-pag-' + String(list[i]).padStart(pad, '0') + '.' + fmt, blob });
     }
-    showResults($('#pdfRes'), out, pdfName, '✔ Conversão concluída');
+    showResults($('#pdfRes'), out, pdfName, '✔ Conversão concluída', clearPdf);
   } catch (e) {
     showMsg($('#pdfErr'), e.message || 'Ocorreu um erro na conversão.');
   } finally { hideEl(host); btn.disabled = !pdfDoc; }
@@ -982,7 +1000,8 @@ let convFiles = [];
 });
 function updateConvInfo() {
   const info = $('#convInfo');
-  $('#convRes').hidden = true; showMsg($('#convErr'), '');
+  clearHost($('#convRes')); showMsg($('#convErr'), '');
+  $('#btnConvClear').disabled = !convFiles.length;
   if (!convFiles.length) { info.hidden = true; $('#btnConv').disabled = true; return; }
   const tot = convFiles.reduce((s, f) => s + f.size, 0);
   info.innerHTML = '';
@@ -991,6 +1010,7 @@ function updateConvInfo() {
   info.append(b, sp); info.hidden = false;
   $('#btnConv').disabled = false;
 }
+$('#btnConvClear').onclick = () => { convFiles = []; updateConvInfo(); };
 $('#btnConvPick').onclick = () => $('#fConv').click();
 $('#fConv').addEventListener('change', (e) => { convFiles = [...e.target.files]; e.target.value = ''; updateConvInfo(); });
 
@@ -1027,7 +1047,7 @@ $('#btnConv').addEventListener('click', async () => {
   }
   hideEl(host); btn.disabled = false;
   if (bad.length) showMsg($('#convErr'), 'Não consegui converter: ' + bad.slice(0, 5).join(', ') + (bad.length > 5 ? '…' : '') + ' (formato não suportado neste aparelho).');
-  if (out.length) showResults($('#convRes'), out, 'imagens-convertidas', '✔ Conversão concluída');
+  if (out.length) showResults($('#convRes'), out, 'imagens-convertidas', '✔ Conversão concluída', () => { convFiles = []; updateConvInfo(); });
 });
 
 /* =====================================================================

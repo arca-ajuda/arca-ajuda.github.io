@@ -1,5 +1,5 @@
 /* Imagens e PDF — service worker (funcionamento offline) */
-const CACHE = 'imagens-pdf-v1.0';
+const CACHE = 'imagens-pdf-v1.1';
 const SHELL = [
   './',
   './index.html',
