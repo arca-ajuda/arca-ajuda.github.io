@@ -300,6 +300,7 @@ body.bar-auto:not(.bar-show):not(.out) #barHot{display:block;position:fixed;top:
 #dock .tools{display:flex}
 #dock .tools .lbl{display:none!important}
 body.bar-auto #bar{background:#fff}
+/* v3.9.71: service worker próprio para /apkGestao e /apkSocios (o relativo ia para o site e o navegador não oferecia a instalação) */
 /* v3.9.70: Definições → Instalar no aparelho — o botão «Criar ícone» está sempre visível e faz a instalação (os passos ficam só como apoio); o manifesto da aplicação é gerado na própria página se o do site ainda não existir, para o ícone abrir sempre a aplicação */
 /* v3.9.69: Faturas — ao escolher um ano (ex.: 2027) a linha por cima das faturas mostra esse ano, mesmo que a data da fatura seja do ano anterior */
 /* v3.9.68: o ícone criado em /apkGestao (e /apkSocios) abre a própria aplicação — antes herdava o manifesto do site e abria o site; agora usa o manifesto próprio (manifest-apkgestao.webmanifest, servido em /apkGestao/manifest.webmanifest) */
@@ -854,7 +855,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.70|04/12/2026 14:35'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.71|04/12/2026 13:30'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -3147,6 +3148,6 @@ var F=['direcao','admin'];
 
 </script>
 <script>ARCA.boot();</script>
-<script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){navigator.serviceWorker.register('sw.js').catch(function(){})}</script>
+<script>if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){var __m=location.pathname.match(/^\/(apkGestao|apkSocios)\/?$/i);/* em /apkGestao (sem barra final) 'sw.js' ia para o site: usa o service worker próprio da app, com o âmbito certo */if(__m)navigator.serviceWorker.register('/'+__m[1]+'-sw.js',{scope:'/'+__m[1]}).catch(function(){navigator.serviceWorker.register('/'+__m[1]+'/sw-app.js',{scope:'/'+__m[1]+'/'}).catch(function(){})});else navigator.serviceWorker.register('sw.js').catch(function(){})}</script>
 </body>
 </html>
