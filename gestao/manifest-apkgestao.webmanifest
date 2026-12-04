@@ -1,0 +1,33 @@
+{
+ "id": "/apkGestao",
+ "name": "ARCA d'Ajuda",
+ "short_name": "ARCA",
+ "description": "Aplicação única de gestão da ARCA d'Ajuda",
+ "start_url": "/apkGestao",
+ "scope": "/apkGestao",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#14395f",
+ "theme_color": "#14395f",
+ "lang": "pt",
+ "icons": [
+  {
+   "src": "/apkGestao/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/apkGestao/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/apkGestao/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

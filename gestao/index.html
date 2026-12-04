@@ -16,6 +16,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__instEv=e});window.addEventListener("appinstalled",function(){window.__instEv=null;window.__instOk=true})</script>
 <link rel="apple-touch-icon" href="icon-192.png">
+<script>(function(){var m=location.pathname.match(/^\/(apkGestao|apkSocios)\/?$/i);if(!m)return;var b="/"+m[1],l=document.querySelector('link[rel=manifest]'),a=document.querySelector('link[rel=apple-touch-icon]');if(l)l.href=b+"/manifest.webmanifest";if(a)a.href=b+"/icon-192.png"})()</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Kaushan+Script&display=swap">
 <style>
 :root{
@@ -294,6 +295,7 @@ body.bar-auto:not(.bar-show):not(.out) #barHot{display:block;position:fixed;top:
 #dock .tools{display:flex}
 #dock .tools .lbl{display:none!important}
 body.bar-auto #bar{background:#fff}
+/* v3.9.68: o ícone criado em /apkGestao (e /apkSocios) abre a própria aplicação — antes herdava o manifesto do site e abria o site; agora usa o manifesto próprio (manifest-apkgestao.webmanifest, servido em /apkGestao/manifest.webmanifest) */
 /* v3.9.67: menu de cima — o menu desliza sempre até ao primeiro botão (antes ficava cortado à esquerda) e, no telemóvel, as ferramentas ficam num botão «⋯» sempre visível */
 #nav{justify-content:flex-start}
 #nav>:first-child{margin-left:auto}
@@ -845,7 +847,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.67|04/12/2026 13:30'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.68|04/12/2026 13:50'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
