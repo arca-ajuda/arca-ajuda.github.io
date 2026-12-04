@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://www.gstatic.com https://yfsyifypsrqnwkqkfrnm.supabase.co https://gztmxvxdjltntvtnqaji.supabase.co; connect-src 'self' https://yfsyifypsrqnwkqkfrnm.supabase.co wss://yfsyifypsrqnwkqkfrnm.supabase.co https://gztmxvxdjltntvtnqaji.supabase.co https://www.googleapis.com https://accounts.google.com/gsi/ https://api.emailjs.com https://cdn.jsdelivr.net data: blob:; frame-src 'self' about: blob: data: https://accounts.google.com/gsi/; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://accounts.google.com/gsi/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://arca-ajuda.github.io https://www.gstatic.com https://yfsyifypsrqnwkqkfrnm.supabase.co https://gztmxvxdjltntvtnqaji.supabase.co; connect-src 'self' https://yfsyifypsrqnwkqkfrnm.supabase.co wss://yfsyifypsrqnwkqkfrnm.supabase.co https://gztmxvxdjltntvtnqaji.supabase.co https://www.googleapis.com https://accounts.google.com/gsi/ https://api.emailjs.com https://cdn.jsdelivr.net data: blob:; frame-src 'self' about: blob: data: https://accounts.google.com/gsi/; worker-src 'self' blob:; manifest-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
@@ -16,7 +16,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script>window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__instEv=e});window.addEventListener("appinstalled",function(){window.__instEv=null;window.__instOk=true})</script>
 <link rel="apple-touch-icon" href="icon-192.png">
-<script>(function(){var m=location.pathname.match(/^\/(apkGestao|apkSocios)\/?$/i);if(!m)return;var b="/"+m[1],l=document.querySelector('link[rel=manifest]'),a=document.querySelector('link[rel=apple-touch-icon]');if(l)l.href=b+"/manifest.webmanifest";if(a)a.href=b+"/icon-192.png"})()</script>
+<script>(function(){var m=location.pathname.match(/^\/(apkGestao|apkSocios)\/?$/i);if(!m)return;var b="/"+m[1],hd=document.head,l=document.querySelector('link[rel=manifest]'),a=document.querySelector('link[rel=apple-touch-icon]'),G="https://arca-ajuda.github.io/gestao/";
+/* o endereço /apkGestao não tem barra final: o manifesto relativo ia parar ao do site e o ícone abria o site. Usa o manifesto próprio e, se ainda não existir no site, gera-o aqui */
+if(a)a.href=G+"icon-192.png";if(l)l.remove();
+function add(u){var k=document.createElement("link");k.rel="manifest";k.href=u;hd.appendChild(k)}
+function local(){var p={id:b,name:"ARCA d'Ajuda",short_name:"ARCA",description:"Aplicação única de gestão da ARCA d'Ajuda",start_url:location.origin+b,scope:location.origin+b,display:"standalone",orientation:"any",background_color:"#14395f",theme_color:"#14395f",lang:"pt",icons:[{src:G+"icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},{src:G+"icon-512.png",sizes:"512x512",type:"image/png",purpose:"any"},{src:G+"icon-512.png",sizes:"512x512",type:"image/png",purpose:"maskable"}]};try{add(URL.createObjectURL(new Blob([JSON.stringify(p)],{type:"application/manifest+json"})))}catch(e){}}
+try{fetch(b+"/manifest.webmanifest",{method:"HEAD",cache:"no-store"}).then(function(r){if(r.ok)add(b+"/manifest.webmanifest");else local()},local)}catch(e){local()}})()</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Kaushan+Script&display=swap">
 <style>
 :root{
@@ -295,6 +300,7 @@ body.bar-auto:not(.bar-show):not(.out) #barHot{display:block;position:fixed;top:
 #dock .tools{display:flex}
 #dock .tools .lbl{display:none!important}
 body.bar-auto #bar{background:#fff}
+/* v3.9.70: Definições → Instalar no aparelho — o botão «Criar ícone» está sempre visível e faz a instalação (os passos ficam só como apoio); o manifesto da aplicação é gerado na própria página se o do site ainda não existir, para o ícone abrir sempre a aplicação */
 /* v3.9.69: Faturas — ao escolher um ano (ex.: 2027) a linha por cima das faturas mostra esse ano, mesmo que a data da fatura seja do ano anterior */
 /* v3.9.68: o ícone criado em /apkGestao (e /apkSocios) abre a própria aplicação — antes herdava o manifesto do site e abria o site; agora usa o manifesto próprio (manifest-apkgestao.webmanifest, servido em /apkGestao/manifest.webmanifest) */
 /* v3.9.67: menu de cima — o menu desliza sempre até ao primeiro botão (antes ficava cortado à esquerda) e, no telemóvel, as ferramentas ficam num botão «⋯» sempre visível */
@@ -848,7 +854,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.69|04/12/2026 14:10'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.70|04/12/2026 14:35'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -1951,7 +1957,7 @@ function paneAcessos(el){
   load();
 }
 
-/* ---------- v3.9.66: criar o ícone da aplicação no telemóvel ou no computador ---------- */
+/* ---------- v3.9.70: criar o ícone da aplicação no telemóvel ou no computador — o botão faz a instalação; os passos só aparecem como apoio ---------- */
 function paneInstalar(el){
   var ua=navigator.userAgent||'', ios=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), android=/Android/i.test(ua),
       edge=/Edg\//.test(ua), firefox=/Firefox\//.test(ua), safari=/Safari\//.test(ua)&&!/Chrome\/|Chromium\/|CriOS|Edg\//.test(ua),
@@ -1960,30 +1966,35 @@ function paneInstalar(el){
   el.appendChild(h('div',{class:'muted small',text:'Fica no ecrã principal do telemóvel ou no ambiente de trabalho / menu Iniciar do computador e abre como uma aplicação, sem a barra do navegador.'}));
   var box=h('div',{style:'margin-top:10px;display:grid;gap:10px;max-width:520px'}); el.appendChild(box);
   function li(t){return h('li',{text:t})}
+  function passos(){
+    var tit,p;
+    if(ios){ tit='iPhone / iPad (Safari)'; p=['Toque no botão Partilhar (o quadrado com a seta para cima) na barra do Safari.','Deslize e escolha «Adicionar ao ecrã principal».','Toque em «Adicionar». O ícone «ARCA» fica no ecrã principal.']; }
+    else if(android){ tit='Android (Chrome)'; p=['Toque nos três pontinhos ⋮ do navegador, no canto superior direito.','Escolha «Instalar aplicação» (ou «Adicionar ao ecrã principal»).','Confirme. O ícone «ARCA» fica no ecrã principal.']; }
+    else if(edge){ tit='Computador (Microsoft Edge)'; p=['Clique nos três pontinhos … no canto superior direito.','Escolha «Aplicações» e depois «Instalar este site como uma aplicação».','Confirme. O ícone fica no ambiente de trabalho e no menu Iniciar.']; }
+    else if(firefox){ tit='Firefox'; p=['O Firefox não permite instalar esta aplicação no computador.','Abra este endereço no Chrome ou no Edge e volte a este ecrã.']; }
+    else if(safari){ tit='Mac (Safari)'; p=['No menu «Ficheiro», escolha «Adicionar ao Dock».','Confirme. O ícone «ARCA» fica no Dock.']; }
+    else{ tit='Computador (Chrome)'; p=['Clique no ícone de instalar na barra de endereços (ao lado da estrela), ou nos três pontinhos ⋮ → «Guardar e partilhar» → «Instalar página como aplicação».','Confirme. O ícone fica no ambiente de trabalho e no menu Iniciar.']; }
+    return h('details',{class:'set-info'},h('summary',{style:'cursor:pointer;font-weight:700',text:'Passo a passo — '+tit}),h.apply(null,['ol',{style:'margin:6px 0 0;padding-left:20px;display:grid;gap:4px'}].concat(p.map(li))));
+  }
   function paint(){
     box.innerHTML='';
     if(standalone||window.__instOk){ box.appendChild(h('div',{class:'set-info'},h('b',{text:'✅ A aplicação já está instalada neste aparelho.'}),h('span',{class:'muted',text:standalone?'Está a usá-la a partir do ícone.':'Procure o ícone «ARCA» no ecrã principal ou no menu Iniciar.'}))); return; }
-    if(window.__instEv){
-      var bt=h('button',{class:'btn',type:'button',text:'📲 Criar ícone neste aparelho',onclick:function(){
-        var ev=window.__instEv; bt.disabled=true;
+    var msg=h('div',{class:'muted small',role:'status'}), det=passos();
+    var bt=h('button',{class:'btn',type:'button',text:'📲 Criar ícone neste aparelho',onclick:function(){
+      var ev=window.__instEv;
+      if(ev){
+        bt.disabled=true; msg.textContent='';
         Promise.resolve(ev.prompt()).then(function(){return ev.userChoice}).then(function(c){
-          window.__instEv=null; if(c&&c.outcome==='accepted'){window.__instOk=true;A.toast('Aplicação instalada.','ok')}
-          paint();
+          window.__instEv=null; if(c&&c.outcome==='accepted'){window.__instOk=true;A.toast('Aplicação instalada.','ok')} else msg.textContent='A instalação foi cancelada. Pode tentar de novo quando quiser.';
+          if(window.__instOk)paint(); else bt.disabled=false;
         },function(){bt.disabled=false});
-      }});
-      box.appendChild(h('div',null,bt));
-      box.appendChild(h('div',{class:'muted small',text:'O navegador vai pedir confirmação. Depois de instalada, abre-se pelo ícone «ARCA».'}));
-    }else{
-      var tit,passos;
-      if(ios){ tit='iPhone / iPad (Safari)'; passos=['Toque no botão Partilhar (o quadrado com a seta para cima) na barra do Safari.','Deslize e escolha «Adicionar ao ecrã principal».','Toque em «Adicionar». O ícone «ARCA» fica no ecrã principal.']; }
-      else if(android){ tit='Android (Chrome)'; passos=['Toque nos três pontinhos ⋮ do navegador, no canto superior direito.','Escolha «Instalar aplicação» (ou «Adicionar ao ecrã principal»).','Confirme. O ícone «ARCA» fica no ecrã principal.']; }
-      else if(edge){ tit='Computador (Microsoft Edge)'; passos=['Clique nos três pontinhos … no canto superior direito.','Escolha «Aplicações» e depois «Instalar este site como uma aplicação».','Confirme. O ícone fica no ambiente de trabalho e no menu Iniciar.']; }
-      else if(firefox){ tit='Firefox'; passos=['O Firefox não permite instalar esta aplicação no computador.','Abra este endereço no Chrome ou no Edge e volte a este ecrã.']; }
-      else if(safari){ tit='Mac (Safari)'; passos=['No menu «Ficheiro», escolha «Adicionar ao Dock».','Confirme. O ícone «ARCA» fica no Dock.']; }
-      else{ tit='Computador (Chrome)'; passos=['Clique no ícone de instalar na barra de endereços (ao lado da estrela), ou nos três pontinhos ⋮ → «Guardar e partilhar» → «Instalar página como aplicação».','Confirme. O ícone fica no ambiente de trabalho e no menu Iniciar.']; }
-      box.appendChild(h('div',{class:'set-info'},h('b',{text:tit}),h.apply(null,['ol',{style:'margin:4px 0 0;padding-left:20px;display:grid;gap:4px'}].concat(passos.map(li))),
-        (ios||android||edge||safari||firefox)?null:h('span',{class:'muted',text:'Se não vir o ícone, a aplicação pode já estar instalada: procure «ARCA» no menu Iniciar.'})));
-    }
+        return;
+      }
+      /* o navegador não ofereceu a instalação automática (iPhone/iPad nunca oferece; nos outros pode demorar uns segundos ou o ícone antigo ainda existir) */
+      msg.textContent=ios?'No iPhone e no iPad a Apple não permite criar o ícone automaticamente. São só 3 toques — siga o passo a passo abaixo.':'O navegador ainda não ofereceu a instalação automática. Aguarde uns segundos e volte a carregar; se já criou um ícone antes, apague-o primeiro. Em alternativa, siga o passo a passo abaixo.';
+      det.open=true;
+    }});
+    box.appendChild(h('div',null,bt)); box.appendChild(msg); box.appendChild(det);
     box.appendChild(h('div',null,h('button',{class:'btn sec sm',type:'button',text:'📋 Copiar endereço da aplicação',onclick:function(){
       var u=location.origin+location.pathname;
       if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(function(){A.toast('Endereço copiado.','ok')},function(){A.toast(u)}); else A.toast(u);
