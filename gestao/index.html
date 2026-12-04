@@ -20,7 +20,7 @@
 /* o endereço /apkGestao não tem barra final: o manifesto relativo ia parar ao do site e o ícone abria o site. Usa o manifesto próprio e, se ainda não existir no site, gera-o aqui */
 if(a)a.href=G+"icon-192.png";if(l)l.remove();
 function add(u){var k=document.createElement("link");k.rel="manifest";k.href=u;hd.appendChild(k)}
-function local(){var p={id:b,name:"ARCA d'Ajuda",short_name:"ARCA",description:"Aplicação única de gestão da ARCA d'Ajuda",start_url:location.origin+b,scope:location.origin+b,display:"standalone",orientation:"any",background_color:"#14395f",theme_color:"#14395f",lang:"pt",icons:[{src:G+"icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},{src:G+"icon-512.png",sizes:"512x512",type:"image/png",purpose:"any"},{src:G+"icon-512.png",sizes:"512x512",type:"image/png",purpose:"maskable"}]};try{add(URL.createObjectURL(new Blob([JSON.stringify(p)],{type:"application/manifest+json"})))}catch(e){}}
+function local(){var p={id:b,name:"ARCA d'Ajuda",short_name:"ARCA",description:"Aplicação única de gestão da ARCA d'Ajuda",start_url:location.origin+b,scope:location.origin+b,display:"fullscreen",display_override:["fullscreen","standalone"],orientation:"any",background_color:"#14395f",theme_color:"#14395f",lang:"pt",icons:[{src:G+"icon-192.png",sizes:"192x192",type:"image/png",purpose:"any"},{src:G+"icon-512.png",sizes:"512x512",type:"image/png",purpose:"any"},{src:G+"icon-512.png",sizes:"512x512",type:"image/png",purpose:"maskable"}]};try{add(URL.createObjectURL(new Blob([JSON.stringify(p)],{type:"application/manifest+json"})))}catch(e){}}
 try{fetch(b+"/manifest.webmanifest",{method:"HEAD",cache:"no-store"}).then(function(r){if(r.ok)add(b+"/manifest.webmanifest");else local()},local)}catch(e){local()}})()</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Kaushan+Script&display=swap">
 <style>
@@ -300,6 +300,7 @@ body.bar-auto:not(.bar-show):not(.out) #barHot{display:block;position:fixed;top:
 #dock .tools{display:flex}
 #dock .tools .lbl{display:none!important}
 body.bar-auto #bar{background:#fff}
+/* v3.9.72: a aplicação instalada abre em ecrã inteiro (fullscreen, com standalone como alternativa) */
 /* v3.9.71: service worker próprio para /apkGestao e /apkSocios (o relativo ia para o site e o navegador não oferecia a instalação) */
 /* v3.9.70: Definições → Instalar no aparelho — o botão «Criar ícone» está sempre visível e faz a instalação (os passos ficam só como apoio); o manifesto da aplicação é gerado na própria página se o do site ainda não existir, para o ícone abrir sempre a aplicação */
 /* v3.9.69: Faturas — ao escolher um ano (ex.: 2027) a linha por cima das faturas mostra esse ano, mesmo que a data da fatura seja do ano anterior */
@@ -855,7 +856,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.71|04/12/2026 13:30'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.72|04/12/2026 13:40'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
