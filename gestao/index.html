@@ -856,7 +856,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.75|07/12/2026 11:45'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.76|07/12/2026 12:10'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -2151,6 +2151,7 @@ function injectCSS(){
   '.s2-item.s2-faleceu{background:#e3e6ea;border-left:4px solid #8b94a3;padding-left:10px}',
   '.s2-item.s2-faleceu:hover,.s2-item.s2-faleceu:focus-visible{background:#d6dae1}',
   '@media (prefers-color-scheme: dark){.s2-item.s2-faleceu{background:#2b2f36;border-left-color:#6b7280}}',
+  '.s2-alert.feito{background:#eaf7ee;border-color:#bfe3cb;color:#166534}',
   '.s2-item.s2-faleceu .s2-name{font-style:italic}',
   '.s2-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;flex:0 0 auto}',
   '.s2-main{flex:1;min-width:0}',
@@ -2366,7 +2367,8 @@ function viewLista(body){
   if(S.f.extra)alerts.appendChild(h('div',{class:'s2-alert info'},h('span',{text:'A mostrar apenas: '+(S.f.extra==='online'?'inscrições online por confirmar':'sócios sem data de validade')+'.'}),h('button',{class:'btn sm line',type:'button',text:'Mostrar todos',onclick:function(){S.f.extra='';viewLista(body)}})));
   body.appendChild(alerts);
   /* v3.9.36: aniversários (Atletismo) — hoje e próximos 7 dias */
-  if(A.aniv)A.aniv.carregar().then(function(rows){
+  if(A.aniv)Promise.all([A.aniv.carregar(),A.api('/rest/v1/socios_parabens?ano=eq.'+(new Date().getFullYear())+'&select=num,quando,por').catch(function(){return []})]).then(function(par){
+    var rows=par[0], marcas={}; (Array.isArray(par[1])?par[1]:[]).forEach(function(m){marcas[String(m.num)]=m});
     if(!rows||!alerts.isConnected) return;
     var l=A.aniv.lista(rows,7), hoje=l.filter(function(x){return x.dias===0}), prox=l.filter(function(x){return x.dias>0});
     if(hoje.length) alerts.appendChild(h('div',{class:'s2-alert new'},h('span',null,A.aniv.icone(24),' '+(hoje.length===1?'Hoje faz anos: ':'Hoje fazem anos: ')+hoje.map(function(x){return A.aniv.texto(x,false)}).join('; ')+'.')));
@@ -2376,7 +2378,23 @@ function viewLista(body){
       var box=h('div',{class:'s2-alert new'},h('span',null,A.aniv.icone(24),' Enviar parabéns a '+so.nome+': ')), bt=h('span',{style:{display:'flex',gap:'8px',flexWrap:'wrap',alignItems:'center'}});
       if(n&&mw)bt.appendChild(h('a',{class:'btn sm line',href:waLink(n,mw.texto),target:'_blank',rel:'noopener',text:'💬 WhatsApp',onclick:function(){try{A.log('mensagem:whatsapp:parabens',so.nome)}catch(e){}}}));
       if(so.email&&me)bt.appendChild(h('a',{class:'btn sm line',href:'mailto:'+String(so.email).trim()+'?subject='+encodeURIComponent(me.assunto)+'&body='+encodeURIComponent(me.texto),text:'✉ Email',onclick:function(){try{A.log('mensagem:email:parabens',so.nome)}catch(e){}}}));
-      if(bt.children.length){box.appendChild(bt);alerts.appendChild(box)}
+      var quem=function(){return (A.user&&(A.user.nome||A.user.email))||'alguem'};
+      var marca=marcas[String(so.num)], est=h('span',{class:'small'});
+      var btMarcar=h('button',{class:'btn sm line',type:'button',text:'✓ Marcar como enviado',title:'Registar que os parabéns já foram dados, para toda a gente ver',onclick:function(){
+        btMarcar.disabled=true;
+        A.upsert('socios_parabens',{num:Number(so.num),ano:new Date().getFullYear(),quando:new Date().toISOString(),por:quem()},'num,ano').then(function(){
+          try{btMarcar.remove()}catch(e){}
+          est.textContent='✓ Parabéns enviados por '+quem()+', hoje';
+          box.classList.add('feito'); box.classList.remove('new');
+          try{A.toast('Registado: parabéns a '+so.nome)}catch(e){}
+        }).catch(function(){ btMarcar.disabled=false; try{A.toast('Não consegui registar. Tente outra vez.')}catch(e){} });
+      }});
+      if(marca){
+        est.textContent='✓ Parabéns enviados'+(marca.por?' por '+marca.por:'')+(marca.quando?' em '+new Date(marca.quando).toLocaleDateString('pt-PT'):'');
+        box.classList.add('feito'); box.classList.remove('new');
+      } else bt.appendChild(btMarcar);
+      bt.appendChild(est);
+      box.appendChild(bt); alerts.appendChild(box);
     });
     if(prox.length) alerts.appendChild(h('div',{class:'s2-alert info'},h('span',null,A.aniv.icone(22),' Próximos 7 dias: '+prox.map(function(x){return A.aniv.texto(x,true)}).join('; ')+'.')));
   });
