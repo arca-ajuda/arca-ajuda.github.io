@@ -300,6 +300,7 @@ body.bar-auto:not(.bar-show):not(.out) #barHot{display:block;position:fixed;top:
 #dock .tools{display:flex}
 #dock .tools .lbl{display:none!important}
 body.bar-auto #bar{background:#fff}
+/* v3.9.78: o aviso «hoje faz anos» deixa de mostrar quem já recebeu os parabéns, e a caixa passa a dizer «Parabéns enviados a …» */
 /* v3.9.77: Definições → Cartão / QR (mensagem, aviso e imagem que o sócio vê ao ler o QR, com parabéns no dia de anos); botão «Emitir cartão novo» que invalida o antigo; depois de marcar os parabéns como enviados, os botões de WhatsApp e email deixam de aparecer */
 /* v3.9.72: a aplicação instalada abre em ecrã inteiro (fullscreen, com standalone como alternativa) */
 /* v3.9.71: service worker próprio para /apkGestao e /apkSocios (o relativo ia para o site e o navegador não oferecia a instalação) */
@@ -857,7 +858,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.77|07/12/2026 14:30'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.78|07/12/2026 15:20'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -2468,21 +2469,32 @@ function viewLista(body){
     var rows=par[0], marcas={}; (Array.isArray(par[1])?par[1]:[]).forEach(function(m){marcas[String(m.num)]=m});
     if(!rows||!alerts.isConnected) return;
     var l=A.aniv.lista(rows,7), hoje=l.filter(function(x){return x.dias===0}), prox=l.filter(function(x){return x.dias>0});
-    if(hoje.length) alerts.appendChild(h('div',{class:'s2-alert new'},h('span',null,A.aniv.icone(24),' '+(hoje.length===1?'Hoje faz anos: ':'Hoje fazem anos: ')+hoje.map(function(x){return A.aniv.texto(x,false)}).join('; ')+'.')));
+    /* v3.9.78: o aviso «hoje faz anos» só mostra quem ainda não recebeu os parabéns */
+    var avisoHoje=h('div',{class:'s2-alert new'});
+    function pintaAviso(){
+      var p=hoje.filter(function(x){return !marcas[String(x.socio)]});
+      avisoHoje.innerHTML=''; avisoHoje.hidden=!p.length;
+      if(p.length)avisoHoje.appendChild(h('span',null,A.aniv.icone(24),' '+(p.length===1?'Hoje faz anos: ':'Hoje fazem anos: ')+p.map(function(x){return A.aniv.texto(x,false)}).join('; ')+'.'));
+    }
+    if(hoje.length){alerts.appendChild(avisoHoje);pintaAviso();}
     hoje.forEach(function(x){
       var so=S.socios.filter(function(y){return String(y.num)===String(x.socio)})[0]; if(!so||so.estado==='FALECEU'||so.estado==='INATIVO')return;
       var mw=msgAuto(so,'wa','parabens'), me=msgAuto(so,'email','parabens'), n=so.tel?waNum(so.tel):'';
-      var box=h('div',{class:'s2-alert new'},h('span',null,A.aniv.icone(24),' Enviar parabéns a '+so.nome+': ')), bt=h('span',{style:{display:'flex',gap:'8px',flexWrap:'wrap',alignItems:'center'}});
+      var marca=marcas[String(so.num)];
+      var tituloBox=h('span',null,A.aniv.icone(24),' '+(marca?'Parabéns enviados a '+so.nome:'Enviar parabéns a '+so.nome+': '));
+      var box=h('div',{class:'s2-alert new'},tituloBox), bt=h('span',{style:{display:'flex',gap:'8px',flexWrap:'wrap',alignItems:'center'}});
       var links=[];
       if(n&&mw)links.push(h('a',{class:'btn sm line',href:waLink(n,mw.texto),target:'_blank',rel:'noopener',text:'💬 WhatsApp',onclick:function(){try{A.log('mensagem:whatsapp:parabens',so.nome)}catch(e){}}}));
       if(so.email&&me)links.push(h('a',{class:'btn sm line',href:'mailto:'+String(so.email).trim()+'?subject='+encodeURIComponent(me.assunto)+'&body='+encodeURIComponent(me.texto),text:'✉ Email',onclick:function(){try{A.log('mensagem:email:parabens',so.nome)}catch(e){}}}));
       var quem=function(){return (A.user&&(A.user.nome||A.user.email))||'alguem'};
-      var marca=marcas[String(so.num)], est=h('span',{class:'small'});
+      var est=h('span',{class:'small'});
       var btMarcar=h('button',{class:'btn sm line',type:'button',text:'✓ Marcar como enviado',title:'Registar que os parabéns já foram dados, para toda a gente ver',onclick:function(){
         btMarcar.disabled=true;
         A.upsert('socios_parabens',{num:Number(so.num),ano:new Date().getFullYear(),quando:new Date().toISOString(),por:quem()},'num,ano').then(function(){
           try{btMarcar.remove()}catch(e){}
           links.forEach(function(a){try{a.remove()}catch(e){}});
+          marcas[String(so.num)]={num:so.num,por:quem(),quando:new Date().toISOString()}; pintaAviso();
+          try{tituloBox.textContent=''; tituloBox.appendChild(A.aniv.icone(24)); tituloBox.appendChild(document.createTextNode(' Parabéns enviados a '+so.nome))}catch(e){}
           est.textContent='✓ Parabéns enviados por '+quem()+', hoje';
           box.classList.add('feito'); box.classList.remove('new');
           try{A.toast('Registado: parabéns a '+so.nome)}catch(e){}
