@@ -856,7 +856,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.72|04/12/2026 13:40'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.73|07/12/2026 10:45'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -979,7 +979,11 @@ A.aniv.carregar=function(){
   var ps=A.api('/rest/v1/socios?data_nascimento=not.is.null&estado=in.(ATIVO,%22ATEN%C3%87%C3%83O%22)&select=num,nome,data_nascimento').then(function(r){ return Array.isArray(r)?r:null }).catch(function(){ return null });
   A.aniv._p=Promise.all([pa,ps]).then(function(x){
     if(x[0]===null&&x[1]===null){ A.aniv._p=null; return null }
-    var at=x[0]||[], so=x[1]||[], out=at.slice(), nums={};
+    // Esta lista e de socios: so mostra socios. Os atletas que nao sao socios
+    // (e os que sao, mas sem o n.o preenchido na ficha de atleta) deixaram de entrar
+    // aqui, para nao aparecerem sem numero nem repetidos. Os aniversarios dos
+    // atletas continuam a ser tratados na seccao de Atletismo.
+    var at=[], so=x[1]||[], out=[], nums={};
     at.forEach(function(a){ var n=String(a.n_socio||'').trim(); if(n)nums[n]=1 });
     so.forEach(function(s){ if(nums[String(s.num)])return; out.push({nome_completo:s.nome,data_nascimento:s.data_nascimento,n_socio:String(s.num)}) });
     return out;
