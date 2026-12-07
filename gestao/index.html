@@ -856,7 +856,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.74|07/12/2026 11:10'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.75|07/12/2026 11:45'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -2148,7 +2148,9 @@ function injectCSS(){
   '.s2-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #f3efe3;cursor:pointer}',
   '.s2-item:last-child{border-bottom:0}',
   '.s2-item:hover,.s2-item:focus-visible{background:#fbf9f2}',
-  '.s2-item.s2-faleceu{background:var(--surface-2);border-left:4px solid var(--border-strong);padding-left:10px}',
+  '.s2-item.s2-faleceu{background:#e3e6ea;border-left:4px solid #8b94a3;padding-left:10px}',
+  '.s2-item.s2-faleceu:hover,.s2-item.s2-faleceu:focus-visible{background:#d6dae1}',
+  '@media (prefers-color-scheme: dark){.s2-item.s2-faleceu{background:#2b2f36;border-left-color:#6b7280}}',
   '.s2-item.s2-faleceu .s2-name{font-style:italic}',
   '.s2-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;flex:0 0 auto}',
   '.s2-main{flex:1;min-width:0}',
