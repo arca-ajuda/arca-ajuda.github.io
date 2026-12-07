@@ -300,6 +300,7 @@ body.bar-auto:not(.bar-show):not(.out) #barHot{display:block;position:fixed;top:
 #dock .tools{display:flex}
 #dock .tools .lbl{display:none!important}
 body.bar-auto #bar{background:#fff}
+/* v3.9.77: Definições → Cartão / QR (mensagem, aviso e imagem que o sócio vê ao ler o QR, com parabéns no dia de anos); botão «Emitir cartão novo» que invalida o antigo; depois de marcar os parabéns como enviados, os botões de WhatsApp e email deixam de aparecer */
 /* v3.9.72: a aplicação instalada abre em ecrã inteiro (fullscreen, com standalone como alternativa) */
 /* v3.9.71: service worker próprio para /apkGestao e /apkSocios (o relativo ia para o site e o navegador não oferecia a instalação) */
 /* v3.9.70: Definições → Instalar no aparelho — o botão «Criar ícone» está sempre visível e faz a instalação (os passos ficam só como apoio); o manifesto da aplicação é gerado na própria página se o do site ainda não existir, para o ícone abrir sempre a aplicação */
@@ -856,7 +857,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.76|07/12/2026 12:10'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.77|07/12/2026 14:30'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -2009,12 +2010,108 @@ function paneInstalar(el){
   paint();
 }
 
+/* ---------- v3.9.77: Cartão / QR — o que o sócio vê ao ler o código do cartão ---------- */
+var QR_FICH='cartao-qr.jpg';
+function qrImgUrl(){return SUPA+'/storage/v1/object/public/app-fundo/'+QR_FICH}
+function qrBlob(file){
+  return new Promise(function(res,rej){
+    if(!/^image\/(jpeg|png|webp)$/.test(file.type)){rej(new Error('Use uma imagem JPG, PNG ou WEBP.'));return}
+    if(file.size>20e6){rej(new Error('Imagem demasiado grande (máx. 20 MB).'));return}
+    var img=new Image(), u=URL.createObjectURL(file);
+    img.onerror=function(){URL.revokeObjectURL(u);rej(new Error('Não foi possível ler a imagem.'))};
+    img.onload=function(){
+      URL.revokeObjectURL(u);
+      var W=Math.min(1000,img.width),H=Math.round(img.height*W/img.width),c=document.createElement('canvas');c.width=W;c.height=H;
+      var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H);
+      var q=0.86,go=function(){c.toBlob(function(b){
+        if(!b){rej(new Error('Não foi possível preparar a imagem.'));return}
+        if(b.size>400e3&&q>0.5){q-=0.12;go();return}
+        res(b);
+      },'image/jpeg',q)};go();
+    };
+    img.src=u;
+  });
+}
+function paneCartao(pane){
+  pane.appendChild(h('div',{class:'muted small',text:'É isto que o sócio vê quando lê o QR do cartão. As alterações entram logo em vigor — não é preciso emitir cartões novos.'}));
+  var cfg={}, podeEditar=A.isFull();
+  var box=h('div'); pane.appendChild(box);
+  box.appendChild(h('div',{class:'muted small',text:'A carregar…'}));
+  A.api('/rest/v1/definicoes?chave=eq.cartao_qr&select=valor').then(function(d){
+    cfg=(d&&d[0]&&d[0].valor)||{}; desenhar();
+  },function(){cfg={};desenhar()});
+
+  function gravar(redesenhar,bt){
+    A.upsert('definicoes',{chave:'cartao_qr',valor:cfg},'chave').then(function(){
+      try{A.log('cartao_qr',null,'mensagem do QR alterada')}catch(e){}
+      try{A.toast('Guardado.','ok')}catch(e){}
+      if(redesenhar)desenhar(); else if(bt)bt.disabled=false;
+    },function(){try{A.toast('Não consegui guardar.','bad')}catch(e){} if(bt)bt.disabled=false;});
+  }
+
+  function desenhar(){
+    box.innerHTML='';
+    var ativo=h('input',{type:'checkbox'}); ativo.checked=cfg.aniv_ativo!==false;
+    var tit=h('input',{class:'input',value:cfg.aniv_titulo||'🎉 Parabéns, {nome}!'});
+    var msg=h('textarea',{class:'input',rows:'4'}); msg.value=cfg.aniv_msg||'A ARCA d\'Ajuda deseja-te um feliz aniversário e um dia muito especial!';
+    var geral=h('textarea',{class:'input',rows:'3'}); geral.value=cfg.msg||'';
+    var prev=h('img',{style:{display:'block',maxWidth:'100%',borderRadius:'12px',marginTop:'8px'},alt:''});
+    prev.hidden=!cfg.imagem; if(cfg.imagem)prev.src=cfg.imagem;
+
+    box.appendChild(h('div',{class:'apr-sec',text:'🎂 Mensagem de aniversário'}));
+    box.appendChild(h('label',{class:'chk'},ativo,h('span',{text:'No dia de anos, mostrar os parabéns e o fogo de artifício.'})));
+    box.appendChild(h('div',{class:'muted small',style:{marginTop:'8px'},text:'Título (pode usar {nome} — é trocado pelo primeiro nome do sócio):'}));
+    box.appendChild(tit);
+    box.appendChild(h('div',{class:'muted small',style:{marginTop:'8px'},text:'Mensagem:'}));
+    box.appendChild(msg);
+    box.appendChild(h('div',{class:'apr-sec',text:'📣 Aviso para todos (opcional)'}));
+    box.appendChild(h('div',{class:'muted small',text:'Aparece a quem ler o cartão, em qualquer dia. Deixe vazio para não mostrar nada.'}));
+    box.appendChild(geral);
+    box.appendChild(h('div',{class:'apr-sec',text:'🖼️ Imagem no topo (opcional)'}));
+    box.appendChild(h('div',{class:'muted small',text:'Por exemplo um cartaz de aniversário ou um patrocínio. Aparece por cima do nome do sócio.'}));
+    box.appendChild(prev);
+
+    if(!podeEditar){
+      [ativo,tit,msg,geral].forEach(function(e){e.disabled=true});
+      box.appendChild(h('div',{class:'muted small',style:{marginTop:'10px'},text:'Só a Direção pode alterar estes textos.'}));
+      return;
+    }
+
+    var fi=h('input',{type:'file',accept:'image/jpeg,image/png,image/webp',hidden:true});
+    var bimg=h('button',{class:'btn sm',type:'button',text:cfg.imagem?'Trocar imagem…':'Escolher imagem…',onclick:function(){fi.click()}});
+    var brem=h('button',{class:'btn sec sm',type:'button',text:'Remover imagem',hidden:!cfg.imagem,onclick:function(){
+      brem.disabled=true;
+      A.api('/storage/v1/object/app-fundo/'+QR_FICH,{method:'DELETE',raw:true}).then(function(r){
+        if(r&&!r.ok&&r.status!==404)throw new Error('x');
+        cfg.imagem=''; gravar(true);
+      },function(){try{A.toast('Não consegui remover.','bad')}catch(e){} brem.disabled=false;});
+    }});
+    fi.onchange=function(){
+      var f=fi.files&&fi.files[0]; fi.value=''; if(!f)return;
+      bimg.disabled=true; bimg.textContent='A enviar…';
+      qrBlob(f).then(function(b){
+        return A.api('/storage/v1/object/app-fundo/'+QR_FICH,{method:'POST',raw:true,headers:{'Content-Type':'image/jpeg','x-upsert':'true','cache-control':'max-age=60'},body:b});
+      }).then(function(r){
+        if(!r.ok)throw new Error(r.status===403||r.status===401?'Sem permissão (só a Direção pode alterar).':'Falhou o envio ('+r.status+').');
+        cfg.imagem=qrImgUrl()+'?v='+Date.now(); gravar(true);
+      }).catch(function(e){try{A.toast(e.message||'Erro','bad')}catch(x){} bimg.disabled=false; bimg.textContent='Escolher imagem…';});
+    };
+    box.appendChild(h('div',{style:{display:'flex',gap:'8px',flexWrap:'wrap',marginTop:'8px'}},bimg,brem,fi));
+
+    var bg=h('button',{class:'btn',type:'button',text:'Guardar',onclick:function(){
+      cfg.aniv_ativo=ativo.checked; cfg.aniv_titulo=tit.value.trim(); cfg.aniv_msg=msg.value.trim(); cfg.msg=geral.value.trim();
+      bg.disabled=true; gravar(false,bg);
+    }});
+    box.appendChild(h('div',{style:{marginTop:'14px'}},bg));
+  }
+}
+
 /* ---------- janela de Definições ---------- */
 A.settings=function(tab){
   if(!A.user)return;
   A.rpc('pode_gerir_acessos').then(function(r){return r===true},function(){return false}).then(function(pode){
     var tabs=h('div',{class:'set-tabs',role:'tablist'}), pane=h('div',{class:'set-pane'}), cur=null;
-    var defs=[['conta','👤 A minha conta',paneConta],['instalar','📲 Instalar no aparelho',paneInstalar]]; if(pode)defs.push(['acessos','🔑 Acessos',paneAcessos]);
+    var defs=[['conta','👤 A minha conta',paneConta],['instalar','📲 Instalar no aparelho',paneInstalar],['cartao','🪪 Cartão / QR',paneCartao]]; if(pode)defs.push(['acessos','🔑 Acessos',paneAcessos]);
     function show(id){
       cur=id; pane.innerHTML='';
       [].forEach.call(tabs.children,function(b){b.classList.toggle('on',b.dataset.id===id);b.setAttribute('aria-selected',b.dataset.id===id)});
@@ -2376,14 +2473,16 @@ function viewLista(body){
       var so=S.socios.filter(function(y){return String(y.num)===String(x.socio)})[0]; if(!so||so.estado==='FALECEU'||so.estado==='INATIVO')return;
       var mw=msgAuto(so,'wa','parabens'), me=msgAuto(so,'email','parabens'), n=so.tel?waNum(so.tel):'';
       var box=h('div',{class:'s2-alert new'},h('span',null,A.aniv.icone(24),' Enviar parabéns a '+so.nome+': ')), bt=h('span',{style:{display:'flex',gap:'8px',flexWrap:'wrap',alignItems:'center'}});
-      if(n&&mw)bt.appendChild(h('a',{class:'btn sm line',href:waLink(n,mw.texto),target:'_blank',rel:'noopener',text:'💬 WhatsApp',onclick:function(){try{A.log('mensagem:whatsapp:parabens',so.nome)}catch(e){}}}));
-      if(so.email&&me)bt.appendChild(h('a',{class:'btn sm line',href:'mailto:'+String(so.email).trim()+'?subject='+encodeURIComponent(me.assunto)+'&body='+encodeURIComponent(me.texto),text:'✉ Email',onclick:function(){try{A.log('mensagem:email:parabens',so.nome)}catch(e){}}}));
+      var links=[];
+      if(n&&mw)links.push(h('a',{class:'btn sm line',href:waLink(n,mw.texto),target:'_blank',rel:'noopener',text:'💬 WhatsApp',onclick:function(){try{A.log('mensagem:whatsapp:parabens',so.nome)}catch(e){}}}));
+      if(so.email&&me)links.push(h('a',{class:'btn sm line',href:'mailto:'+String(so.email).trim()+'?subject='+encodeURIComponent(me.assunto)+'&body='+encodeURIComponent(me.texto),text:'✉ Email',onclick:function(){try{A.log('mensagem:email:parabens',so.nome)}catch(e){}}}));
       var quem=function(){return (A.user&&(A.user.nome||A.user.email))||'alguem'};
       var marca=marcas[String(so.num)], est=h('span',{class:'small'});
       var btMarcar=h('button',{class:'btn sm line',type:'button',text:'✓ Marcar como enviado',title:'Registar que os parabéns já foram dados, para toda a gente ver',onclick:function(){
         btMarcar.disabled=true;
         A.upsert('socios_parabens',{num:Number(so.num),ano:new Date().getFullYear(),quando:new Date().toISOString(),por:quem()},'num,ano').then(function(){
           try{btMarcar.remove()}catch(e){}
+          links.forEach(function(a){try{a.remove()}catch(e){}});
           est.textContent='✓ Parabéns enviados por '+quem()+', hoje';
           box.classList.add('feito'); box.classList.remove('new');
           try{A.toast('Registado: parabéns a '+so.nome)}catch(e){}
@@ -2392,7 +2491,7 @@ function viewLista(body){
       if(marca){
         est.textContent='✓ Parabéns enviados'+(marca.por?' por '+marca.por:'')+(marca.quando?' em '+new Date(marca.quando).toLocaleDateString('pt-PT'):'');
         box.classList.add('feito'); box.classList.remove('new');
-      } else bt.appendChild(btMarcar);
+      } else { links.forEach(function(a){bt.appendChild(a)}); bt.appendChild(btMarcar); }
       bt.appendChild(est);
       box.appendChild(bt); alerts.appendChild(box);
     });
@@ -2798,6 +2897,25 @@ function viewCartao(body,id){
       h('button',{class:'btn line',text:'⬇ Guardar imagem',onclick:function(){pngCard(s)}}),
       h('button',{class:'btn line',text:'📤 Partilhar imagem',onclick:function(){pngCard(s,true)}}),
       h('button',{class:'btn line',text:'🔗 Copiar link',onclick:function(){A.log('copiar link cartão',s.nome);copy(qrUrl(s),'Link de verificação copiado.')}})));
+    /* v3.9.77: emitir cartão novo — o antigo ainda funciona durante alguns dias e depois mostra um aviso */
+    if(A.isFull()){
+      var dias=h('select',{class:'select',style:{maxWidth:'190px'},title:'Durante quanto tempo o cartão antigo continua a funcionar'});
+      [[7,'Antigo válido + 7 dias'],[14,'Antigo válido + 14 dias'],[30,'Antigo válido + 30 dias'],[0,'Antigo inválido já']].forEach(function(o){dias.appendChild(h('option',{value:String(o[0]),text:o[1],selected:o[0]===7}))});
+      var bn=h('button',{class:'btn line',type:'button',text:'🆕 Emitir cartão novo',onclick:function(){
+        var d=Number(dias.value);
+        A.confirm('Emitir um cartão novo para '+s.nome+'?\n\nO código muda. O cartão antigo '+(d>0?('ainda funciona '+d+' dia'+(d===1?'':'s')+' e depois passa a mostrar um aviso para contactar a ARCA.'):'deixa já de funcionar e passa a mostrar um aviso para contactar a ARCA.')).then(function(ok){
+          if(!ok)return; bn.disabled=true; bn.textContent='A emitir…';
+          A.rpc('emitir_cartao',{p_socio_id:s.id,p_dias:d,p_por:(A.user&&(A.user.nome||A.user.email))||null}).then(function(cod){
+            s.codigo_verificacao=String(cod||'').replace(/^"|"$/g,'');
+            try{A.log('cartao:emitir',s.nome,'novo código, antigo válido mais '+d+' dias')}catch(e){}
+            try{A.toast('Cartão novo emitido. Imprima ou partilhe o cartão atualizado.','ok')}catch(e){}
+            show();
+          },function(){ bn.disabled=false; bn.textContent='🆕 Emitir cartão novo'; try{A.toast('Não consegui emitir o cartão.','bad')}catch(e){} });
+        });
+      }});
+      info.appendChild(h('div',{class:'toolbar',style:{marginTop:'10px',marginBottom:0}},dias,bn));
+      info.appendChild(h('p',{class:'small muted',style:{marginTop:'6px'},text:'Use quando o número do sócio mudar ou o cartão se perder: o cartão antigo deixa de valer e quem o ler vê um aviso para contactar a ARCA.'}));
+    }
     info.appendChild(h('p',{class:'small muted',style:{marginTop:'10px'},text:'Impressão em tamanho real (85,6 × 54 mm): cabe nas saquetas NIF de 62 × 91 mm. Imprima a 100%, sem ajustar à página.'}));
     area.appendChild(card); area.appendChild(info);
     loadQR().then(function(){var b=card.querySelector('#qrbox');b.innerHTML='';new window.QRCode(b,{text:qrUrl(s),width:62,height:62,colorDark:'#12314F',colorLight:'#ffffff',correctLevel:window.QRCode.CorrectLevel.M})}).catch(function(){});
