@@ -856,7 +856,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.73|07/12/2026 10:45'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.74|07/12/2026 11:10'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -2148,6 +2148,8 @@ function injectCSS(){
   '.s2-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid #f3efe3;cursor:pointer}',
   '.s2-item:last-child{border-bottom:0}',
   '.s2-item:hover,.s2-item:focus-visible{background:#fbf9f2}',
+  '.s2-item.s2-faleceu{background:var(--surface-2);border-left:4px solid var(--border-strong);padding-left:10px}',
+  '.s2-item.s2-faleceu .s2-name{font-style:italic}',
   '.s2-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;flex:0 0 auto}',
   '.s2-main{flex:1;min-width:0}',
   '.s2-name{font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
@@ -2432,7 +2434,7 @@ function viewLista(body){
     if(!ina&&x!=='ISENTO')act.appendChild(btn('💶 Pagamento','Registar pagamento da quota',function(){pagamento(s)},(x==='VENCIDO'||x==='A TERMINAR')?'':'line'));
     var cb=btn('','Ver cartão do sócio (imprimir, guardar imagem, copiar link)',function(){cartaoModal(s)},'line s2-cardbtn');cb.innerHTML=CARD_ICON;act.appendChild(cb);
     act.appendChild(btn('⋯','Mais ações',function(){menuSocio(s)}));
-    var el=h('div',{class:'s2-item',role:'button',tabindex:'0',onclick:function(){editSocio(s.id)},onkeydown:function(e){if(e.key==='Enter'&&e.target===el)editSocio(s.id)}},
+    var el=h('div',{class:'s2-item'+(s.estado==='FALECEU'?' s2-faleceu':''),role:'button',tabindex:'0',onclick:function(){editSocio(s.id)},onkeydown:function(e){if(e.key==='Enter'&&e.target===el)editSocio(s.id)}},
       h('div',{class:'s2-av',style:{background:cor},text:iniciais(s.nome)}),
       h('div',{class:'s2-main'},h('div',{class:'s2-name',style:{opacity:ina?.65:1},text:s.nome}),subEl,
         ((modDe(s).length||extraDe(s).length)?h('div',{class:'s2-mods'},modDe(s).map(function(m){return h('span',{class:'s2-mod',title:m.nome,text:modShort(m.nome)})}).concat(extraDe(s).map(function(x){return h('span',{class:'s2-mod x',title:'Atividade extra / oferta de quota',text:x})}))):null),
