@@ -858,7 +858,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.85|09/12/2026 11:40'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.86|09/12/2026 11:45'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -3238,6 +3238,9 @@ ARCA.register(ARCA.legacy({id:"faturas",title:"Faturas",icon:"🧾",color:"purpl
   /* v3.9.84: o relatório A4 aberto pelo Exportar segue a ordem e a seta de «Ordenar por» (sem grupos por trimestre) — não fatal */
   var __ajustes2=[["return regs.slice().sort(__cmpFat);","return regs.slice().sort((REL.per === 'lista' && window.__relDireto && window.__cmpLista) ? window.__cmpLista : __cmpFat);"],["function grupos(regs) {","function grupos(regs) {\n    if (REL.per === 'lista' && window.__relDireto && window.__relCab) return [{ t: 1, flat: true, regs: regs.slice(), tot: regs.reduce((s, f) => s + (+f.valor_doc || 0), 0) }];"],["content: `${ORDINAL[g.t - 1]} trimestre – ${TRIM_NOMES[g.t - 1]}`","content: (g.flat ? window.__relCab() : `${ORDINAL[g.t - 1]} trimestre – ${TRIM_NOMES[g.t - 1]}`)"],["${ORDINAL[g.t - 1]} trimestre – ${esc(TRIM_NOMES[g.t - 1])}<\/td><\/tr>`","${g.flat ? esc(window.__relCab()) : ORDINAL[g.t - 1] + ' trimestre – ' + esc(TRIM_NOMES[g.t - 1])}<\/td><\/tr>`"],["Subtotal ${ORDINAL[g.t - 1]} trimestre (${g.regs.length} documentos)","Subtotal ${g.flat ? 'da lista' : ORDINAL[g.t - 1] + ' trimestre'} (${g.regs.length} documentos)"],["Subtotal ${ORDINAL[g.t - 1]} trimestre (${g.regs.length})","Subtotal ${g.flat ? 'da lista' : ORDINAL[g.t - 1] + ' trimestre'} (${g.regs.length})"]];
   __ajustes2.forEach(function(p){ if(js.split(p[0]).length===2) js=js.replace(p[0],function(){return p[1]}); });
+  /* v3.9.86: relatorio A4 com colunas proprias Data pag. e Obs. pagamento e Descricao mais larga - nao fatal */
+  var __ajustes3=[["'Valor', 'Pagamento'];","'Valor', 'Data pag.', 'Obs. pagamento'];"],["const larg = REL.notas ? [10, 26, 16, 17, 19, 40, 30, 35, 19, 33, 32] : [11, 30, 17, 18, 20, 48, 35, 42, 20, 36];","const larg = REL.notas ? [9, 22, 17, 17, 17, 36, 24, 46, 17, 17, 20, 35] : [9, 25, 17, 17, 18, 42, 27, 60, 18, 17, 27];"],["f.valor_doc == null ? '' : num(f.valor_doc), pagTxt(f)];","f.valor_doc == null ? '' : num(f.valor_doc), (f.data_pagamento ? dPT(f.data_pagamento) : ''), (f.obs_pagamento || '')];"],["const nCol = REL.notas ? 11 : 10;","const nCol = REL.notas ? 12 : 11;"],["const larg = REL.notas ? [4, 9, 6, 6, 7, 14, 11, 12, 7, 12, 12] : [4, 10, 6, 7, 7, 17, 12, 15, 8, 14];","const larg = REL.notas ? [3.5, 8, 6, 6, 6, 12, 8, 17, 7, 6, 8, 12.5] : [3.5, 9, 6, 6, 7, 15, 10, 20, 7, 6, 10.5];"],["<th>Pagamento<\/th>","<th>Data pag.<\/th><th>Obs. pagamento<\/th>"],["<td>${esc(pagTxt(f))}<\/td>","<td>${f.data_pagamento ? dPT(f.data_pagamento) : ''}<\/td><td>${esc(f.obs_pagamento)}<\/td>"]];
+  __ajustes3.forEach(function(p){ if(js.split(p[0]).length===2) js=js.replace(p[0],function(){return p[1]}); });
   js=js.split('<!--').join('<\\!--').split('</').join('<\\/');
   return html.replace('/*__RELATORIO__*/',function(){return js});
 },html:HTML}));
