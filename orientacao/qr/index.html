@@ -188,6 +188,12 @@ html,body{background:#fff!important}
 #printArea:not(.res) .pq:nth-last-child(-n+2){margin-bottom:0}
 #printArea.res h2{margin-top:0}
 }
+
+@media print{
+#printArea:not(.res) .pq{height:10.6cm;display:inline-flex!important;flex-direction:column;align-items:center;justify-content:space-between}
+#printArea:not(.res) .pq .pqr{display:flex;align-items:center;gap:.25cm;border-top:1px solid #999;padding-top:.15cm;width:100%;text-align:left;font-size:7.5pt;line-height:1.3;color:#000}
+#printArea:not(.res) .pq .pqr img{height:1.2cm;width:auto;flex:none}
+}
 </style>
 </head>
 <body>
@@ -13399,7 +13405,7 @@ $('#btnQrMail').onclick=()=>{location.href='mailto:?subject='+encodeURIComponent
 $('#btnQrWa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(qrCur.lines.join('\n')+'\n'+qrCur.url),'_blank','noopener')};
 $('#btnQrPrint').onclick=()=>printCards([{lines:qrCur.lines,url:qrCur.url}]);
 function printCards(items){
- $('#printArea').innerHTML=items.map(i=>`<div class="pq"><b>${esc(i.lines[0])}</b><br>${qrSvg(i.url)}<br><small>${esc(i.lines.slice(1).join(' · '))}</small><br><small>Lê o QR com a app Orientação · NFC: encostar aqui</small></div>`).join('');
+ $('#printArea').innerHTML=items.map(i=>`<div class="pq"><b>${esc(i.lines[0])}</b><br>${qrSvg(i.url)}<br><small>${esc(i.lines.slice(1).join(' · '))}</small><br><small>Lê o QR com a app Orientação · NFC: encostar aqui</small><div class="pqr"><img src="logo-arca.png?v=1" alt=""><span><b>ARCA d'Ajuda</b> · Projeto ARCA<br>Orientação por QR · Responsável: Paulo Gonçalves</span></div></div>`).join('');
  try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}
 }
 $('#btnPrintAll').onclick=()=>{const ps=S.points.filter(p=>p.state!=='arquivado'&&pointComplete(p));if(!ps.length){toast('Não há pontos com os dados completos.',true);return}printCards(ps.map(p=>({lines:pointCaption(p),url:pointUrl(p.id)})))};
