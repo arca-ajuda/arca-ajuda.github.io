@@ -160,6 +160,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--bg);op
 #splashGo span{background:rgba(255,255,255,.85);padding:.35rem .9rem;border-radius:999px}
 #splash .autor{opacity:1;color:#04355c;font-size:.7rem}
 #splash .autor{left:auto;right:.8rem;transform:none;width:max-content;max-width:92vw;background:rgba(255,255,255,.88);padding:.3rem .8rem;border-radius:999px}
+#splashGo img{max-height:40vh}
+#splashGo .intro{margin:0;max-width:26rem;font-weight:500;font-size:clamp(.88rem,2.6vw,1.05rem);line-height:1.45;color:#04355c;background:rgba(255,255,255,.88);padding:.7rem 1rem;border-radius:16px;text-align:center}
+#splashGo .intro strong{color:#c8102e;font-weight:800}
+@media (max-height:560px){#splashGo .intro{font-size:.8rem;padding:.4rem .7rem}#splashGo img{max-height:30vh}}
 @media (min-width:900px){#splashGo img{width:22rem}body::after{opacity:.8}}
 
 .badge.cor-branco{background:#fff;color:#14213a;border:1px solid #8c9bb3}.badge.cor-verde{background:#d4f0dc;color:#14532d}.badge.cor-amarelo{background:#fdf0c0;color:#713f12}.badge.cor-vermelho{background:#fcc9c9;color:#7f1d1d}.badge.cor-preto{background:#222;color:#fff}
@@ -388,7 +392,7 @@ html,body{background:#fff!important;padding:0!important;margin:0!important;min-h
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
 <div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=1" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=18" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=18" alt="Projeto ARCA · Orientação por QR"><span>Toca no logo para entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda</p></div>
+<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=18" alt="Projeto ARCA · Orientação por QR"><p class="intro">Descobre a Madeira em movimento: caminha, corre e encontra pontos QR escondidos pelo caminho. Um projeto da <strong>ARCA d'Ajuda</strong> para promover o <strong>exercício físico</strong>, a saúde e o convívio — para todas as idades.</p><span>Toca no logo para entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
