@@ -13460,7 +13460,7 @@ function openPointCard(id){
 const CONCELHOS=['Calheta','Câmara de Lobos','Funchal','Machico','Ponta do Sol','Porto Moniz','Porto Santo','Ribeira Brava','Santa Cruz','Santana','São Vicente'];
 const ST_LBL={ativo:'Ativo',manutencao:'Manutenção',arquivado:'Arquivado'};
 let prNums={};
-let adminUser=null,admTab='pontos',admFilter='todos',admQuery='',editId=null,adding=false,admImport=false,warnSeen='',prForm=null,prSel=[],prZ='',prQ='',showIns=null,lastInvite=null,csvPlan=null,csvTextKeep='';
+let adminUser=null,admTab='pontos',admFilter='todos',admQuery='',editId=null,adding=false,admImport=false,warnSeen='',prForm=null,prSel=[],prZ='',prQ='',prGen=null,showIns=null,lastInvite=null,csvPlan=null,csvTextKeep='';
 const MP=id=>S.master.points.find(p=>p.id===id);
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const normNfc=s=>String(s||'').replace(/[\s:\-]/g,'').toUpperCase();
@@ -13805,6 +13805,16 @@ function admProvas(){
  });
  renderPrForm();
 }
+const COR_N={branco:6,verde:8,amarelo:10,vermelho:12,preto:14};
+function genProva(pool,n,cor){
+ const c=CORES[cor],lim=c&&c.km,tgt=c?c.lv:3,out=[];
+ for(let t=0;t<300;t++){
+  const sub=pool.slice().sort(()=>Math.random()-.5).slice(0,n);let best=null;
+  sub.forEach(st=>{let cur=P(st),rest=sub.filter(x=>x!==st),ord=[st];while(rest.length){rest.sort((a,b)=>hav(cur,P(a))-hav(cur,P(b)));const nx=rest.shift();ord.push(nx);cur=P(nx)}const L=pathLen(ord);if(!best||L<best.L)best={ord,L}});
+  const q=stats(best.ord);out.push({ids:best.ord,st:q,over:!!(lim&&q.km>lim),fit:(lim&&q.km>lim?1000+q.km:0)+Math.abs(q.level-tgt)*10+Math.random()});
+ }
+ out.sort((a,b)=>a.fit-b.fit);return out[0];
+}
 function prSlug(existing,name,year,cor){return existing&&inscCount(existing.id)>0?existing.slug:slugify(name)+'-'+year+(cor?'-'+cor:'')}
 function prFormHtml(r,tpl){
  const n=!r,used=tpl?diaProvas(diaOf(tpl)).map(x=>x.cor):[],v=r||(tpl?{name:tpl.name,year:tpl.year,date:tpl.date||'',open:true,live:false,cor:COR_ORD.find(c=>!used.includes(c))}:{name:'',year:new Date().getFullYear(),date:'',open:true,live:false}),lock=r&&inscCount(r.id)>0;
@@ -13819,6 +13829,9 @@ function prFormHtml(r,tpl){
  <label for="prIds">Ou escreve os IDs pela ordem da prova</label>
  <p class="mut"><small>Ex.: P34, P56, P12. O primeiro é a partida e o último a chegada. Substitui a escolha que está feita.</small></p>
  <div class="row"><input type="text" id="prIds" placeholder="P34, P56, P12" autocomplete="off" autocapitalize="characters"><button class="btn sm" type="button" id="btnPrIds">Usar estes pontos</button></div><div id="prIdsMsg"></div>
+ <label for="prGenN">Ou deixa a app gerar o trajeto</label>
+ <p class="mut"><small>Escolhe os pontos que ficam disponíveis para esta cor (por exemplo 10, tocando ou escrevendo os IDs) e diz quantos queres usar. A app escolhe os pontos e a ordem que melhor servem a dificuldade da cor, sem passar a distância máxima. Podes gerar outra vez para ver outro trajeto.</small></p>
+ <div class="row"><input type="number" id="prGenN" min="3" max="30" inputmode="numeric" placeholder="Quantos pontos?" style="max-width:9rem"><button class="btn sm" type="button" id="btnPrGen">🎲 Gerar trajeto</button></div><div id="prGenMsg"></div>
  <div class="row"><select id="prZona" aria-label="Freguesia ou concelho"></select><input type="search" id="prFind" placeholder="Procurar ponto…" autocomplete="off"></div>
  <div class="ptsel" id="prPts"></div><p class="mut" id="prSum"></p>
  <label>Número de cada ponto nesta prova (opcional)</label><p class="mut"><small>O ID e o QR de cada ponto não mudam. Aqui escolhes o número que o atleta vê nesta prova, por exemplo 31 ou 70. Se deixares vazio, usa-se 1, 2, 3… pela ordem. A partida é S e a chegada é F.</small></p><div id="prNums"></div>
@@ -13850,6 +13863,19 @@ function renderPrForm(){
    const vis=all.filter(p=>prSel.includes(p.id)||((!zk||zf[zk](p)===zv)&&(!q||(p.name+' '+p.id+' '+(p.local||'')+' '+(p.freguesia||'')+' '+(p.concelho||'')).toLowerCase().includes(q))));
    $('#prPts').innerHTML=vis.length?vis.map(p=>{const k=prSel.indexOf(p.id);return `<button class="chip ${k>=0?'on':''}" data-sel="${p.id}">${k>=0?(k+1)+'. ':''}${esc(p.name)}${p.freguesia?` <small>· ${esc(p.freguesia)}</small>`:''}</button>`}).join(''):'<p class="mut">Nenhum ponto nesta zona.</p>';
    $('#prZona').onchange=e=>{prZ=e.target.value;upd()};
+   {const gn=$('#prGenN');if(!gn.value&&cor&&COR_N[cor])gn.placeholder='Quantos? (habitual: '+COR_N[cor]+')'}
+   $('#btnPrGen').onclick=()=>{
+    const msg=$('#prGenMsg');
+    if(!cor){msg.innerHTML='<div class="banner warn">Escolhe primeiro a cor do percurso.</div>';return}
+    if(!prGen||JSON.stringify(prGen.last)!==JSON.stringify(prSel))prGen={pool:prSel.filter(id=>P(id)&&P(id).state==='ativo'),last:null};
+    const pool=prGen.pool,n=Math.round(+$('#prGenN').value)||COR_N[cor];
+    if(pool.length<3){msg.innerHTML='<div class="banner warn">Escolhe primeiro os pontos disponíveis (pelo menos 3).</div>';return}
+    if(n<3||n>pool.length){msg.innerHTML=`<div class="banner warn">Queres ${n} pontos mas só tens ${pool.length} disponíveis. Escolhe mais pontos ou pede menos.</div>`;return}
+    const g=genProva(pool,n,cor);prSel=g.ids.slice();prGen.last=g.ids.slice();
+    const c=CORES[cor],fit=LV2COR[g.st.level]===cor;
+    msg.innerHTML=`<div class="banner ${g.over?'warn':''}">Trajeto gerado com ${n} dos ${pool.length} pontos: ${g.st.km.toFixed(1)} km, +${g.st.asc} m. ${g.over?`Passa o limite de ${c.km} km da cor ${c.n}: tenta com menos pontos.`:(fit?`Encaixa na dificuldade ${c.sym} ${c.n}.`:`Pela fórmula da app fica mais perto de ${CORES[LV2COR[g.st.level]].sym} ${CORES[LV2COR[g.st.level]].n}; confirma se queres esta cor.`)} Toca em «Gerar trajeto» outra vez para ver outro.</div>`;
+    upd();
+   };
    $('#btnPrIds').onclick=()=>{
     const raw=$('#prIds').value.toUpperCase().split(/[\s,;]+/).filter(Boolean),ok=[],bad=[],off=[];
     raw.forEach(id=>{const m=MP(id);if(!m)bad.push(id);else if(m.state!=='ativo')off.push(id);else if(!ok.includes(id))ok.push(id)});
