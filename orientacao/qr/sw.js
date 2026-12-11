@@ -1,6 +1,6 @@
 /* Orientação QR · service worker: guarda a app para funcionar sem rede.
    Ao mudar ficheiros, aumenta o número da versão em V. */
-const V = 'ori-qr-v34';
+const V = 'ori-qr-v35';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './logo-home.png?v=17', './logo-head.png?v=23', './fundo.jpg?v=1', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
