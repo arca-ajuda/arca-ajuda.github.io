@@ -13803,6 +13803,9 @@ function prFormHtml(r,tpl){
  <div class="banner" id="prLink"></div>
  <label>Pontos por ordem (toca para escolher; o 1.º é a partida e o último a chegada)</label>
  <p class="mut"><small>Escolhe só os pontos desta prova, mesmo que estejam em concelhos diferentes. Usa a freguesia ou a pesquisa (por exemplo, «Ajuda») para encontrar depressa os da área que queres. Os pontos que já escolheste ficam sempre visíveis.</small></p>
+ <label for="prIds">Ou escreve os IDs pela ordem da prova</label>
+ <p class="mut"><small>Ex.: P34, P56, P12. O primeiro é a partida e o último a chegada. Substitui a escolha que está feita.</small></p>
+ <div class="row"><input type="text" id="prIds" placeholder="P34, P56, P12" autocomplete="off" autocapitalize="characters"><button class="btn sm" type="button" id="btnPrIds">Usar estes pontos</button></div><div id="prIdsMsg"></div>
  <div class="row"><select id="prZona" aria-label="Freguesia ou concelho"></select><input type="search" id="prFind" placeholder="Procurar ponto…" autocomplete="off"></div>
  <div class="ptsel" id="prPts"></div><p class="mut" id="prSum"></p>
  <label>Número de cada ponto nesta prova (opcional)</label><p class="mut"><small>O ID e o QR de cada ponto não mudam. Aqui escolhes o número que o atleta vê nesta prova, por exemplo 31 ou 70. Se deixares vazio, usa-se 1, 2, 3… pela ordem. A partida é S e a chegada é F.</small></p><div id="prNums"></div>
@@ -13834,6 +13837,15 @@ function renderPrForm(){
    const vis=all.filter(p=>prSel.includes(p.id)||((!zk||zf[zk](p)===zv)&&(!q||(p.name+' '+p.id+' '+(p.local||'')+' '+(p.freguesia||'')+' '+(p.concelho||'')).toLowerCase().includes(q))));
    $('#prPts').innerHTML=vis.length?vis.map(p=>{const k=prSel.indexOf(p.id);return `<button class="chip ${k>=0?'on':''}" data-sel="${p.id}">${k>=0?(k+1)+'. ':''}${esc(p.name)}${p.freguesia?` <small>· ${esc(p.freguesia)}</small>`:''}</button>`}).join(''):'<p class="mut">Nenhum ponto nesta zona.</p>';
    $('#prZona').onchange=e=>{prZ=e.target.value;upd()};
+   $('#btnPrIds').onclick=()=>{
+    const raw=$('#prIds').value.toUpperCase().split(/[\s,;]+/).filter(Boolean),ok=[],bad=[],off=[];
+    raw.forEach(id=>{const m=MP(id);if(!m)bad.push(id);else if(m.state!=='ativo')off.push(id);else if(!ok.includes(id))ok.push(id)});
+    const msg=$('#prIdsMsg');
+    if(!raw.length){msg.innerHTML='<div class="banner warn">Escreve pelo menos 2 IDs.</div>';return}
+    if(bad.length||off.length){msg.innerHTML='<div class="banner warn">'+(bad.length?'Não existem: '+bad.map(esc).join(', ')+'. ':'')+(off.length?'Não estão ativos: '+off.map(esc).join(', ')+'. ':'')+'Corrige e tenta outra vez.</div>';return}
+    if(ok.length<2){msg.innerHTML='<div class="banner warn">Escreve pelo menos 2 IDs diferentes.</div>';return}
+    prSel=ok;msg.innerHTML=`<div class="banner">Escolhidos ${ok.length} pontos, pela ordem que escreveste.</div>`;$('#prIds').value='';upd();
+   };
    const fi=$('#prFind');fi.value=prQ;fi.oninput=()=>{prQ=fi.value;const pos=fi.selectionStart;upd();const g=$('#prFind');g.focus();g.setSelectionRange(pos,pos)};
   }
   $$('#prPts [data-sel]').forEach(x=>x.onclick=()=>{const id=x.dataset.sel,k=prSel.indexOf(id);if(k>=0)prSel.splice(k,1);else prSel.push(id);upd()});
