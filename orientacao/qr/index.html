@@ -261,6 +261,9 @@ nav.tabs button[hidden]{display:none}
 #v-home .banner .btn.sm{padding:.2rem .6rem}
 @media (max-height:700px){#v-home .grid.big .tile{min-height:4.6rem;padding:.7rem .9rem}#v-home .grid.big .tile span{font-size:.8rem}}
 @media print{#printArea:not(.res) .pq .pqr .pqc{margin-left:auto;align-self:flex-end;font-size:6.5pt;font-style:normal;color:#000;white-space:nowrap}}
+
+.lnk{background:none;border:0;padding:.2rem .3rem;color:#0b5fa5;text-decoration:underline;font:inherit;font-size:.85rem;cursor:pointer}
+#privBox .card.priv h3{margin:1rem 0 .3rem;font-size:1.02rem}#privBox .card.priv p,#privBox .card.priv li{font-size:.92rem;line-height:1.45}#privBox .card.priv ul{padding-left:1.2rem;margin:.3rem 0}
 </style>
 </head>
 <body>
@@ -289,6 +292,7 @@ nav.tabs button[hidden]{display:none}
       <button class="tile" data-go="rank"><b>🏆 Rankings</b><span>Por percurso, nível, geral e mais feitos</span></button>
       <button class="tile" id="btnRepHome"><b>⚠️ Reportar problema</b><span>Ponto danificado ou desaparecido</span></button>
     </div>
+    <p class="mut" style="text-align:center;margin:.5rem 0 0"><button class="lnk" data-go="priv">Política de privacidade</button></p>
     <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda</p>
   </section>
 
@@ -302,9 +306,12 @@ nav.tabs button[hidden]{display:none}
       <label for="regName">Nome de utilizador</label>
       <input type="text" id="regName" maxlength="20" autocomplete="off" placeholder="ex.: Ana">
       <div id="regMsg"></div>
+      <p class="mut"><small>Ao registares, aceitas a <button class="lnk" data-go="priv">política de privacidade</button>.</small></p>
       <button class="btn" id="btnReg">Registar</button><button class="btn sec" id="btnRegSkip">Agora não</button>
     </div>
   </section>
+
+  <section class="view" id="v-priv"><div id="privBox"></div></section>
 
   <section class="view" id="v-profile">
     <h2>O meu registo</h2>
@@ -445,7 +452,7 @@ nav.tabs button[hidden]{display:none}
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
 <div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=2" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=22" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.74</p></div>
+<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.76</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
@@ -12984,12 +12991,14 @@ function toast(msg,bad){const t=$('#toast');t.textContent=msg;t.className=bad?'b
 function askConfirm(msg,yes){$('#cfMsg').textContent=msg;$('#confirmModal').classList.add('open');$('#cfYes').onclick=()=>{$('#confirmModal').classList.remove('open');yes()};$('#cfNo').onclick=()=>$('#confirmModal').classList.remove('open')}
 function renderChip(){$('#userChip').textContent=S.user?`👤 ${S.user.code} · ${S.user.name}`:'Registar'}
 function adminTabVis(){const t=$('#tabs [data-go="admin"]');if(t)t.hidden=LIVE&&!(typeof adminUser!=='undefined'&&adminUser)&&!$('#v-admin').classList.contains('on')}
+let lastV='home';
 function go(v){
+ const cur=document.querySelector('.view.on');if(v==='priv'&&cur&&cur.id!=='v-priv')lastV=cur.id.slice(2);
  $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
- const tabOf={ludico:'home',prova:'home',insc:'home',point:'home',reg:'home',profile:'home',result:'run'}[v]||v;
+ const tabOf={ludico:'home',prova:'home',insc:'home',point:'home',reg:'home',profile:'home',priv:'home',result:'run'}[v]||v;
  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===tabOf));
  window.scrollTo(0,0);renderChip();adminTabVis();
- ({home:renderHome,ludico:renderLudico,prova:renderProva,insc:renderInsc,run:renderRun,result:renderResult,rank:renderRank,res:renderRes,points:renderPoints,admin:renderAdmin,profile:renderProfile,reg:renderReg}[v]||(()=>{}))();
+ ({home:renderHome,ludico:renderLudico,prova:renderProva,insc:renderInsc,run:renderRun,result:renderResult,rank:renderRank,res:renderRes,points:renderPoints,admin:renderAdmin,profile:renderProfile,reg:renderReg,priv:renderPriv}[v]||(()=>{}))();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 $('#langSel').onchange=e=>{S.settings.lang=e.target.value;save();go($('.view.on').id.slice(2))};
@@ -13050,6 +13059,65 @@ function renderHome(){
 function renderNet(){$('#netBanner').innerHTML=!isOnline()?'<div class="banner warn">Sem ligação (ou offline simulado). Os 15 minutos dos resultados só começam quando estiveres online.</div>':''}
 
 /* ====== registo e perfil ====== */
+
+function renderPriv(){
+ $('#privBox').innerHTML=`<h2>Política de privacidade</h2>
+ <div class="banner">Versão 1 · 11 de dezembro de 2026 · texto em análise pela direção da ARCA.</div>
+ <div class="card priv">
+ <h3>1. Quem é o responsável</h3>
+ <p>A <b>ARCA d'Ajuda, Associação Recreativa e Cultural da Ajuda</b>, com sede na Rua Velha da Ajuda n.º 89, Fração LA, Edifício Vale da Ajuda, 9000-749 Funchal. Contacto para assuntos de dados pessoais: <b>arcadajuda@gmail.com</b> ou 932 341 062.</p>
+ <h3>2. O que é a app</h3>
+ <p>Uma app de orientação ao ar livre com códigos QR (ou etiquetas NFC), em passeio livre (modo lúdico) ou em provas oficiais. O modo lúdico usa-se <b>sem registo</b>. O registo só é preciso para provas oficiais e para aparecer nos rankings.</p>
+ <h3>3. Que dados tratamos</h3>
+ <p><b>Sem registo.</b> O percurso, os pontos lidos e os tempos ficam só no teu telemóvel. Não os recebemos. Há também um identificador aleatório do dispositivo, que só é enviado se fizeres um «Reportar problema».</p>
+ <p><b>Com registo (provas e rankings).</b></p>
+ <ul>
+ <li>Nome de utilizador (3 a 20 caracteres), que pode ser um pseudónimo. Não pedimos o teu nome verdadeiro.</li>
+ <li>Um código de 4 caracteres e uma chave secreta. A chave fica guardada só sob a forma de hash, nunca em claro.</li>
+ <li>As tuas inscrições em provas.</li>
+ <li>Os resultados (percurso, tempo, pontos lidos, distância, subida, nível, ritmo e data), só se aceitares guardá-los no ranking.</li>
+ <li>O teu email serve apenas para te enviar o código de verificação e a confirmação da inscrição. <b>A app não o guarda na base de dados.</b> O envio é feito por uma conta de correio da ARCA, pelo que pode ficar uma cópia na pasta de mensagens enviadas dessa conta, apagada ao fim de 1 mês.</li>
+ </ul>
+ <p><b>Quando reportas um problema num ponto:</b> o tipo de problema, uma nota opcional (até 300 caracteres), a tua localização GPS e uma fotografia (só se as incluíres) e o identificador aleatório do dispositivo, para evitar abusos.</p>
+ <p><b>Equipa da ARCA:</b> email e função de cada administrador, para controlar o acesso.</p>
+ <p><b>Câmara e localização.</b> A câmara serve só para ler QR e as imagens não são gravadas nem enviadas. O GPS serve para te mostrar o percurso e a distância. Só enviamos a posição se a juntares a um reporte de problema.</p>
+ <p><b>O que não fazemos.</b> Não usamos cookies de publicidade, de análise ou de rastreio, nem ferramentas de estatísticas de terceiros. Não vendemos nem cedemos dados a terceiros para marketing.</p>
+ <h3>4. Para que usamos os dados e com que fundamento</h3>
+ <ul>
+ <li>Criar e manter a tua conta, e mostrar o teu resultado nos rankings públicos: <b>consentimento</b>, que podes retirar a qualquer momento.</li>
+ <li>Organizar provas oficiais e enviar o código e a confirmação por email: <b>execução da tua participação</b> na prova.</li>
+ <li>Tratar reportes de pontos danificados e manter o percurso seguro: <b>interesse legítimo</b> da ARCA.</li>
+ </ul>
+ <h3>5. Quem vê os teus dados</h3>
+ <ul>
+ <li><b>Público (rankings e resultados):</b> nome de utilizador, tempo, percurso e nível. Por isso recomendamos um pseudónimo.</li>
+ <li><b>Equipa de administração da ARCA:</b> inscrições, resultados e reportes.</li>
+ <li><b>Prestadores técnicos:</b> Supabase (base de dados, em servidores na União Europeia, Irlanda); GitHub Pages e Vercel (alojamento do código da app, que podem tratar o teu endereço IP como qualquer site, com sede nos EUA e garantias contratuais habituais); Google (Gmail), para enviar os emails.</li>
+ </ul>
+ <h3>6. Durante quanto tempo guardamos</h3>
+ <ul>
+ <li>Conta, inscrições e resultados: enquanto a conta existir. Podes apagá-la quando quiseres. Contas sem atividade durante 24 meses são apagadas.</li>
+ <li>Reportes de problemas: depois de resolvidos, são apagados ao fim de 12 meses, com a fotografia e a localização.</li>
+ <li>Cópias de emails enviados: apagadas ao fim de 1 mês.</li>
+ <li>Dados no teu telemóvel: até limpares os dados da app ou a desinstalares.</li>
+ </ul>
+ <h3>7. Os teus direitos</h3>
+ <p>Podes aceder aos teus dados, retificá-los, apagá-los, limitar o tratamento, opor-te a ele, pedir a portabilidade e retirar o consentimento a qualquer momento.</p>
+ <ul>
+ <li><b>Apagar tudo:</b> em «O meu registo», o botão «Apagar o meu registo e resultados» remove a conta, as inscrições e os resultados.</li>
+ <li><b>Outros pedidos:</b> arcadajuda@gmail.com. Respondemos no prazo máximo de um mês.</li>
+ <li><b>Reclamações:</b> Comissão Nacional de Proteção de Dados (CNPD), em www.cnpd.pt.</li>
+ </ul>
+ <h3>8. Crianças e jovens</h3>
+ <p>Em Portugal, os menores de 13 anos só podem dar consentimento com autorização dos pais ou representantes legais. Pedimos aos encarregados de educação que acompanhem a utilização por menores e que escolham um pseudónimo, sem nome verdadeiro, apelido ou escola.</p>
+ <h3>9. Segurança</h3>
+ <p>A comunicação com a app usa HTTPS, as chaves de acesso ficam guardadas só sob a forma de hash, o acesso à base de dados é limitado por regras de segurança e a administração exige início de sessão. Nenhum sistema é totalmente seguro: se houver uma violação de dados que te afete, informamos-te e a CNPD nos termos da lei.</p>
+ <h3>10. Alterações</h3>
+ <p>Se esta política mudar, publicamos a nova versão na app, com a data.</p>
+ <button class="btn" id="btnPrivBack">Voltar</button>
+ </div>`;
+ $('#btnPrivBack').onclick=()=>go(lastV||'home');
+}
 function renderReg(){$('#regMsg').innerHTML='';$('#regName').value=''}
 $('#btnRegSkip').onclick=()=>{afterReg=null;go('home')};
 $('#btnReg').onclick=()=>{
@@ -13071,8 +13139,8 @@ function renderProfile(){
  <p class="mut">O código está ligado a esta app, neste telemóvel. Se apagares a app ou os dados do browser, perdes este registo e o código deixa de funcionar.</p>
  <p>🔑 Chave guardada neste dispositivo ✔</p></div>
  <div class="card"><h3>Os meus resultados guardados</h3>${mine.length?`<ul class="list">${mine.map(e=>`<li><span><b>${esc(e.info.name)}</b> ${lvBadge(e.st.level)}<br><small class="mut">${esc(e.date)}${e.dorsal?' · dorsal '+esc(e.dorsal):''}</small></span><b>${fmt(e.t)}</b></li>`).join('')}</ul>`:'<p class="mut">Ainda não guardaste nenhum resultado.</p>'}</div>
- <div class="card"><h3>Privacidade</h3><p class="mut">Guardamos só o nome de utilizador, o código, o percurso e o tempo, e apenas se aceitares guardar no ranking. O email nunca fica guardado.</p>
- <button class="btn bad" id="btnDelUser">Apagar o meu registo e resultados</button></div>`;
+ <div class="card"><h3>Privacidade</h3><p class="mut">Guardamos só o nome de utilizador, o código, o percurso e o tempo, e apenas se aceitares guardar no ranking. O email só serve para enviar o código e não fica guardado na app.</p>
+ <button class="btn sec sm" data-go="priv">Política de privacidade</button> <button class="btn bad" id="btnDelUser">Apagar o meu registo e resultados</button></div>`;
  $('#btnDelUser').onclick=()=>askConfirm('Apagar o teu registo e todos os teus resultados dos rankings? Não dá para desfazer.',()=>{if(LIVE){liveDeleteUser();return}S.results=S.results.filter(e=>e.code!==u.code);S.inscricoes=S.inscricoes.filter(i=>i.code!==u.code);S.user=null;save();toast('Registo apagado.');go('home')});
 }
 
@@ -14659,7 +14727,8 @@ const EN={'🗺️ Mapa':'🗺️ Map','🖨️ Imprimir mapa':'🖨️ Print ma
 'Esse nome já está em uso. Escolhe outro, por exemplo':'That name is already taken. Choose another, for example',
 'Ainda não estás registado.':'You are not signed up yet.','O código está ligado a esta app, neste telemóvel. Se apagares a app ou os dados do browser, perdes este registo e o código deixa de funcionar.':'The code is linked to this app, on this phone. If you delete the app or the browser data, you lose this registration and the code stops working.',
 '🔑 Chave guardada neste dispositivo ✔':'🔑 Key stored on this device ✔','Os meus resultados guardados':'My saved results','Ainda não guardaste nenhum resultado.':'You have not saved any result yet.','Privacidade':'Privacy',
-'Guardamos só o nome de utilizador, o código, o percurso e o tempo, e apenas se aceitares guardar no ranking. O email nunca fica guardado.':'We only keep the username, the code, the route and the time, and only if you agree to save to the ranking. The email is never stored.',
+'Guardamos só o nome de utilizador, o código, o percurso e o tempo, e apenas se aceitares guardar no ranking. O email só serve para enviar o código e não fica guardado na app.':'We only keep the username, the code, the route and the time, and only if you agree to save to the ranking. The email is only used to send the code and is not stored in the app.',
+'Política de privacidade':'Privacy policy',
 'Apagar o meu registo e resultados':'Delete my account and results','Apagar o teu registo e todos os teus resultados dos rankings? Não dá para desfazer.':'Delete your account and all your ranking results? This cannot be undone.','Registo apagado.':'Account deleted.',
 'Precisas de ligação para validar o email. Liga-te e tenta outra vez.':'You need a connection to verify the email. Connect and try again.','Email inválido.':'Invalid email.','Querias dizer':'Did you mean',
 'Muitos pedidos para este email. Tenta daqui a uma hora.':'Too many requests for this email. Try again in an hour.','Espera uns segundos antes de reenviar.':'Wait a few seconds before resending.',
