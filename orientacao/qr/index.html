@@ -13015,7 +13015,7 @@ function renderProfile(){
 const COMMON=['gmail.com','hotmail.com','outlook.com','sapo.pt','yahoo.com','icloud.com','live.com','hotmail.pt','outlook.pt','mail.com','netcabo.pt'];
 function lev(a,b){const m=[];for(let i=0;i<=a.length;i++)m[i]=[i];for(let j=1;j<=b.length;j++)m[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
 function suggestDomain(email){const [u,d]=email.split('@');if(!d||COMMON.includes(d))return null;let best=null,bd=3;COMMON.forEach(c=>{const x=lev(d,c);if(x<bd){bd=x;best=c}});return best&&bd<=2?u+'@'+best:null}
-let emFlow=null;
+let emFlow=null,vTok=null;
 function askEmail(onOk){
  if(!isOnline()){toast('Precisas de ligação para validar o email. Liga-te e tenta outra vez.',true);return}
  emFlow={onOk,email:null,code:null,exp:0,tries:0,last:0};
@@ -13035,6 +13035,18 @@ function sendCode(){
  if(log.length>=3){toast('Muitos pedidos para este email. Tenta daqui a uma hora.',true);return false}
  if(emFlow.email===email&&emFlow.code&&now-emFlow.last<30000){toast('Espera uns segundos antes de reenviar.',true);return false}
  log.push(now);S.emailLog[email]=log;save();
+ if(LIVE){
+  Object.assign(emFlow,{email,code:'x',exp:now+10*60000,tries:0,last:now,token:null});
+  const bs=$('#btnEmSend');bs.disabled=true;
+  emailFn({acao:'codigo',email}).then(r=>{
+   bs.disabled=false;
+   if(!r||!r.ok){emFlow.code=null;toast(r&&r.erro==='limite'?'Muitos pedidos para este email. Tenta daqui a uma hora.':'Não foi possível enviar o email. Confirma o endereço e tenta outra vez.',true);return}
+   emFlow.token=r.token;
+   $('#emShow').textContent=email;$('#emTest').innerHTML='';
+   $('#emCode').value='';$('#emMsg').innerHTML='';$('#emSuggest').innerHTML='';$('#emailStep1').style.display='none';$('#emailStep2').style.display='';
+  });
+  return true;
+ }
  Object.assign(emFlow,{email,code:String(100000+rnd(3).reduce((a,b)=>a*256+b,0)%900000),exp:now+10*60000,tries:0,last:now});
  $('#emShow').textContent=email;
  $('#emTest').innerHTML=`<b>Modo de teste:</b> em produção o código chega por email. Código: <b id="emTestCode">${emFlow.code}</b>`;
@@ -13050,6 +13062,15 @@ $('#btnEmCheck').onclick=()=>{
  const v=$('#emCode').value.trim(),msg=$('#emMsg');
  if(Date.now()>emFlow.exp){msg.innerHTML='<div class="banner warn">O código expirou. Pede outro.</div>';return}
  if(emFlow.tries>=5){msg.innerHTML='<div class="banner warn">Demasiadas tentativas. Pede um código novo.</div>';return}
+ if(LIVE){
+  const f=emFlow;
+  emailFn({acao:'verificar',email:f.email,code:v,token:f.token}).then(r=>{
+   if(r&&r.ok){vTok={email:f.email,t:r.vtoken};$('#emailModal').classList.remove('open');emFlow=null;f.onOk(f.email)}
+   else if(r&&r.erro==='expirado'){msg.innerHTML='<div class="banner warn">O código expirou. Pede outro.</div>'}
+   else{f.tries++;msg.innerHTML=`<div class="banner warn">Código errado (${f.tries}/5).</div>`}
+  });
+  return;
+ }
  if(v===emFlow.code){const f=emFlow;$('#emailModal').classList.remove('open');emFlow=null;f.onOk(f.email)}
  else{emFlow.tries++;msg.innerHTML=`<div class="banner warn">Código errado (${emFlow.tries}/5).</div>`}
 };
@@ -13139,7 +13160,7 @@ function renderInsc(){
  else if(!S.user)h+='<p>Primeiro escolhe o teu utilizador. O código pessoal é atribuído na hora e fica ligado a esta app, neste telemóvel.</p><button class="btn" id="btnInscReg">Escolher utilizador</button>';
  else h+=`<p>Vais inscrever-te como <b>👤 ${esc(S.user.code)} · ${esc(S.user.name)}</b>. Pedimos o teu email para enviar a confirmação com o utilizador e o código. O email não fica guardado.</p><button class="btn" id="btnInscGo">Inscrever-me</button>`;
  h+='</div>';
- if(lastMail&&lastMail.rid===r.id)h+=`<div class="card"><h3>📧 Email enviado (simulado)</h3><p class="mut"><small>Para: ${esc(lastMail.to)}<br>Assunto: ${esc(lastMail.subject)}</small></p><div style="white-space:pre-wrap">${esc(lastMail.body)}</div><p class="mut"><small>Só se mostra aqui. O email não fica guardado.</small></p></div>`;
+ if(lastMail&&lastMail.rid===r.id)h+=`<div class="card"><h3>📧 ${lastMail.live?(lastMail.ok===false?'Email não enviado':'Email enviado'):'Email enviado (simulado)'}</h3><p class="mut"><small>Para: ${esc(lastMail.to)}<br>Assunto: ${esc(lastMail.subject)}</small></p><div style="white-space:pre-wrap">${esc(lastMail.body)}</div><p class="mut"><small>${lastMail.live&&lastMail.ok===false?'Não conseguimos enviar o email. Guarda estes dados.':'O email não fica guardado.'}</small></p></div>`;
  box.innerHTML=h;
  const a=$('#btnInscReg');if(a)a.onclick=()=>{afterReg=()=>go('insc');go('reg')};
  const g=$('#btnInscGo');if(g)g.onclick=()=>askEmail(email=>{
@@ -14119,12 +14140,15 @@ async function liveDeleteUser(){
   S.queue=(S.queue||[]).filter(i=>i.code!==u.code);S.user=null;save();toast('Registo apagado.');go('home');
  }catch(e){toast(errPt(e),true)}
 }
+async function emailFn(body){try{const r=await fetch(SB_URL+'/functions/v1/enviar-email',{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});return await r.json()}catch(e){return null}}
 async function liveInscrever(r,email){
  try{
   await rpc('inscrever',{p_slug:r.slug,p_codigo:S.user.code,p_chave:S.user.secret});
   if(!myInsc(r.id)){S.inscricoes.push({rid:r.id,code:S.user.code,name:S.user.name,at:Date.now()});save()}
-  lastMail={rid:r.id,to:email,subject:'Inscrição confirmada: '+rn(r),body:`Olá ${S.user.name},\n\nA tua inscrição em ${rn(r)} está confirmada.\n\nO teu utilizador na app: ${S.user.code} · ${S.user.name}\n\nNo dia, abre a app, vai a Provas e carrega em «Começar a prova». O resultado fica registado automaticamente.\n\nBoa prova!`};
+  lastMail={rid:r.id,to:email,subject:'Inscrição confirmada: '+rn(r),body:`Olá ${S.user.name},\n\nA tua inscrição em ${rn(r)} está confirmada.\n\nO teu utilizador na app: ${S.user.code} · ${S.user.name}\n\nNo dia, abre a app, vai a Provas e carrega em «Começar a prova». O resultado fica registado automaticamente.\n\nBoa prova!`,live:true,ok:null};
   renderInsc();toast('Inscrição feita.');
+  const vt=vTok&&vTok.email===email?vTok.t:null;
+  emailFn({acao:'confirmacao',email,vtoken:vt,codigo:S.user.code,chave:S.user.secret,slug:r.slug}).then(x=>{lastMail.ok=!!(x&&x.ok);renderInsc()});
  }catch(e){toast(errPt(e),true)}
 }
 function liveCount(rk){enqueue({k:'cnt',rk});setTimeout(()=>{if(isOnline())flushQueue()},0)}
