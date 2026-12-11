@@ -103,13 +103,13 @@ details.content{padding:.8rem 1rem}
 .row2{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr))}
 .ptsel{display:flex;flex-wrap:wrap;gap:.4rem}
 
-.logo-h{height:2rem;width:2rem;border-radius:50%;background:#fff;vertical-align:middle;margin-right:.3rem}
+.logo-h{height:2.1rem;width:2.1rem;border-radius:50%;background:#fff;vertical-align:middle;margin-right:.3rem}
 .logo-big{text-align:center;margin:.2rem 0 .6rem}.logo-big img{width:min(9rem,45vw);height:auto;border-radius:50%}
 .restab{width:100%;border-collapse:collapse}.restab th,.restab td{padding:.4rem .3rem;border-bottom:1px solid var(--line);text-align:left}.restab td.t,.restab th.t{text-align:right;font-variant-numeric:tabular-nums}
 @media print{#printArea.res{display:block!important}#printArea.res table{width:100%;border-collapse:collapse;color:#000}#printArea.res td,#printArea.res th{border-bottom:1px solid #000;padding:.3rem;text-align:left}#printArea.res img{width:5rem;height:5rem}}
 .help{font-size:.95rem;line-height:1.5}.help ul,.help ol{padding-left:1.2rem}.help code{word-break:break-all;background:var(--bg);padding:0 .25rem;border-radius:4px}
 /* azul da ARCA: predominante; azul-marinho do logo nos traços de diferença */
-:root{--arca:#14295c;color-scheme:light}
+:root{--arca:#04355c;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--arca:#7fa8e6;color-scheme:dark}}
 html{accent-color:var(--pri);-webkit-tap-highlight-color:rgba(27,90,166,.25)}
 a,a:visited{color:var(--pri)}
@@ -14403,7 +14403,9 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 }
 renderNet();
 if(S.session&&S.session.status==='done'&&S.session.syncedAt&&Date.now()>S.session.syncedAt+15*60000){S.session=null;save()}
-if(LIVE){liveBoot();$('#protoBanner').textContent='Versão de ensaio: o envio de emails ainda é simulado (o código aparece no ecrã). Os registos, provas e resultados já são guardados no servidor.'}
+if(LIVE){liveBoot();const pbx=$('#protoBanner');if(pbx)pbx.textContent='Versão de ensaio: o envio de emails ainda é simulado (o código aparece no ecrã). Os registos, provas e resultados já são guardados no servidor.'}
+{const pb=$('#protoBanner');let shown=false;try{shown=sessionStorage.getItem('ori_pb')==='1'}catch(e){}
+ if(shown)pb.remove();else{pb.innerHTML='<span style="flex:1">'+esc(pb.textContent)+'</span><button type="button" class="btn sm sec" aria-label="Fechar aviso" style="min-height:0;padding:.1rem .6rem">✕</button>';pb.style.display='flex';pb.style.gap='.5rem';pb.style.alignItems='flex-start';try{sessionStorage.setItem('ori_pb','1')}catch(e){}pb.style.transition='opacity .6s';pb.querySelector('button').onclick=()=>pb.remove();setTimeout(()=>{pb.style.opacity='0';setTimeout(()=>pb.remove(),700)},9000)}}
 syncOnline();
 go(S.session&&S.session.status==='run'?'run':'home');
 route();
