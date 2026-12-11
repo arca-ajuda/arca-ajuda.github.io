@@ -1,7 +1,7 @@
 /* Orientação QR · service worker: guarda a app para funcionar sem rede.
    Ao mudar ficheiros, aumenta o número da versão em V. */
-const V = 'ori-qr-v25';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './logo-home.png?v=17', './logo-head.png?v=14', './icon-512.png'];
+const V = 'ori-qr-v27';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './logo-home.png?v=17', './logo-head.png?v=21', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
@@ -15,6 +15,10 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  if (r.mode === 'navigate') {
+    e.respondWith(fetch(r).then(res => { if (res && res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; }).catch(() => caches.match(r, { ignoreSearch: true }).then(h => h || caches.match('./index.html'))));
+    return;
+  }
   e.respondWith(caches.match(r, { ignoreSearch: true }).then(hit => {
     const net = fetch(r).then(res => {
       if (res && res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); }
