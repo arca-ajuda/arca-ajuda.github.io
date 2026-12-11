@@ -254,7 +254,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--bg);op
   <section class="view" id="v-points">
     <h2>Pontos e QR</h2>
     <div id="listStatus"></div>
-    <p class="mut">Cada QR contém um endereço com o ID do ponto. O NFC grava o mesmo endereço. Usa «Simular leitura» se ainda não imprimiste nada.</p>
+    <p class="mut" id="ptsNote"></p>
     <div class="row"><button class="btn sec" id="btnPrintAll">Imprimir todos os QR</button></div>
     <div class="card"><ul class="list" id="pointsList"></ul></div>
   </section>
@@ -13317,9 +13317,10 @@ const pointComplete=p=>!!p&&String(p.name||'').length>=3&&!!p.concelho&&!!p.freg
 const pointCaption=p=>[p.name,p.local||'',p.id+' · '+p.freguesia+', '+p.concelho].filter(Boolean);
 function qrSvg(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){return '<p class="mut">Não foi possível gerar o QR.</p>'}}
 function renderPoints(){
+ const pa=$('#btnPrintAll');if(pa)pa.parentNode.style.display=adminUser?'':'none';const pn=$('#ptsNote');if(pn)pn.textContent=adminUser?'Cada QR contém um endereço com o ID do ponto. O NFC grava o mesmo endereço. Usa «Simular leitura» se ainda não imprimiste nada.':'Lista dos pontos do percurso. Os QR para imprimir só estão disponíveis para a organização.';
  const stale=S.devVer!==S.master.ver,run=S.session&&S.session.status==='run';
  $('#listStatus').innerHTML=stale?`<div class="banner warn">A lista de pontos neste telemóvel é a versão ${S.devVer}, mas já há a versão ${S.master.ver}. ${run?'Atualiza quando acabares o percurso.':'Atualiza quando estiveres online.'}</div>`:`<p class="mut"><small>Lista de pontos atualizada · versão ${S.devVer}</small></p>`;
- $('#pointsList').innerHTML=S.points.map(p=>`<li><span><b>${esc(p.name)}</b> ${poiTag(p)} <small class="mut">${p.id} · ${p.local?esc(p.local)+" · ":""}${esc(p.freguesia)}, ${esc(p.concelho)} · ${p.alt} m</small> <span class="badge ${p.state}">${ST_LBL[p.state]}</span></span><span><button class="btn sm sec" data-qr="${p.id}">QR</button><button class="btn sm sec" data-rep="${p.id}">⚠️ Reportar</button><button class="btn sm" data-sim="${p.id}">Simular leitura</button></span></li>`).join('');
+ $('#pointsList').innerHTML=S.points.map(p=>`<li><span><b>${esc(p.name)}</b> ${poiTag(p)} <small class="mut">${p.id} · ${p.local?esc(p.local)+" · ":""}${esc(p.freguesia)}, ${esc(p.concelho)} · ${p.alt} m</small> <span class="badge ${p.state}">${ST_LBL[p.state]}</span></span><span>${adminUser?`<button class="btn sm sec" data-qr="${p.id}">QR</button>`:''}<button class="btn sm sec" data-rep="${p.id}">⚠️ Reportar</button>${(!LIVE||adminUser)?`<button class="btn sm" data-sim="${p.id}">Simular leitura</button>`:''}</span></li>`).join('');
  $$('[data-qr]').forEach(b=>b.onclick=()=>openQr(b.dataset.qr));
  $$('[data-sim]').forEach(b=>b.onclick=()=>handleScan(b.dataset.sim));
  $$('[data-rep]').forEach(b=>b.onclick=()=>openReport(b.dataset.rep));
