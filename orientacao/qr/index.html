@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ARCA Orientação QR</title>
 <meta name="claude:search" content="Orientação ao ar livre com pontos QR ou NFC: percursos, registo, 5 níveis, rankings e SOS 112.">
-<meta name="theme-color" content="#0f6b3f">
+<meta name="theme-color" content="#1b5aa6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -15,8 +15,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 
-:root{--bg:#f3f6f3;--card:#fff;--ink:#16221a;--mut:#5b6b60;--pri:#0f6b3f;--pri2:#e5f2ea;--warn:#b45309;--bad:#b91c1c;--line:#dbe3dd;--r:14px}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1511;--card:#18211b;--ink:#e8efe9;--mut:#9db0a2;--pri:#3fb27a;--pri2:#1d2e24;--warn:#f0a35a;--bad:#f07a7a;--line:#2b3a30}}
+:root{--bg:#f1f5fb;--card:#fff;--ink:#14213a;--mut:#56657d;--pri:#1b5aa6;--pri2:#e4edf9;--warn:#b45309;--bad:#b91c1c;--line:#d6e0ee;--r:14px}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1626;--card:#16213a;--ink:#e8eef9;--mut:#9fb0cc;--pri:#6aa6ee;--pri2:#1c2c4a;--warn:#f0a35a;--bad:#f07a7a;--line:#2a3a5c}}
 *{box-sizing:border-box}
 html{font-size:clamp(15px,.5vw + 13.5px,18px)}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45;padding-bottom:calc(9rem + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
@@ -108,22 +108,27 @@ details.content{padding:.8rem 1rem}
 .restab{width:100%;border-collapse:collapse}.restab th,.restab td{padding:.4rem .3rem;border-bottom:1px solid var(--line);text-align:left}.restab td.t,.restab th.t{text-align:right;font-variant-numeric:tabular-nums}
 @media print{#printArea.res{display:block!important}#printArea.res table{width:100%;border-collapse:collapse;color:#000}#printArea.res td,#printArea.res th{border-bottom:1px solid #000;padding:.3rem;text-align:left}#printArea.res img{width:5rem;height:5rem}}
 .help{font-size:.95rem;line-height:1.5}.help ul,.help ol{padding-left:1.2rem}.help code{word-break:break-all;background:var(--bg);padding:0 .25rem;border-radius:4px}
-/* cor do Projeto ARCA (verde do logo) em traços de destaque; sem azuis */
-:root{--arca:#68a314;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--arca:#8cc63f;color-scheme:dark}}
-html{accent-color:var(--arca);-webkit-tap-highlight-color:rgba(104,163,20,.25)}
+/* azul da ARCA: predominante; azul-marinho do logo nos traços de diferença */
+:root{--arca:#14295c;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--arca:#7fa8e6;color-scheme:dark}}
+html{accent-color:var(--pri);-webkit-tap-highlight-color:rgba(27,90,166,.25)}
 a,a:visited{color:var(--pri)}
-::selection{background:rgba(104,163,20,.3)}
-:focus-visible{outline:3px solid var(--arca);outline-offset:2px}
-input:focus,select:focus,textarea:focus{border-color:var(--arca);outline:none;box-shadow:0 0 0 3px rgba(104,163,20,.25)}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);outline:none;box-shadow:0 0 0 3px rgba(27,90,166,.25)}
 header.top{border-bottom:4px solid var(--arca)}
 nav.tabs{border-top:2px solid var(--arca)}
-nav.tabs button.on{box-shadow:inset 0 3px 0 var(--arca)}
+nav.tabs button.on{color:var(--arca);box-shadow:inset 0 3px 0 var(--arca)}
 h2{display:inline-block;border-bottom:3px solid var(--arca);padding-bottom:.1rem}
 .card{border-left:4px solid var(--arca)}
 .banner{border-left:4px solid var(--arca)}.banner.warn{border-left-color:var(--warn)}
-.chip.on{box-shadow:inset 0 -3px 0 var(--arca)}
 input[type=file]::file-selector-button{background:var(--pri2);color:var(--pri);border:1px solid var(--arca);border-radius:8px;padding:.35rem .7rem;margin-right:.6rem}
+.poi{display:inline-block;font-size:.95em;line-height:1;vertical-align:baseline;background:#fff7d6;border:1px solid #e6c34a;border-radius:999px;padding:.05rem .3rem}
+.ph.pic{padding:0;overflow:hidden;background:var(--pri2);width:min(70%,14rem)}
+.ph.pic img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.photos{scroll-snap-type:x mandatory}.photos .ph{scroll-snap-align:start}
+.phx{position:absolute;top:.25rem;right:.25rem;min-height:0;padding:.1rem .45rem}
+.phmodal{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;padding:.5rem}
+.phmodal.open{display:flex}.phmodal img{max-width:100%;max-height:100%;border-radius:8px}
 </style>
 </head>
 <body>
@@ -229,10 +234,10 @@ input[type=file]::file-selector-button{background:var(--pri2);color:var(--pri);b
 
 <nav class="tabs" id="tabs" aria-label="Navegação">
   <button data-go="home" class="on"><span class="ic">🏠</span>Início</button>
-  <button data-go="run"><span class="ic">🥾</span>Percurso</button>
+  <button data-go="run"><span class="ic">🧭</span>Percurso</button>
   <button data-go="rank"><span class="ic">🏆</span>Rankings</button>
   <button data-go="points"><span class="ic">📍</span>Pontos</button>
-  <button data-go="admin"><span class="ic">🔑</span>Admin</button>
+  <button data-go="admin"><span class="ic">⚙️</span>Admin</button>
 </nav>
 
 <button id="sos" aria-label="Emergência 112: mantém premido 2 a 3 segundos">SOS<small>112 · manter</small></button>
@@ -12732,7 +12737,7 @@ const mk=(id,name,en,lat,lng,alt,photos,color,pt,te)=>({id,name,concelho:'Funcha
 const DEMO_POINTS=[
  mk('P01','Largo de Partida','Starting Square',32.6500,-16.9200,40,['🏁','🌳'],'#cfe8d5','Texto de teste: ponto de partida habitual. Aqui entra uma pequena história do local, com duas a quatro frases.','Test text: the usual starting point. A short story of the place goes here, in two to four sentences.'),
  mk('P02','Miradouro do Sol','Sun Viewpoint',32.6525,-16.9180,70,['🌅','🔭'],'#fde7c2','Texto de teste: miradouro com vista para a baía. Aqui podes contar o que se vê e quando vale a pena ir.','Test text: viewpoint over the bay. Here you can tell what can be seen and the best time to go.'),
- mk('P03','Ribeira Velha','Old Stream',32.6550,-16.9230,120,['💧','🪨'],'#e3f4c8','Texto de teste: ribeira e antigas levadas. Espaço para história da água na ilha.','Test text: stream and old irrigation channels. Space for the history of water on the island.'),
+ mk('P03','Ribeira Velha','Old Stream',32.6550,-16.9230,120,['💧','🪨'],'#cde6f3','Texto de teste: ribeira e antigas levadas. Espaço para história da água na ilha.','Test text: stream and old irrigation channels. Space for the history of water on the island.'),
  mk('P04','Capela de Teste','Test Chapel',32.6480,-16.9250,90,['⛪','🕯️'],'#e5dcf3','Texto de teste: pequena capela. Aqui cabem datas, tradições e uma curiosidade.','Test text: small chapel. Dates, traditions and a curiosity fit here.'),
  mk('P05','Levada do Meio','Middle Levada',32.6590,-16.9150,210,['🌿','🥾'],'#d8ecd0','Texto de teste: troço de levada. Aviso de segurança e vegetação típica podem aparecer aqui.','Test text: levada section. Safety notice and typical vegetation can appear here.'),
  mk('P06','Pico do Teste','Test Peak',32.6620,-16.9260,300,['🏔️','☁️'],'#dfe5ec','Texto de teste: ponto mais alto. Nota sobre vento, nevoeiro e vista.','Test text: highest point. Note on wind, fog and views.'),
@@ -12829,12 +12834,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b
 $('#langSel').onchange=e=>{S.settings.lang=e.target.value;save();go($('.view.on').id.slice(2))};
 $('#langSel').value=S.settings.lang;
 $('#userChip').onclick=()=>go(S.user?'profile':'reg');
+const POI='⭐',isUrl=s=>typeof s==='string'&&/^(https?:|data:image)/.test(s);
+const realPh=p=>(p.photos||[]).filter(isUrl);
+const isPoi=p=>realPh(p).length>0||!!(p.content&&p.content.pt&&p.content.pt.text&&!/por preencher|teste/i.test(p.content.pt.text));
+const poiTag=p=>isPoi(p)?`<span class="poi" title="${S.settings.lang==='en'?'Point of interest':'Ponto de interesse'}">${POI}</span>`:'';
+function openPhoto(src){let m=$('#phModal');if(!m){m=document.createElement('div');m.id='phModal';m.className='phmodal';m.onclick=()=>m.classList.remove('open');document.body.appendChild(m)}m.innerHTML=`<img src="${src}" alt="">`;m.classList.add('open')}
+document.addEventListener('click',e=>{const i=e.target.closest('.ph img');if(i)openPhoto(i.src)});
 function contentHtml(p,open){
  const c=p.content[S.settings.lang]||p.content.pt;
- return `<details class="card content" ${open?'open':''}><summary>ℹ️ ${esc(p.name)} · ${S.settings.lang==='en'?'Learn more':'Saber mais'}</summary>
- <div class="photos">${p.photos.map(e=>`<div class="ph" style="background:${p.color}">${e}</div>`).join('')}</div>
+ return `<details class="card content" ${open?'open':''}><summary>${isPoi(p)?POI:'ℹ️'} ${esc(p.name)} · ${S.settings.lang==='en'?'Learn more':'Saber mais'}</summary>
+ <div class="photos">${p.photos.map(e=>isUrl(e)?`<div class="ph pic"><img src="${esc(e)}" alt="${esc(p.name)}" loading="lazy"></div>`:`<div class="ph" style="background:${p.color}">${e}</div>`).join('')}</div>
  <h4>${esc(c.title)}</h4><p>${esc(c.text)}</p>
- ${LIVE?'':`<small class="mut">Fotos de exemplo. Em produção: imagens na nuvem, com cópia offline. Conteúdo v${p.ver}.</small>`}</details>`;
+ ${LIVE||realPh(p).length?'':`<small class="mut">Fotos de exemplo. Em produção: imagens na nuvem, com cópia offline. Conteúdo v${p.ver}.</small>`}</details>`;
 }
 
 /* ====== instalar ====== */
@@ -13066,8 +13077,8 @@ function mapSvg(ids,idx){
  const sx=Math.max((maxLo-minLo)*kx,1e-4),sy=Math.max(maxLa-minLa,1e-4),sc=Math.min((W-2*pad)/sx,(H-2*pad)/sy);
  const X=p=>pad+(W-2*pad-sx*sc)/2+(p.lng-minLo)*kx*sc, Y=p=>H-pad-(H-2*pad-sy*sc)/2-(p.lat-minLa)*sc;
  let g='';
- for(let i=1;i<pts.length;i++)g+=`<line x1="${X(pts[i-1])}" y1="${Y(pts[i-1])}" x2="${X(pts[i])}" y2="${Y(pts[i])}" stroke="${i<=idx?'#0f6b3f':'#9aa8a0'}" stroke-width="3" stroke-dasharray="${i<=idx?'0':'6 5'}"/>`;
- pts.forEach((p,i)=>{const done=i<=idx,cur=i===idx+1;g+=`<circle cx="${X(p)}" cy="${Y(p)}" r="11" fill="${done?'#0f6b3f':cur?'#fff':'#e5e7eb'}" stroke="${cur?'#0f6b3f':'#6b7280'}" stroke-width="2.5"/><text x="${X(p)}" y="${Y(p)+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${done?'#fff':'#111'}">${i===0?'S':i===pts.length-1?'F':i}</text>`});
+ for(let i=1;i<pts.length;i++)g+=`<line x1="${X(pts[i-1])}" y1="${Y(pts[i-1])}" x2="${X(pts[i])}" y2="${Y(pts[i])}" stroke="${i<=idx?'#1b5aa6':'#9aa8a0'}" stroke-width="3" stroke-dasharray="${i<=idx?'0':'6 5'}"/>`;
+ pts.forEach((p,i)=>{const done=i<=idx,cur=i===idx+1;g+=`<circle cx="${X(p)}" cy="${Y(p)}" r="11" fill="${done?'#1b5aa6':cur?'#fff':'#e5e7eb'}" stroke="${cur?'#1b5aa6':'#6b7280'}" stroke-width="2.5"/><text x="${X(p)}" y="${Y(p)+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${done?'#fff':'#111'}">${i===0?'S':i===pts.length-1?'F':i}</text>`});
  return `<svg class="svgmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="Mapa esquemático do percurso">${g}</svg>`;
 }
 function renderRun(){
@@ -13208,7 +13219,7 @@ function qrSvg(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q
 function renderPoints(){
  const stale=S.devVer!==S.master.ver,run=S.session&&S.session.status==='run';
  $('#listStatus').innerHTML=stale?`<div class="banner warn">A lista de pontos neste telemóvel é a versão ${S.devVer}, mas já há a versão ${S.master.ver}. ${run?'Atualiza quando acabares o percurso.':'Atualiza quando estiveres online.'}</div>`:`<p class="mut"><small>Lista de pontos atualizada · versão ${S.devVer}</small></p>`;
- $('#pointsList').innerHTML=S.points.map(p=>`<li><span><b>${esc(p.name)}</b> <small class="mut">${p.id} · ${esc(p.freguesia)}, ${esc(p.concelho)} · ${p.alt} m</small> <span class="badge ${p.state}">${ST_LBL[p.state]}</span></span><span><button class="btn sm sec" data-qr="${p.id}">QR</button><button class="btn sm" data-sim="${p.id}">Simular leitura</button></span></li>`).join('');
+ $('#pointsList').innerHTML=S.points.map(p=>`<li><span><b>${esc(p.name)}</b> ${poiTag(p)} <small class="mut">${p.id} · ${esc(p.freguesia)}, ${esc(p.concelho)} · ${p.alt} m</small> <span class="badge ${p.state}">${ST_LBL[p.state]}</span></span><span><button class="btn sm sec" data-qr="${p.id}">QR</button><button class="btn sm" data-sim="${p.id}">Simular leitura</button></span></li>`).join('');
  $$('[data-qr]').forEach(b=>b.onclick=()=>openQr(b.dataset.qr));
  $$('[data-sim]').forEach(b=>b.onclick=()=>handleScan(b.dataset.sim));
 }
@@ -13250,7 +13261,7 @@ function printCards(items){
 $('#btnPrintAll').onclick=()=>{const ps=S.points.filter(p=>p.state!=='arquivado'&&pointComplete(p));if(!ps.length){toast('Não há pontos com os dados completos.',true);return}printCards(ps.map(p=>({lines:pointCaption(p),url:pointUrl(p.id)})))};
 function openPointCard(id){
  const p=P(id);
- $('#pointCard').innerHTML=`<div class="banner">Estás em <b>${esc(p.name)}</b>. Sem percurso ativo, podes começar um a partir daqui.</div>${contentHtml(p,true)}
+ $('#pointCard').innerHTML=`<div class="banner">Estás em <b>${esc(p.name)}</b> ${poiTag(p)}. Sem percurso ativo, podes começar um a partir daqui.</div>${contentHtml(p,true)}
  <button class="btn" id="btnFromHere">Gerar percurso a partir daqui</button>${LIVE?'<button class="btn sec" id="btnRepPt">⚠️ Reportar problema neste ponto</button>':''}<button class="btn sec" data-go="home">Voltar</button>`;
  const rp=$('#btnRepPt');if(rp)rp.onclick=()=>openReport(id);
  $('#btnFromHere').onclick=()=>{go('ludico');$('#genStart').value=id;renderRepeat()};
@@ -13311,7 +13322,7 @@ function validatePoint(d,id){
  return {er,wa};
 }
 function newPoint(d,now,by,txt){
- const p={id:nextPointId(),name:d.name,concelho:d.concelho,freguesia:d.freguesia,lat:d.lat,lng:d.lng,alt:d.alt,nfc:d.nfc,state:d.state||'ativo',ver:1,photos:['📍'],color:'#e5e7eb',
+ const p={id:nextPointId(),name:d.name,concelho:d.concelho,freguesia:d.freguesia,lat:d.lat,lng:d.lng,alt:d.alt,nfc:d.nfc,state:d.state||'ativo',ver:1,photos:d.photos&&d.photos.length?d.photos:['📍'],color:'#e5e7eb',
   content:{pt:{title:d.name,text:d.textPt||'Texto por preencher.'},en:{title:d.nameEn||d.name,text:d.textEn||'Text to be filled in.'}},updatedAt:now,hist:[{t:now,by,txt}]};
  S.master.points.push(p);return p;
 }
@@ -13360,7 +13371,7 @@ function admPontos(){
 function renderAdmList(){
  const q=normName(admQuery);
  const ps=S.master.points.filter(p=>(admFilter==='todos'||p.state===admFilter)&&(!q||normName([p.id,p.name,p.freguesia,p.concelho,p.nfc].join(' ')).includes(q)));
- $('#admList').innerHTML=ps.length?ps.map(p=>`<div class="pcard ${p.state}"><div><b>${esc(p.name)}</b> <span class="badge">${p.id}</span> <span class="badge ${p.state}">${ST_LBL[p.state]}</span></div>
+ $('#admList').innerHTML=ps.length?ps.map(p=>`<div class="pcard ${p.state}"><div><b>${esc(p.name)}</b> ${poiTag(p)} <span class="badge">${p.id}</span> <span class="badge ${p.state}">${ST_LBL[p.state]}</span></div>
  <div class="mut">📍 ${esc(p.freguesia)}, ${esc(p.concelho)}</div>
  ${p.state==='manutencao'?`<div class="banner warn" style="margin:.4rem 0">⚠️ Desativado${p.motivo?': '+esc(p.motivo):''}. Fora dos percursos até ser reposto.</div>`:''}
  <div class="mut"><small>GPS ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)} · ${p.alt} m<br>NFC ${p.nfc?esc(p.nfc):'—'} · v${p.ver} · ${p.updatedAt?adminTime(p.updatedAt):'sem alterações'}</small></div>
@@ -13403,16 +13414,26 @@ function pointFormHtml(p){
  <label for="edPt">Texto (PT)</label><textarea id="edPt">${esc(v.content.pt.text)}</textarea>
  <label for="edEnT">Título (EN)</label><input type="text" id="edEnT" value="${esc(v.content.en.title||'')}">
  <label for="edEn">Texto (EN)</label><textarea id="edEn">${esc(v.content.en.text)}</textarea>
+ <label>Fotos do ponto de interesse (até 4)</label>
+ <p class="mut"><small>Mostram-se ao turista, por baixo do nome do ponto. Com fotos ou texto, o ponto fica marcado com ${POI}.</small></p>
+ <div id="edPhotos" class="photos"></div>
+ <input type="file" id="edPhFile" accept="image/*" hidden><button class="btn sec sm" id="btnAddPh">📷 Adicionar foto</button>
  <div id="edMsg"></div>
  <button class="btn" id="btnSavePt">Guardar</button><button class="btn sec" id="btnCancelPt">Cancelar</button>
  ${n||!p.hist.length?'':`<details style="margin-top:.8rem"><summary class="mut">Histórico (${p.hist.length})</summary><ul class="list">${p.hist.slice(0,8).map(h=>`<li><span><small>${adminTime(h.t)} · ${esc(h.by)}</small><br>${esc(h.txt)}</span></li>`).join('')}</ul></details>`}</div>`;
 }
+let fPh=[],fDel=[];
+function drawEdPh(){const b=$('#edPhotos');if(!b)return;b.innerHTML=fPh.length?fPh.map((u,i)=>`<div class="ph pic" style="position:relative"><img src="${esc(u)}" alt="Foto ${i+1}"><button class="btn sm bad phx" data-phx="${i}" aria-label="Remover foto ${i+1}">✕</button></div>`).join(''):'<small class="mut">Ainda sem fotos.</small>';
+ $$('[data-phx]',b).forEach(x=>x.onclick=()=>{fDel.push(fPh[+x.dataset.phx]);fPh.splice(+x.dataset.phx,1);drawEdPh()})}
 function renderAdmForm(){
  const f=$('#admForm');if(!f)return;
  if(!adding&&!editId){f.innerHTML='';return}
  const p=adding?null:MP(editId);
  if(!adding&&!p){editId=null;f.innerHTML='';return}
  f.innerHTML=pointFormHtml(p);
+ fPh=p?realPh(p).slice():[];fDel=[];drawEdPh();
+ $('#btnAddPh').onclick=()=>{if(fPh.length>=4){toast('Máximo de 4 fotos.',true);return}$('#edPhFile').click()};
+ $('#edPhFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=await shrinkPhoto(f,1000);const u=LIVE?await upPontoFoto(d):d;fPh.push(u);drawEdPh()}catch(x){toast(LIVE?errPt(x):'Não foi possível ler essa foto.',true)}};
  $('#btnCancelPt').onclick=()=>{adding=false;editId=null;warnSeen='';renderAdmForm()};
  $('#btnSavePt').onclick=savePointForm;
  $('#btnGps').onclick=()=>{
@@ -13424,7 +13445,7 @@ function renderAdmForm(){
 function readPointForm(){
  const r6=x=>Math.round(x*1e6)/1e6;
  return {name:$('#edName').value.trim().replace(/\s+/g,' '),concelho:canon($('#edConc').value,concList()),freguesia:canon($('#edFreg').value,distinct('freguesia')),
-  lat:r6(num($('#edLat').value)),lng:r6(num($('#edLng').value)),alt:num($('#edAlt').value||0),nfc:normNfc($('#edNfc').value),
+  photos:fPh.slice(),lat:r6(num($('#edLat').value)),lng:r6(num($('#edLng').value)),alt:num($('#edAlt').value||0),nfc:normNfc($('#edNfc').value),
   state:$('#edState')?$('#edState').value:'ativo',textPt:$('#edPt').value.trim(),nameEn:$('#edEnT').value.trim(),textEn:$('#edEn').value.trim()};
 }
 function savePointForm(){
@@ -13444,6 +13465,8 @@ function savePointForm(){
  if(p.content.en.text!==te){p.content.en.text=te;ch.push('texto EN')}
  if(p.content.pt.title!==d.name){p.content.pt.title=d.name}
  if(p.content.en.title!==tn){p.content.en.title=tn;ch.push('título EN')}
+ const np=d.photos.length?d.photos:['📍'];if(JSON.stringify(np)!==JSON.stringify(p.photos)){p.photos=np;ch.push('fotos ('+d.photos.length+')')}
+ if(LIVE)delPontoFotos(fDel);
  if(!ch.length){toast('Nada mudou.');return}
  p.ver++;p.updatedAt=now;p.hist.unshift({t:now,by,txt:ch.join('; ')});p.hist=p.hist.slice(0,30);
  masterChanged(`Ponto ${p.id} atualizado (v${p.ver}).`);
@@ -13957,11 +13980,11 @@ function liveInactiveCard(p){
  <button class="btn" id="btnRepIn">⚠️ Reportar problema</button><button class="btn sec" data-go="home">Voltar</button>`;
  $('#btnRepIn').onclick=()=>openReport(p.id);go('point');
 }
-function shrinkPhoto(file){
+function shrinkPhoto(file,mx){
  return new Promise((res,rej)=>{
   const url=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{
-   const m=1280,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+   const m=mx||1280,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);
    let q=.7,d=c.toDataURL('image/jpeg',q);while(d.length>560000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}
    res(d);
@@ -14203,6 +14226,16 @@ async function delPhoto(a){
  await sb('/storage/v1/object/alertas/'+a.foto_path,{method:'DELETE',user:true});
  await sb('/rest/v1/alertas?id=eq.'+a.id,{method:'PATCH',user:true,body:{foto_path:null},headers:{Prefer:'return=minimal'}});
  a.foto_path=null;
+}
+
+/* fotos dos pontos de interesse (bucket público «pontos») */
+async function upPontoFoto(dataUrl){
+ const path=newUuid()+'.jpg';
+ await sb('/storage/v1/object/pontos/'+path,{method:'POST',user:true,body:dataUrlBlob(dataUrl),headers:{'Content-Type':'image/jpeg'}});
+ return SB_URL+'/storage/v1/object/public/pontos/'+path;
+}
+function delPontoFotos(urls){
+ urls.filter(u=>u.includes('/object/public/pontos/')).forEach(u=>{const p=u.split('/object/public/pontos/')[1];sb('/storage/v1/object/pontos/'+p,{method:'DELETE',user:true}).catch(()=>{})});
 }
 
 /* ====== tradução da interface (PT → EN) ======
