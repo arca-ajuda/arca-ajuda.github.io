@@ -103,7 +103,7 @@ details.content{padding:.8rem 1rem}
 .row2{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr))}
 .ptsel{display:flex;flex-wrap:wrap;gap:.4rem}
 
-.logo-h{height:3rem;width:auto;max-width:3.4rem;object-fit:contain;vertical-align:middle;margin-right:.4rem;background:none;border:0;box-shadow:none;border-radius:0}
+.logo-h{height:2.6rem;width:2.6rem;object-fit:contain;vertical-align:middle;margin-right:.5rem;background:none;border:0;box-shadow:0 1px 4px rgba(0,0,0,.28);border-radius:.6rem}
 .logo-big{text-align:center;margin:.2rem 0 .6rem}.logo-big img{width:min(12rem,58vw);height:auto}
 @media (prefers-color-scheme:dark){.logo-big img{background:#fff;border-radius:20px;padding:.5rem}}
 .restab{width:100%;border-collapse:collapse}.restab th,.restab td{padding:.4rem .3rem;border-bottom:1px solid var(--line);text-align:left}.restab td.t,.restab th.t{text-align:right;font-variant-numeric:tabular-nums}
@@ -205,13 +205,12 @@ html,body{background:#fff!important;padding:0!important;margin:0!important;min-h
 
 .corbox{margin:.2rem 0 .8rem}
 .corhead{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.5rem 0 .3rem;padding-bottom:.25rem;border-bottom:1px solid var(--line,#d9e2ee)}
-.corbox.vazio{opacity:.62}
-.corvazio{margin:.2rem 0 0;font-size:.85rem}
+.corbox.vazio .card{opacity:.7;border-style:dashed}
 </style>
 </head>
 <body>
 <header class="top">
-  <h1><img src="logo-head.png?v=25" class="logo-h" alt="Projeto ARCA"> ARCA Orientação QR</h1>
+  <h1><img src="logo-head.png?v=26" class="logo-h" alt="Projeto ARCA"> ARCA Orientação QR</h1>
   <div class="hright">
     <button id="userChip" class="userchip" aria-label="O meu registo">Registar</button>
     <select class="lang" id="langSel" aria-label="Idioma do conteúdo"><option value="pt">PT</option><option value="en">EN</option></select>
@@ -12809,7 +12808,7 @@ const COR_ORD=Object.keys(CORES),LV2COR={1:'branco',2:'verde',3:'amarelo',4:'ver
 const lvBadge=(n,cor)=>{const c=cor&&CORES[cor]?cor:LV2COR[n],o=CORES[c];return `<span class="badge cor-${c}" title="${LVN[o.lv]}">${o.sym} ${o.n}<span class="bars">${[1,2,3,4,5].map(i=>`<i class="${i<=o.lv?'on':''}"></i>`).join('')}</span></span>`};
 const corOf=r=>r.cor&&CORES[r.cor]?r.cor:LV2COR[stats(r.ids).level];
 const corHead=c=>{const o=CORES[c];return `<div class="corhead">${lvBadge(o.lv,c)} <small class="mut">${LVN[o.lv]}${o.km?' · até ~'+String(o.km).replace('.',',')+' km':' · percursos especiais'}</small></div>`};
-const corGroups=(rs,fn,vazio)=>COR_ORD.map(c=>{const l=rs.filter(r=>corOf(r)===c);return `<div class="corbox ${l.length?'':'vazio'}">${corHead(c)}${l.length?l.map(fn).join(''):`<p class="mut corvazio">${vazio||'Em breve: ainda sem percursos deste nível.'}</p>`}</div>`}).join('');
+const corGroups=(rs,fn,vazio)=>COR_ORD.map(c=>{const l=rs.filter(r=>corOf(r)===c);return `<div class="corbox ${l.length?'':'vazio'}">${corHead(c)}${l.length?l.map(fn).join(''):`<div class="card corvazio"><h3>Percurso ${CORES[c].n}</h3><p class="mut">${CORES[c].km?'Até ~'+String(CORES[c].km).replace('.',',')+' km · ':''}${vazio||'Em breve: ainda sem percursos deste nível.'}</p></div>`}</div>`}).join('');
 const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a]};
 const genCode=used=>{let c;do{c='';rnd(4).forEach(x=>c+=CODE_CHARS[x%CODE_CHARS.length])}while(used&&used.has(c));return c};
 const genToken=()=>rnd(12).map(x=>CODE_CHARS[x%CODE_CHARS.length]).join('')+Date.now().toString(36).toUpperCase();
