@@ -202,6 +202,11 @@ html,body{background:#fff!important;padding:0!important;margin:0!important;min-h
 #printArea:not(.res) .pq::before{content:"\2702";position:absolute;top:-.28cm;left:.4cm;font-size:9pt;color:#444;background:#fff;padding:0 .1cm;line-height:1}
 #printArea:not(.res) .pq:nth-child(n+3)::before{display:none}
 }
+
+.corbox{margin:.2rem 0 .8rem}
+.corhead{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.5rem 0 .3rem;padding-bottom:.25rem;border-bottom:1px solid var(--line,#d9e2ee)}
+.corbox.vazio{opacity:.62}
+.corvazio{margin:.2rem 0 0;font-size:.85rem}
 </style>
 </head>
 <body>
@@ -222,7 +227,7 @@ html,body{background:#fff!important;padding:0!important;margin:0!important;min-h
     <div id="homeBanner"></div>
     <div class="grid">
       <button class="tile" data-go="ludico"><b>🌿 Modo lúdico</b><span>Passeio e descoberta: percursos fixos ou gerados à medida</span></button>
-      <button class="tile" data-go="prova"><b>🏁 Modo prova</b><span>Inscrição, pontos fixos e resultado automático</span></button>
+      <button class="tile" data-go="prova"><b>🏁 Modo prova</b><span>Prova oficial, com inscrição prévia e resultado automático</span></button>
       <button class="tile" id="btnScanHome"><b>📷 Ler um ponto</b><span>Câmara (QR). Com NFC, encostar ao ponto abre esta página.</span></button>
       <button class="tile" data-go="rank"><b>🏆 Rankings</b><span>Por percurso, por nível, geral e mais feitos</span></button>
       <button class="tile" id="btnRepHome"><b>⚠️ Reportar problema</b><span>Ponto vandalizado, desaparecido ou com o QR danificado: avisa a organização</span></button>
@@ -12802,6 +12807,9 @@ const LVN={1:'Muito fácil',2:'Fácil',3:'Médio',4:'Difícil',5:'Muito difícil
 const CORES={branco:{n:'Branco',lv:1,km:2.5,sym:'⚪'},verde:{n:'Verde',lv:2,km:4,sym:'🟢'},amarelo:{n:'Amarelo',lv:3,km:4.5,sym:'🟡'},vermelho:{n:'Vermelho',lv:4,km:6,sym:'🔴'},preto:{n:'Preto',lv:5,km:null,sym:'⚫'}};
 const COR_ORD=Object.keys(CORES),LV2COR={1:'branco',2:'verde',3:'amarelo',4:'vermelho',5:'preto'};
 const lvBadge=(n,cor)=>{const c=cor&&CORES[cor]?cor:LV2COR[n],o=CORES[c];return `<span class="badge cor-${c}" title="${LVN[o.lv]}">${o.sym} ${o.n}<span class="bars">${[1,2,3,4,5].map(i=>`<i class="${i<=o.lv?'on':''}"></i>`).join('')}</span></span>`};
+const corOf=r=>r.cor&&CORES[r.cor]?r.cor:LV2COR[stats(r.ids).level];
+const corHead=c=>{const o=CORES[c];return `<div class="corhead">${lvBadge(o.lv,c)} <small class="mut">${LVN[o.lv]}${o.km?' · até ~'+String(o.km).replace('.',',')+' km':' · percursos especiais'}</small></div>`};
+const corGroups=(rs,fn,vazio)=>COR_ORD.map(c=>{const l=rs.filter(r=>corOf(r)===c);return `<div class="corbox ${l.length?'':'vazio'}">${corHead(c)}${l.length?l.map(fn).join(''):`<p class="mut corvazio">${vazio||'Em breve: ainda sem percursos deste nível.'}</p>`}</div>`}).join('');
 const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a]};
 const genCode=used=>{let c;do{c='';rnd(4).forEach(x=>c+=CODE_CHARS[x%CODE_CHARS.length])}while(used&&used.has(c));return c};
 const genToken=()=>rnd(12).map(x=>CODE_CHARS[x%CODE_CHARS.length]).join('')+Date.now().toString(36).toUpperCase();
@@ -13050,7 +13058,7 @@ function beginSession(params){askEmail(email=>startSession({...params,email}))}
 
 /* ====== lúdico ====== */
 function renderLudico(){
- $('#fixedList').innerHTML='<ul class="list">'+S.routes.filter(r=>r.type==='ludico').map(r=>{const s=stats(r.ids),mb=myBest(r.id);return `<li><span><b>${esc(r.name)}</b> ${lvBadge(s.level)}<br><small class="mut">${s.n} pontos · ${s.km.toFixed(1)} km · +${s.asc} m${mb?' · o teu melhor: '+fmt(mb.t):''}</small></span><span><button class="btn sm" data-fixed="${r.id}">Começar</button></span></li>`}).join('')+'</ul>';
+ $('#fixedList').innerHTML=corGroups(S.routes.filter(r=>r.type==='ludico'),r=>{const s=stats(r.ids),mb=myBest(r.id);return `<ul class="list"><li><span><b>${esc(r.name)}</b><br><small class="mut">${s.n} pontos · ${s.km.toFixed(1)} km · +${s.asc} m${mb?' · o teu melhor: '+fmt(mb.t):''}</small></span><span><button class="btn sm" data-fixed="${r.id}">Começar</button></span></li></ul>`},'Em breve: ainda sem percursos deste nível.');
  $$('[data-fixed]').forEach(b=>b.onclick=()=>startKnown(b.dataset.fixed));
  const sel=$('#genStart'),cur=sel.value;
  sel.innerHTML=activePoints().map(p=>`<option value="${p.id}">${esc(p.name)} (${p.id})</option>`).join('');
@@ -13094,7 +13102,8 @@ const myInsc=rid=>S.user?S.inscricoes.find(i=>i.rid===rid&&i.code===S.user.code)
 let lastMail=null;
 function renderProva(){
  const box=$('#provaBox');
- let h=S.user?`<div class="banner">Vais participar como <b>👤 ${esc(S.user.code)} · ${esc(S.user.name)}</b></div>`:`<div class="banner warn">Para participares numa prova precisas de estar registado e inscrito. <button class="btn sm" id="btnPvReg">Registar</button></div>`;
+ let h='<div class="card"><h3>🏅 Prova oficial <small class="mut">(com inscrição prévia)</small></h3><p>As provas são oficiais: só participa quem se inscreveu antes. A organização abre cada prova no próprio dia e o botão para começar aparece aqui.</p></div>';
+ h+=S.user?`<div class="banner">Vais participar como <b>👤 ${esc(S.user.code)} · ${esc(S.user.name)}</b></div>`:`<div class="banner warn">Para participares numa prova precisas de estar registado e inscrito. <button class="btn sm" id="btnPvReg">Registar</button></div>`;
  const ps=provas().slice().sort(byCor);
  h+=ps.length?ps.map(r=>{
   const s=stats(r.ids),ins=myInsc(r.id),res=S.user&&S.results.find(e=>e.rk===r.id&&e.code===S.user.code);
@@ -13103,7 +13112,7 @@ function renderProva(){
   if(res)act=`<p>✅ Concluída: <b>${fmt(res.t)}</b></p>`;
   else if(ins)act=r.live&&!bad?`<button class="btn" data-pvgo="${r.id}">Começar a prova</button>`:`<p class="mut">${bad?'Há um ponto indisponível. Fala com a organização.':'A prova ainda não está aberta. Quando a organização a abrir, o botão para começar aparece aqui.'}</p>`;
   else act=r.open?`<button class="btn" data-pvins="${esc(r.slug)}">Inscrever-me</button>`:'<p class="mut">Inscrições fechadas.</p>';
-  return `<div class="card"><h3>${esc(rn(r))}</h3><p>${lvBadge(s.level,r.cor)} <span class="mut">${s.n} pontos · ${s.km.toFixed(1)} km · +${s.asc} m${r.date?' · '+fmtDate(r.date):''}</span></p>${ins?`<p class="mut">Inscrito como ${esc(ins.name)} · ${esc(ins.code)}</p>`:''}${act}<button class="btn sec sm" data-pvmap="${r.id}">🗺️ Mapa</button><button class="btn sec sm" data-pvres="${esc(r.slug)}">Ver classificação</button></div>`}).join(''):'<div class="card mut">Ainda não há provas.</div>';
+  return `<div class="card"><h3>${esc(rn(r))}</h3><p>${lvBadge(s.level,r.cor)} <span class="mut">${s.n} pontos · ${s.km.toFixed(1)} km · +${s.asc} m${r.date?' · '+fmtDate(r.date):''}</span></p>${ins?`<p class="mut">Inscrito como ${esc(ins.name)} · ${esc(ins.code)}</p>`:''}${act}<button class="btn sec sm" data-pvmap="${r.id}">🗺️ Mapa</button><button class="btn sec sm" data-pvres="${esc(r.slug)}">Ver classificação</button></div>`}).join(''):'<div class="card"><h3>📅 Sem provas agendadas</h3><p>Neste momento não há nenhuma prova marcada. Quando a organização marcar uma, aparece aqui com a data e a inscrição.</p><p class="mut">Entretanto, podes experimentar o modo lúdico, que está sempre disponível.</p><button class="btn sec" data-go="ludico">Ir para o modo lúdico</button></div>';
  box.innerHTML=h;
  const rb=$('#btnPvReg');if(rb)rb.onclick=()=>{afterReg=()=>go('prova');go('reg')};
  $$('[data-pvres]').forEach(b=>b.onclick=()=>{S.resSlug=b.dataset.pvres;go('res')});
@@ -13348,7 +13357,7 @@ function renderRank(){
  if(rkTab==='route'){
   sub=[['ludico','Lúdico'],['prova','Provas']].map(([k,l])=>`<button class="chip ${k===rkKind?'on':''}" data-k="${k}">${l}</button>`).join('');
   const rs=[...S.routes.filter(r=>r.type===rkKind),...(rkKind==='ludico'?Object.keys(S.genRoutes).filter(k=>rankRoute(k).length).map(routeInfo).filter(Boolean):[])];
-  h=rs.length?rs.map(r=>{const s=stats(r.ids),l=rankRoute(r.id);return `<div class="card"><h3>${esc(rn(r))} ${lvBadge(s.level,r.cor)}${r.gen?' <small class="mut">(gerado e repetido)</small>':''}</h3><p class="mut">${s.n} pontos · ${s.km.toFixed(1)} km · +${s.asc} m</p>${l.length?tableTop(l,trRoute):'<p class="mut">Ainda sem tempos. Sê o primeiro!</p>'}</div>`}).join(''):'<div class="card mut">Não há percursos deste tipo.</div>';
+  h=corGroups(rs,r=>{const s=stats(r.ids),l=rankRoute(r.id);return `<div class="card"><h3>${esc(rn(r))}${r.gen?' <small class="mut">(gerado e repetido)</small>':''}</h3><p class="mut">${s.n} pontos · ${s.km.toFixed(1)} km · +${s.asc} m</p>${l.length?tableTop(l,trRoute):'<p class="mut">Ainda sem tempos. Sê o primeiro!</p>'}</div>`},'Em breve: ainda sem percursos deste nível.');
  }else if(rkTab==='level'){
   sub=[1,2,3,4,5].map(n=>`<button class="chip ${n===rkLevel?'on':''}" data-l="${n}">${CORES[LV2COR[n]].sym} ${CORES[LV2COR[n]].n}</button>`).join('');
   const l=rankLevel(rkLevel);
