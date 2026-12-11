@@ -13547,12 +13547,25 @@ function admPontos(){
  const ps=S.master.points,c=s=>ps.filter(p=>p.state===s).length,b=$('#admBody');
  b.innerHTML=`<div class="card"><h3>Lista de pontos</h3>
  <p class="mut">${ps.length} pontos · ${c('ativo')} ativos · ${c('manutencao')} em manutenção · ${c('arquivado')} arquivados · versão da lista ${S.master.ver}</p>
- <div><button class="btn" id="btnAdd">➕ Novo ponto</button><button class="btn sec" id="btnQrAll">Imprimir QR</button><button class="btn sec" id="btnQrApp">QR da app</button><button class="btn sec" id="btnCsvOut">Exportar CSV</button><button class="btn sec" id="btnCsvIn">Importar CSV</button></div>
+ <div><button class="btn" id="btnAdd">➕ Novo ponto</button><button class="btn sec" id="btnQrAll">Imprimir QR</button><button class="btn sec" id="btnListPrint">🖨️ Imprimir lista</button><button class="btn sec" id="btnQrApp">QR da app</button><button class="btn sec" id="btnCsvOut">Exportar CSV</button><button class="btn sec" id="btnCsvIn">Importar CSV</button></div>
  <label for="admQ">Procurar</label><input type="text" id="admQ" value="${esc(admQuery)}" placeholder="nome, ID, freguesia, concelho ou NFC" autocomplete="off">
  <div class="chips" style="margin-top:.6rem">${[['todos','Todos'],['ativo','Ativos'],['manutencao','Manutenção'],['arquivado','Arquivados']].map(([k,l])=>`<button class="chip ${admFilter===k?'on':''}" data-f="${k}">${l}</button>`).join('')}</div></div>
  <div id="admForm"></div><div id="admImp"></div><div id="admList" class="pgrid"></div>`;
  $('#btnAdd').onclick=()=>{adding=true;editId=null;warnSeen='';renderAdmForm()};
  $('#btnQrApp').onclick=openAppQr;
+ $('#btnListPrint').onclick=()=>{
+  const q=normName(admQuery),ps=S.master.points.filter(p=>(admFilter==='todos'?p.state!=='arquivado':p.state===admFilter)&&(!q||normName([p.id,p.name,p.local||'',p.freguesia,p.concelho,p.nfc].join(' ')).includes(q)))
+   .sort((a,b)=>(a.concelho||'').localeCompare(b.concelho||'','pt')||(a.freguesia||'').localeCompare(b.freguesia||'','pt')||a.id.localeCompare(b.id,undefined,{numeric:true}));
+  if(!ps.length){toast('Não há pontos para imprimir.',true);return}
+  const box='<span style="display:inline-block;width:.9rem;height:.9rem;border:1px solid #333;border-radius:2px"></span>',th='style="border:1px solid #999;padding:.2rem .3rem;text-align:left;background:#eee"',td='style="border:1px solid #999;padding:.2rem .3rem;vertical-align:top"';
+  let g='',rows='';
+  ps.forEach(p=>{const gk=(p.concelho||'')+' · '+(p.freguesia||'');if(gk!==g){g=gk;rows+=`<tr><td colspan="${6+COR_ORD.length}" style="border:1px solid #999;padding:.25rem .3rem;background:#dbeafe"><b>${esc(p.freguesia||'—')}</b> · ${esc(p.concelho||'—')}</td></tr>`}
+   rows+=`<tr><td ${td}><b>${esc(p.id)}</b></td><td ${td}>${esc(p.name)}${p.state==='manutencao'?' <i>(manutenção)</i>':''}</td><td ${td}>${esc(p.local||'')}</td><td ${td} align="right">${p.alt} m</td><td ${td}>${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}</td><td ${td}>${p.nfc?'NFC':''}</td>${COR_ORD.map(()=>`<td ${td} align="center">${box}</td>`).join('')}</tr>`});
+  const pa=$('#printArea');pa.className='res';
+  pa.innerHTML=`<div style="text-align:center"><h2>Lista de pontos · Orientação QR</h2><p>${ps.length} pontos · ${new Date().toLocaleDateString('pt-PT')}</p></div>
+  <table style="width:100%;border-collapse:collapse;font-size:.72rem"><thead><tr><th ${th}>ID</th><th ${th}>Nome</th><th ${th}>Local</th><th ${th}>Alt.</th><th ${th}>GPS</th><th ${th}></th>${COR_ORD.map(c=>`<th ${th} align="center">${CORES[c].sym}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>
+  <p style="font-size:.75rem">Marca nas colunas das cores os pontos que queres em cada percurso. Depois, em Provas, escreve os IDs pela ordem.</p>`;
+  try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}setTimeout(()=>{pa.className='';pa.innerHTML=''},1500)};
  $('#btnQrAll').onclick=()=>{const ps=S.master.points.filter(p=>p.state!=='arquivado'&&pointComplete(p));if(!ps.length){toast('Não há pontos com os dados completos.',true);return}printCards(ps.map(p=>({lines:pointCaption(p),url:pointUrl(p.id)})))};
  $('#btnCsvOut').onclick=()=>{const txt=csvExport();try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download='pontos-orientacao.csv';a.click();toast('CSV exportado.')}catch(e){try{navigator.clipboard.writeText(txt);toast('CSV copiado.')}catch(e2){toast('Não foi possível exportar aqui.',true)}}};
  $('#btnCsvIn').onclick=()=>{admImport=!admImport;csvPlan=null;renderAdmImport()};
