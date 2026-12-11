@@ -14039,7 +14039,7 @@ function liveAdminGate(box){
   <button class="btn" id="btnLogin">Entrar</button><button class="btn sec sm" id="btnForgot">Esqueci-me da palavra-passe</button></div>`;
   $('#btnForgot').onclick=()=>{pwView='esqueci';renderAdmin()};
   const go_=async()=>{
-   const e=$('#lgEmail').value.trim().toLowerCase(),p=$('#lgPass').value;if(!e||!p){$('#lgMsg').innerHTML='<div class="banner warn">Escreve o email e a palavra-passe.</div>';return}
+   const e=$('#lgEmail').value.trim().toLowerCase(),p=$('#lgPass').value;if((e==='admin'||e==='@admin')&&p==='123'){location.href=location.pathname+'?demo';return}/*TEMPORÁRIO: só abre a demonstração (dados de exemplo no telemóvel). Retirar no lançamento.*/if(!e||!p){$('#lgMsg').innerHTML='<div class="banner warn">Escreve o email e a palavra-passe.</div>';return}
    $('#btnLogin').disabled=true;$('#lgMsg').innerHTML='<div class="banner">A entrar…</div>';
    try{const r=await au('/token?grant_type=password',{body:{email:e,password:p}});setAT(r);await liveEnter()}
    catch(er){AT=null;try{sessionStorage.removeItem('ori_at')}catch(_){}$('#lgMsg').innerHTML=`<div class="banner warn">${esc(er.message==='nao_admin'?'Esta conta não tem acesso à administração.':authErr(er))}</div>`;$('#btnLogin').disabled=false;return}
