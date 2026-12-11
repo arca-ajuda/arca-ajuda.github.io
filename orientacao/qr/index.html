@@ -160,6 +160,9 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:var(--bg);op
 #splash .autor{opacity:1;color:#04355c;font-size:.7rem}
 #splash .autor{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:92vw;background:rgba(255,255,255,.88);padding:.3rem .8rem;border-radius:999px}
 @media (min-width:900px){#splashGo img{width:22rem}body::after{opacity:.8}}
+
+.badge.cor-branco{background:#fff;color:#14213a;border:1px solid #8c9bb3}.badge.cor-verde{background:#d4f0dc;color:#14532d}.badge.cor-amarelo{background:#fdf0c0;color:#713f12}.badge.cor-vermelho{background:#fcc9c9;color:#7f1d1d}.badge.cor-preto{background:#222;color:#fff}
+.card.dia{border-left:4px solid #04355c;background:#f1f6fd}
 </style>
 </head>
 <body>
@@ -12755,7 +12758,9 @@ const SB_URL='https://ttztxardjwkwfpspleso.supabase.co',SB_KEY='eyJhbGciOiJIUzI1
 const LIVE=!/[?&]demo\b/.test(location.search);
 const KEY=LIVE?'ori_qr_live_v1':'ori_qr_test_v3', PEN=30, CODE_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const LVN={1:'Muito fácil',2:'Fácil',3:'Médio',4:'Difícil',5:'Muito difícil'};
-const lvBadge=n=>`<span class="badge nv${n}" title="${LVN[n]}">Nível ${n}<span class="bars">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span></span>`;
+const CORES={branco:{n:'Branco',lv:1,km:2.5,sym:'⚪'},verde:{n:'Verde',lv:2,km:4,sym:'🟢'},amarelo:{n:'Amarelo',lv:3,km:4.5,sym:'🟡'},vermelho:{n:'Vermelho',lv:4,km:6,sym:'🔴'},preto:{n:'Preto',lv:5,km:null,sym:'⚫'}};
+const COR_ORD=Object.keys(CORES),LV2COR={1:'branco',2:'verde',3:'amarelo',4:'vermelho',5:'preto'};
+const lvBadge=(n,cor)=>{const c=cor&&CORES[cor]?cor:LV2COR[n],o=CORES[c];return `<span class="badge cor-${c}" title="${LVN[o.lv]}">${o.sym} ${o.n}<span class="bars">${[1,2,3,4,5].map(i=>`<i class="${i<=o.lv?'on':''}"></i>`).join('')}</span></span>`};
 const rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a]};
 const genCode=used=>{let c;do{c='';rnd(4).forEach(x=>c+=CODE_CHARS[x%CODE_CHARS.length])}while(used&&used.has(c));return c};
 const genToken=()=>rnd(12).map(x=>CODE_CHARS[x%CODE_CHARS.length]).join('')+Date.now().toString(36).toUpperCase();
@@ -12782,11 +12787,15 @@ const LOC={P01:'Sé',P02:'Santa Maria Maior',P03:'São Pedro',P04:'São Martinho
 DEMO_POINTS.forEach(p=>p.freguesia=LOC[p.id]);
 const LOCAL={P01:'Exemplo: junto ao largo principal',P02:'Exemplo: no miradouro, ao lado do muro',P03:'Exemplo: junto à ponte da ribeira',P04:'Exemplo: à porta da capela',P05:'Exemplo: no início do troço da levada',P06:'Exemplo: no marco do cimo',P07:'Exemplo: à entrada do jardim',P08:'Exemplo: junto à entrada do mercado'};
 DEMO_POINTS.forEach(p=>p.local=LOCAL[p.id]);
-const rn=r=>r.year?`${r.name} ${r.year}`:r.name;
+const rn=r=>(r.year?`${r.name} ${r.year}`:r.name)+(r.cor&&CORES[r.cor]?' · '+CORES[r.cor].n:'');
+const diaOf=r=>r.cor&&r.slug&&r.slug.endsWith('-'+r.cor)?r.slug.slice(0,-(r.cor.length+1)):(r.slug||r.id);
+const byCor=(a,b)=>diaOf(a).localeCompare(diaOf(b))||COR_ORD.indexOf(a.cor)-COR_ORD.indexOf(b.cor);
 const DEMO_ROUTES=[
  {id:'L1',type:'ludico',name:'Passeio Teste Curto',ids:['P01','P02','P03','P04']},
  {id:'L2',type:'ludico',name:'Passeio Teste Longo',ids:['P01','P07','P08','P05','P06','P03']},
- {id:'PR1',type:'prova',name:'Prova Teste',year:2026,slug:'prova-teste-2026',date:'',open:true,live:true,ids:['P04','P03','P06','P05','P02']}
+ {id:'PR1',type:'prova',name:'Prova Teste',year:2026,slug:'prova-teste-2026-amarelo',cor:'amarelo',date:'',open:true,live:true,ids:['P04','P03','P06','P05','P02']},
+ {id:'PR2',type:'prova',name:'Prova Teste',year:2026,slug:'prova-teste-2026-branco',cor:'branco',date:'',open:true,live:true,ids:['P01','P02','P03']},
+ {id:'PR3',type:'prova',name:'Prova Teste',year:2026,slug:'prova-teste-2026-verde',cor:'verde',date:'',open:true,live:true,ids:['P01','P07','P08','P05']}
 ];
 const SEED=[
  ['L1','K7M2','Ana',412000,null],['L1','W4PQ','Rui',438000,null],['L1','H9TX','Marta',455000,null],['L1','S8TV','Sofia',482000,null],
@@ -12801,6 +12810,9 @@ function fresh(){if(LIVE)return{v:3,points:[],master:{ver:0,points:[]},devVer:0,
  settings:{lang:'pt',ignoreGps:true,radius:50,simOffline:false},session:null}}
 let S;
 try{const j=JSON.parse(localStorage.getItem(KEY));S=(j&&j.v===3)?j:fresh()}catch(e){S=fresh()}
+if(!LIVE){(S.routes||[]).forEach(r=>{if(r.type==='prova'&&!r.cor&&r.slug==='prova-teste-2026'){r.cor='amarelo';r.slug='prova-teste-2026-amarelo'}});
+ DEMO_ROUTES.filter(d=>/^PR[23]$/.test(d.id)&&S.routes&&!S.routes.some(r=>r.id===d.id)&&S.routes.some(r=>r.id==='PR1'&&r.cor)).forEach(d=>S.routes.push(JSON.parse(JSON.stringify(d))));
+ if(S.nextRoute<4)S.nextRoute=4}
 if(!LIVE)[].concat(S.points||[],(S.master&&S.master.points)||[]).forEach(p=>{if(!p.local&&LOCAL[p.id])p.local=LOCAL[p.id]});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(LIVE)admPushSoon()}
 const P=id=>S.points.find(p=>p.id===id);
@@ -13036,12 +13048,13 @@ $('#btnGen').onclick=()=>{
 
 /* ====== provas e inscrição ====== */
 const provas=()=>S.routes.filter(r=>r.type==='prova');
+const diaProvas=d=>provas().filter(r=>diaOf(r)===d);
 const myInsc=rid=>S.user?S.inscricoes.find(i=>i.rid===rid&&i.code===S.user.code):null;
 let lastMail=null;
 function renderProva(){
  const box=$('#provaBox');
  let h=S.user?`<div class="banner">Vais participar como <b>👤 ${esc(S.user.code)} · ${esc(S.user.name)}</b></div>`:`<div class="banner warn">Para participares numa prova precisas de estar registado e inscrito. <button class="btn sm" id="btnPvReg">Registar</button></div>`;
- const ps=provas();
+ const ps=provas().slice().sort(byCor);
  h+=ps.length?ps.map(r=>{
   const s=stats(r.ids),ins=myInsc(r.id),res=S.user&&S.results.find(e=>e.rk===r.id&&e.code===S.user.code);
   const bad=r.ids.some(id=>!P(id)||P(id).state!=='ativo');
@@ -13049,7 +13062,7 @@ function renderProva(){
   if(res)act=`<p>✅ Concluída: <b>${fmt(res.t)}</b></p>`;
   else if(ins)act=r.live&&!bad?`<button class="btn" data-pvgo="${r.id}">Começar a prova</button>`:`<p class="mut">${bad?'Há um ponto indisponível. Fala com a organização.':'A prova ainda não está aberta. Quando a organização a abrir, o botão para começar aparece aqui.'}</p>`;
   else act=r.open?`<button class="btn" data-pvins="${esc(r.slug)}">Inscrever-me</button>`:'<p class="mut">Inscrições fechadas.</p>';
-  return `<div class="card"><h3>${esc(rn(r))}</h3><p>${lvBadge(s.level)} <span class="mut">${s.n} pontos · ${s.km.toFixed(1)} km · +${s.asc} m${r.date?' · '+fmtDate(r.date):''}</span></p>${ins?`<p class="mut">Inscrito como ${esc(ins.name)} · ${esc(ins.code)}</p>`:''}${act}<button class="btn sec sm" data-pvmap="${r.id}">🗺️ Mapa</button><button class="btn sec sm" data-pvres="${esc(r.slug)}">Ver classificação</button></div>`}).join(''):'<div class="card mut">Ainda não há provas.</div>';
+  return `<div class="card"><h3>${esc(rn(r))}</h3><p>${lvBadge(s.level,r.cor)} <span class="mut">${s.n} pontos · ${s.km.toFixed(1)} km · +${s.asc} m${r.date?' · '+fmtDate(r.date):''}</span></p>${ins?`<p class="mut">Inscrito como ${esc(ins.name)} · ${esc(ins.code)}</p>`:''}${act}<button class="btn sec sm" data-pvmap="${r.id}">🗺️ Mapa</button><button class="btn sec sm" data-pvres="${esc(r.slug)}">Ver classificação</button></div>`}).join(''):'<div class="card mut">Ainda não há provas.</div>';
  box.innerHTML=h;
  const rb=$('#btnPvReg');if(rb)rb.onclick=()=>{afterReg=()=>go('prova');go('reg')};
  $$('[data-pvres]').forEach(b=>b.onclick=()=>{S.resSlug=b.dataset.pvres;go('res')});
@@ -13067,9 +13080,11 @@ function startProva(rid){
 }
 function renderInsc(){
  const box=$('#inscBox'),r=provas().find(x=>x.slug===S.pendingInsc);
- if(!r){box.innerHTML='<div class="card">Este link de inscrição não é válido ou a prova já não existe. <button class="btn sm" data-go="home">Início</button></div>';return}
+ if(!r){const g=diaProvas(S.pendingInsc).sort(byCor);
+  if(g.length){box.innerHTML=`<div class="card"><h3>${esc(g[0].name)}${g[0].year?' '+g[0].year:''}</h3><p class="mut">${g[0].date?fmtDate(g[0].date)+' · ':''}Escolhe o teu percurso (a cor).</p><ul class="list">${g.map(x=>{const q=stats(x.ids);return `<li><span>${lvBadge(q.level,x.cor)}<br><small class="mut">${q.n} pontos · ${q.km.toFixed(1)} km · +${q.asc} m${x.open?'':' · inscrições fechadas'}</small></span><button class="btn sm" data-pickc="${esc(x.slug)}">Escolher</button></li>`}).join('')}</ul></div>`;$$('[data-pickc]').forEach(b=>b.onclick=()=>{S.pendingInsc=b.dataset.pickc;renderInsc()});return}
+ box.innerHTML='<div class="card">Este link de inscrição não é válido ou a prova já não existe. <button class="btn sm" data-go="home">Início</button></div>';return}
  const s=stats(r.ids),ins=myInsc(r.id);
- let h=`<div class="card"><h3>${esc(rn(r))}</h3><p>${lvBadge(s.level)} <span class="mut">${s.n} pontos · ${s.km.toFixed(1)} km · +${s.asc} m${r.date?' · '+fmtDate(r.date):''}</span></p>`;
+ let h=`<div class="card"><h3>${esc(rn(r))}</h3><p>${lvBadge(s.level,r.cor)} <span class="mut">${s.n} pontos · ${s.km.toFixed(1)} km · +${s.asc} m${r.date?' · '+fmtDate(r.date):''}</span></p>`;
  if(ins)h+=`<div class="banner">✅ Estás inscrito como <b>${esc(ins.name)} · ${esc(ins.code)}</b>. Usa este nome e código na app para fazer a prova.</div><button class="btn" data-go="prova">Ir para a prova</button>`;
  else if(!r.open)h+='<div class="banner warn">As inscrições desta prova estão fechadas.</div>';
  else if(!S.user)h+='<p>Primeiro escolhe o teu utilizador. O código pessoal é atribuído na hora e fica ligado a esta app, neste telemóvel.</p><button class="btn" id="btnInscReg">Escolher utilizador</button>';
@@ -13089,10 +13104,10 @@ function renderInsc(){
 /* ====== sessão ====== */
 function startSession({mode,route,ids,name,fixed,noTimer,player,email}){
  if(route&&String(route.id).startsWith('G:')&&!S.genRoutes[route.id])S.genRoutes[route.id]={ids:ids.slice(),name};
- const rt0=route&&S.routes.find(x=>x.id===route.id),se={token:genToken(),mode,routeId:route?route.id:null,nums:(rt0&&rt0.nums)||null,name,ids,idx:-1,startedAt:null,scans:[],errors:0,noTimer,player,email,status:'run',fixed};
+ const rt0=route&&S.routes.find(x=>x.id===route.id),se={token:genToken(),mode,routeId:route?route.id:null,nums:(rt0&&rt0.nums)||null,cor:(rt0&&rt0.cor)||null,name,ids,idx:-1,startedAt:null,scans:[],errors:0,noTimer,player,email,status:'run',fixed};
  if(!fixed){se.idx=0;se.startedAt=Date.now();se.scans.push({id:ids[0],t:0,gps:null})}
  S.session=se;save();ensureGps();go('run');
- setTimeout(()=>openMap(se.ids,se.nums,se.name),300);
+ setTimeout(()=>openMap(se.ids,se.nums,se.name,se.cor),300);
 }
 function parseId(txt){const m=/[#?&]p=([A-Za-z0-9_-]+)/.exec(txt)||/^ORI\|([A-Za-z0-9_-]+)$/.exec(String(txt).trim());return m&&m[1]}
 function handleScan(id){
@@ -13161,23 +13176,23 @@ function bigMapSvg(ids,nums,pos){
 }
 let mapCur=null,mapTimer=null;
 function mapRows(ids,nums){return ids.map((id,i)=>{const q=P(id);return q?`<tr><td><b>${esc(numLbl(ids,nums,i))}</b></td><td>${esc(q.name)}</td><td>${esc(q.local||'')}</td><td>${isFinite(q.alt)?q.alt+' m':''}</td></tr>`:''}).join('')}
-function mapHead(ids,title){const q=stats(ids);return `<p>${lvBadge(q.level)} <span class="mut">${q.n} pontos · ${q.km.toFixed(1)} km · +${q.asc} m de desnível</span></p>`}
-function openMap(ids,nums,title){
+function mapHead(ids,title,cor){const q=stats(ids);return `<p>${lvBadge(q.level,cor)} <span class="mut">${q.n} pontos · ${q.km.toFixed(1)} km · +${q.asc} m de desnível</span></p>`}
+function openMap(ids,nums,title,cor){
  if(!ids||ids.length<2||ids.some(id=>!P(id)))return;
  let m=$('#mapModal');
  if(!m){m=document.createElement('div');m.className='modal';m.id='mapModal';document.body.appendChild(m)}
- mapCur={ids,nums,title};ensureGps();
+ mapCur={ids,nums,title,cor};ensureGps();
  const draw=()=>{const sv=$('#mapSvgBox');if(sv)sv.innerHTML=bigMapSvg(mapCur.ids,mapCur.nums,lastPos)};
- m.innerHTML=`<div class="box wide"><h3>🗺️ ${esc(title)}</h3>${mapHead(ids,title)}<div id="mapSvgBox"></div>
+ m.innerHTML=`<div class="box wide"><h3>🗺️ ${esc(title)}</h3>${mapHead(ids,title,cor)}<div id="mapSvgBox"></div>
  <p class="mut"><small>S = partida · F = chegada · o número é o do ponto nesta prova. Mapa esquemático: norte para cima, com a escala em baixo. A bolinha vermelha és tu.</small></p>
  <table class="maptab"><thead><tr><th>Nº</th><th>Ponto</th><th>Local</th><th>Alt.</th></tr></thead><tbody>${mapRows(ids,nums)}</tbody></table>
  <button class="btn" id="btnMapPrint">🖨️ Imprimir mapa</button><button class="btn sec" id="btnMapClose">Fechar</button></div>`;
  draw();m.classList.add('open');
  clearInterval(mapTimer);mapTimer=setInterval(()=>{if(!m.classList.contains('open')){clearInterval(mapTimer);return}draw()},4000);
  $('#btnMapClose').onclick=()=>{m.classList.remove('open');clearInterval(mapTimer)};
- $('#btnMapPrint').onclick=()=>{const pa=$('#printArea');pa.className='res';pa.innerHTML=`<div style="text-align:center"><img src="logo-home.png?v=17" alt=""><h2>${esc(title)}</h2>${mapHead(ids,title)}</div>${bigMapSvg(ids,nums,null)}<table><thead><tr><th>Nº</th><th>Ponto</th><th>Local</th><th>Alt.</th></tr></thead><tbody>${mapRows(ids,nums)}</tbody></table><p><small>Mapa esquemático (norte para cima). Impresso em ${new Date().toLocaleDateString('pt-PT')} · ARCA Orientação QR</small></p>`;try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}setTimeout(()=>{pa.className='';pa.innerHTML=''},1500)};
+ $('#btnMapPrint').onclick=()=>{const pa=$('#printArea');pa.className='res';pa.innerHTML=`<div style="text-align:center"><img src="logo-home.png?v=17" alt=""><h2>${esc(title)}</h2>${mapHead(ids,title,cor)}</div>${bigMapSvg(ids,nums,null)}<table><thead><tr><th>Nº</th><th>Ponto</th><th>Local</th><th>Alt.</th></tr></thead><tbody>${mapRows(ids,nums)}</tbody></table><p><small>Mapa esquemático (norte para cima). Impresso em ${new Date().toLocaleDateString('pt-PT')} · ARCA Orientação QR</small></p>`;try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}setTimeout(()=>{pa.className='';pa.innerHTML=''},1500)};
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-pvmap]');if(!b)return;const r=S.routes.find(x=>x.id===b.dataset.pvmap);if(r)openMap(r.ids,r.nums,rn(r))});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pvmap]');if(!b)return;const r=S.routes.find(x=>x.id===b.dataset.pvmap);if(r)openMap(r.ids,r.nums,rn(r),r.cor)});
 function renderRun(){
  const se=S.session,box=$('#runBox');
  if(!se||se.status!=='run'){box.innerHTML='<div class="card">Sem percurso em curso. <button class="btn sm" data-go="home">Início</button></div>';return}
@@ -13190,7 +13205,7 @@ function renderRun(){
  const open=se.mode!=='prova'||se.noTimer;
  let ex='';
  if(se.routeId&&!se.noTimer){const rr=rankRoute(se.routeId),mb=myBest(se.routeId);ex=`<p class="mut" style="text-align:center"><small>${mb?'O teu melhor: '+fmt(mb.t)+' · ':''}${rr.length?'1.º: '+esc(rr[0].code)+' '+fmt(rr[0].t):'Ainda sem tempos neste percurso'}</small></p>`}
- box.innerHTML=`<h2>${esc(se.name)}</h2><p>${lvBadge(st.level)}${se.player?` <span class="badge">dorsal ${esc(se.player.code)}</span>`:''}</p>
+ box.innerHTML=`<h2>${esc(se.name)}</h2><p>${lvBadge(st.level,se.cor)}${se.player?` <span class="badge">dorsal ${esc(se.player.code)}</span>`:''}</p>
  <div class="card"><div class="timer" id="timerEl">0:00</div>${ex}<div class="dots">${dots}</div>
  <p>${hint}</p>${se.errors?`<p class="mut">Erros: ${se.errors} (+${se.errors*PEN} s)</p>`:''}
  ${String(se.routeId||'').startsWith('G:')?`<p class="mut"><small>Código deste percurso: <b>${codeOf(se.ids)}</b> (para o grupo repetir o mesmo)</small></p>`:''}
@@ -13200,7 +13215,7 @@ function renderRun(){
  <div class="card"><h3>Teste sem imprimir QR</h3><label for="simSel">Simular leitura do ponto</label><select id="simSel">${opts}</select><button class="btn sec" id="btnSim">Simular leitura</button></div>
  ${se.idx>=0?contentHtml(P(se.ids[se.idx]),open):''}`;
  $('#btnScanRun').onclick=openScanner;
- $('#btnMapRun').onclick=()=>openMap(se.ids,se.nums,se.name);
+ $('#btnMapRun').onclick=()=>openMap(se.ids,se.nums,se.name,se.cor);
  $('#btnSim').onclick=()=>handleScan($('#simSel').value);
  const rr_=$('#btnRepRun');if(rr_)rr_.onclick=()=>openReport(se.ids[Math.min(se.idx+1,se.ids.length-1)]);
  $('#btnAbandon').onclick=()=>askConfirm('Abandonar o percurso?',()=>{S.session=null;save();go('home')});
@@ -13250,7 +13265,7 @@ function renderResult(){
  if(!se||se.status!=='done'){box.innerHTML='<div class="card">Sem resultados disponíveis (podem ter expirado ao fim de 15 minutos online). <button class="btn sm" data-go="home">Início</button></div>';return}
  const s=stats(se.ids),total=se.finishedAt-se.startedAt;
  const pace=!se.noTimer?` · ritmo ajustado ${fmtPace(officialMs(se)/60000/Math.max(s.eq,.05))} min/km`:'';
- box.innerHTML=`<h2>Resultados · ${esc(se.name)}</h2><p>${lvBadge(s.level)}</p>
+ box.innerHTML=`<h2>Resultados · ${esc(se.name)}</h2><p>${lvBadge(s.level,se.cor)}</p>
  <div class="card"><div class="timer">${se.noTimer?'🌿':fmt(officialMs(se))}</div>
  <p style="text-align:center" class="mut">${se.noTimer?'Percurso cultural sem cronómetro':`Tempo ${fmt(total)} + ${se.errors} erro(s) × ${PEN} s`}</p>
  <p style="text-align:center">${s.n} pontos · ${s.km.toFixed(1)} km · +${s.asc} m${pace}</p></div>
@@ -13292,9 +13307,9 @@ function renderRank(){
  if(rkTab==='route'){
   sub=[['ludico','Lúdico'],['prova','Provas']].map(([k,l])=>`<button class="chip ${k===rkKind?'on':''}" data-k="${k}">${l}</button>`).join('');
   const rs=[...S.routes.filter(r=>r.type===rkKind),...(rkKind==='ludico'?Object.keys(S.genRoutes).filter(k=>rankRoute(k).length).map(routeInfo).filter(Boolean):[])];
-  h=rs.length?rs.map(r=>{const s=stats(r.ids),l=rankRoute(r.id);return `<div class="card"><h3>${esc(rn(r))} ${lvBadge(s.level)}${r.gen?' <small class="mut">(gerado e repetido)</small>':''}</h3><p class="mut">${s.n} pontos · ${s.km.toFixed(1)} km · +${s.asc} m</p>${l.length?tableTop(l,trRoute):'<p class="mut">Ainda sem tempos. Sê o primeiro!</p>'}</div>`}).join(''):'<div class="card mut">Não há percursos deste tipo.</div>';
+  h=rs.length?rs.map(r=>{const s=stats(r.ids),l=rankRoute(r.id);return `<div class="card"><h3>${esc(rn(r))} ${lvBadge(s.level,r.cor)}${r.gen?' <small class="mut">(gerado e repetido)</small>':''}</h3><p class="mut">${s.n} pontos · ${s.km.toFixed(1)} km · +${s.asc} m</p>${l.length?tableTop(l,trRoute):'<p class="mut">Ainda sem tempos. Sê o primeiro!</p>'}</div>`}).join(''):'<div class="card mut">Não há percursos deste tipo.</div>';
  }else if(rkTab==='level'){
-  sub=[1,2,3,4,5].map(n=>`<button class="chip ${n===rkLevel?'on':''}" data-l="${n}">Nível ${n}</button>`).join('');
+  sub=[1,2,3,4,5].map(n=>`<button class="chip ${n===rkLevel?'on':''}" data-l="${n}">${CORES[LV2COR[n]].sym} ${CORES[LV2COR[n]].n}</button>`).join('');
   const l=rankLevel(rkLevel);
   h=`<div class="card"><h3>${lvBadge(rkLevel)} <span class="mut">${LVN[rkLevel]}</span></h3><p class="mut"><small>Conta o melhor resultado de cada pessoa neste nível, comparado pelo ritmo ajustado ao desnível.</small></p>${l.length?tableTop(l,trPace):'<p class="mut">Ainda sem resultados neste nível.</p>'}</div>`;
  }else if(rkTab==='geral'){
@@ -13670,10 +13685,12 @@ function renderAdmImport(){
 
 /* ====== provas ====== */
 function admProvas(){
- const b=$('#admBody'),ps=provas(),base=appBase()+'#i=';
+ const b=$('#admBody'),ps=provas().slice().sort(byCor),base=appBase()+'#i=';
  b.innerHTML=`<div class="card"><h3>Provas oficiais</h3><p class="mut">Cada prova tem pontos fixos e um link de inscrição. Quem se inscreve recebe o utilizador e o código por email e a app regista sozinha o resultado.</p><button class="btn" id="btnNewPr">➕ Nova prova</button></div><div id="prForm"></div>`+
- (ps.length?ps.map(r=>{const s=stats(r.ids),ni=inscCount(r.id),nr=resCount(r.id),bad=r.ids.some(id=>!P(id)||P(id).state!=='ativo');
-  return `<div class="card"><h3>${esc(rn(r))} ${lvBadge(s.level)}</h3>
+ (ps.length?ps.map((r,ix)=>{const s=stats(r.ids),ni=inscCount(r.id),nr=resCount(r.id),bad=r.ids.some(id=>!P(id)||P(id).state!=='ativo');
+  const dd=diaOf(r),grp=ps.filter(x=>diaOf(x)===dd),first=ix===0||diaOf(ps[ix-1])!==dd;
+  const head=first&&(r.cor||grp.length>1)?`<div class="card dia"><h3>📅 ${esc(r.name)}${r.year?' '+r.year:''}</h3><p class="mut">${grp.map(x=>CORES[x.cor]?CORES[x.cor].sym+' '+CORES[x.cor].n:'sem cor').join(' · ')}<br><small>${grp.reduce((a,x)=>a+inscCount(x.id),0)} inscritos · ${grp.reduce((a,x)=>a+resCount(x.id),0)} resultados no dia</small></p><p class="mut"><small>Link do dia (o atleta escolhe a cor): ${esc(base+dd)}</small></p><div><button class="btn sm sec" data-dlink="${esc(dd)}">Link e QR do dia</button><button class="btn sm sec" data-dnew="${r.id}">➕ Nova cor neste dia</button><button class="btn sm sec" data-dopen="${esc(dd)}">${grp.every(x=>x.open)?'Fechar inscrições (todas)':'Abrir inscrições (todas)'}</button><button class="btn sm sec" data-dlive="${esc(dd)}">${grp.every(x=>x.live)?'Parar o dia':'Abrir o dia'}</button><button class="btn sm sec" data-dres="${esc(dd)}">Resultados do dia</button><button class="btn sm sec" data-dcopy="${esc(dd)}">Copiar para outro ano</button></div></div>`:'';
+  return head+`<div class="card"><h3>${esc(rn(r))} ${lvBadge(s.level,r.cor)}</h3>
   <p class="mut">${s.n} pontos · ${s.km.toFixed(1)} km · +${s.asc} m${r.date?' · '+fmtDate(r.date):''}</p>
   ${bad?'<div class="banner warn">Há um ponto desta prova que não está ativo.</div>':''}
   <p><span class="badge ${r.open?'ativo':'arquivado'}">${r.open?'Inscrições abertas':'Inscrições fechadas'}</span> <span class="badge ${r.live?'ativo':'manutencao'}">${r.live?'A decorrer':'Ainda não aberta'}</span></p>
@@ -13682,6 +13699,13 @@ function admProvas(){
   <button class="btn sm sec" data-popen="${r.id}">${r.open?'Fechar inscrições':'Abrir inscrições'}</button><button class="btn sm sec" data-plive="${r.id}">${r.live?'Parar prova':'Abrir prova'}</button><button class="btn sm bad" data-pdel="${r.id}">Apagar</button></div>
   ${showIns===r.id?`<ul class="list" style="margin-top:.6rem">${S.inscricoes.filter(i=>i.rid===r.id).map(i=>`<li><span><b>${esc(i.code)}</b> · ${esc(i.name)}<br><small class="mut">${adminTime(i.at)}${S.results.some(e=>e.rk===r.id&&e.code===i.code)?' · já fez a prova':''}</small></span><button class="btn sm bad" data-irem="${r.id}|${i.code}">Remover</button></li>`).join('')||'<li class="mut">Ainda sem inscritos.</li>'}</ul>`:''}</div>`}).join(''):'<div class="card mut">Ainda não há provas.</div>');
  $('#btnNewPr').onclick=()=>{prForm={new:true};prSel=[];prNums={};renderPrForm()};
+ const G=d=>diaProvas(d);
+ $$('[data-dlink]').forEach(x=>x.onclick=()=>{const g=G(x.dataset.dlink);openQrText('Inscrição do dia: '+g[0].name+(g[0].year?' '+g[0].year:''),base+x.dataset.dlink,{file:'QR-dia-'+x.dataset.dlink})});
+ $$('[data-dnew]').forEach(x=>x.onclick=()=>{const t=S.routes.find(r=>r.id===x.dataset.dnew);prForm={new:true,tpl:t.id};prSel=t.ids.slice();prNums=Object.assign({},t.nums||{});renderPrForm();$('#prForm').scrollIntoView({behavior:'smooth'})});
+ $$('[data-dopen]').forEach(x=>x.onclick=()=>{const g=G(x.dataset.dopen),v=!g.every(r=>r.open);g.forEach(r=>r.open=v);save();toast(v?'Inscrições abertas em todas as cores.':'Inscrições fechadas em todas as cores.');admProvas()});
+ $$('[data-dlive]').forEach(x=>x.onclick=()=>{const g=G(x.dataset.dlive),v=!g.every(r=>r.live);g.forEach(r=>r.live=v);save();toast(v?'Dia aberto: os inscritos já podem começar.':'Dia parado.');admProvas()});
+ $$('[data-dres]').forEach(x=>x.onclick=()=>{S.resSlug=x.dataset.dres;go('res')});
+ $$('[data-dcopy]').forEach(x=>x.onclick=()=>{prForm={copyDia:x.dataset.dcopy};renderPrForm();$('#prForm').scrollIntoView({behavior:'smooth'})});
  const R=a=>S.routes.find(r=>r.id===a);
  $$('[data-pe]').forEach(x=>x.onclick=()=>{const r=R(x.dataset.pe);prForm={id:r.id};prSel=r.ids.slice();prNums=Object.assign({},r.nums||{});renderPrForm();$('#prForm').scrollIntoView({behavior:'smooth'})});
  $$('[data-plink]').forEach(x=>x.onclick=()=>{const r=R(x.dataset.plink);openQrText('Inscrição: '+rn(r),base+r.slug)});
@@ -13697,13 +13721,14 @@ function admProvas(){
  });
  renderPrForm();
 }
-function prSlug(existing,name,year){return existing&&inscCount(existing.id)>0?existing.slug:slugify(name)+'-'+year}
-function prFormHtml(r){
- const n=!r,v=r||{name:'',year:new Date().getFullYear(),date:'',open:true,live:false};
+function prSlug(existing,name,year,cor){return existing&&inscCount(existing.id)>0?existing.slug:slugify(name)+'-'+year+(cor?'-'+cor:'')}
+function prFormHtml(r,tpl){
+ const n=!r,used=tpl?diaProvas(diaOf(tpl)).map(x=>x.cor):[],v=r||(tpl?{name:tpl.name,year:tpl.year,date:tpl.date||'',open:true,live:false,cor:COR_ORD.find(c=>!used.includes(c))}:{name:'',year:new Date().getFullYear(),date:'',open:true,live:false}),lock=r&&inscCount(r.id)>0;
  return `<div class="card"><h3>${n?'Nova prova':'Editar prova'}</h3>
  <label for="prName">Nome da prova</label><input type="text" id="prName" maxlength="50" value="${esc(v.name)}" placeholder="ex.: Trail da Ajuda" autocomplete="off">
  <label for="prYear">Ano</label><input type="number" id="prYear" min="2024" max="2100" value="${v.year}">
  <label for="prDate">Data (opcional)</label><input type="date" id="prDate" value="${v.date||''}">
+ <label for="prCor">Percurso (cor)</label><select id="prCor" ${lock?'disabled':''}>${r&&!v.cor?'<option value="" selected>Sem cor</option>':`<option value="" disabled ${v.cor?'':'selected'}>Escolhe a cor…</option>`}${COR_ORD.map(c=>`<option value="${c}" ${v.cor===c?'selected':''}>${CORES[c].sym} ${CORES[c].n} · ${LVN[CORES[c].lv]}${CORES[c].km?' (até '+CORES[c].km+' km)':''}</option>`).join('')}</select><p class="mut" id="prCorNote"></p>${lock?'<p class="mut"><small>A cor não se muda porque já há inscritos.</small></p>':''}
  <div class="banner" id="prLink"></div>
  <label>Pontos por ordem (toca para escolher; o 1.º é a partida e o último a chegada)</label><div class="ptsel" id="prPts"></div><p class="mut" id="prSum"></p>
  <label>Número de cada ponto nesta prova (opcional)</label><p class="mut"><small>O ID e o QR de cada ponto não mudam. Aqui escolhes o número que o atleta vê nesta prova, por exemplo 31 ou 70. Se deixares vazio, usa-se 1, 2, 3… pela ordem. A partida é S e a chegada é F.</small></p><div id="prNums"></div>
@@ -13714,28 +13739,38 @@ function prFormHtml(r){
 function renderPrForm(){
  const f=$('#prForm');if(!f)return;
  if(!prForm){f.innerHTML='';return}
- const ex=prForm.id?S.routes.find(r=>r.id===prForm.id):null;
- f.innerHTML=prFormHtml(ex);
+ if(prForm.copyDia){const g=diaProvas(prForm.copyDia).sort(byCor);if(!g.length){prForm=null;f.innerHTML='';return}
+  f.innerHTML=`<div class="card"><h3>Copiar o dia «${esc(g[0].name)}» para outro ano</h3><p class="mut"><small>Copia todas as cores (${g.length}) com os pontos e os números. As inscrições e os resultados não se copiam, e o dia novo fica fechado até o abrires.</small></p><label for="cpYear">Ano novo</label><input type="number" id="cpYear" min="2024" max="2100" value="${(g[0].year||new Date().getFullYear())+1}"><div id="prMsg"></div><button class="btn" id="btnCopyGo">Copiar</button><button class="btn sec" id="btnCancelPr">Cancelar</button></div>`;
+  $('#btnCancelPr').onclick=()=>{prForm=null;renderPrForm()};
+  $('#btnCopyGo').onclick=()=>{const y=Math.round(+$('#cpYear').value);if(!(y>=2024&&y<=2100)){$('#prMsg').innerHTML='<div class="banner warn">Ano inválido.</div>';return}
+   const novos=g.map(r=>({id:null,name:r.name,year:y,slug:slugify(r.name)+'-'+y+(r.cor?'-'+r.cor:''),date:'',open:false,live:false,ids:r.ids.slice(),nums:Object.assign({},r.nums||{}),cor:r.cor,type:'prova'}));
+   if(novos.some(n=>provas().some(r=>r.slug===n.slug))){$('#prMsg').innerHTML='<div class="banner warn">Já existe um dia com este nome e ano.</div>';return}
+   novos.forEach(n=>{n.id='PR'+(S.nextRoute++);S.routes.push(n)});prForm=null;save();toast('Dia copiado: '+novos.length+' percursos.');admProvas()};
+  return}
+ const ex=prForm.id?S.routes.find(r=>r.id===prForm.id):null,tpl=prForm.tpl?S.routes.find(r=>r.id===prForm.tpl):null;
+ f.innerHTML=prFormHtml(ex,tpl);
  const upd=()=>{
-  const name=$('#prName').value.trim(),year=+$('#prYear').value,slug=prSlug(ex,name,year);
-  $('#prLink').innerHTML=`Link de inscrição: <b>${esc(appBase())}#i=${esc(slug||'…')}</b>${ex&&inscCount(ex.id)>0?'<br><small class="mut">O link não muda porque já há inscritos.</small>':'<br><small class="mut">Calculado a partir do nome e do ano, para não haver erros.</small>'}`;
+  const name=$('#prName').value.trim(),year=+$('#prYear').value,cor=$('#prCor').value,slug=prSlug(ex,name,year,cor);
+  $('#prLink').innerHTML=`Link de inscrição: <b>${esc(appBase())}#i=${esc(slug||'…')}</b>${cor?`<br><small class="mut">Link do dia (o atleta escolhe a cor): ${esc(appBase())}#i=${esc(slugify(name)+'-'+year)}</small>`:''}${ex&&inscCount(ex.id)>0?'<br><small class="mut">O link não muda porque já há inscritos.</small>':'<br><small class="mut">Calculado a partir do nome e do ano, para não haver erros.</small>'}`;
   const ids=prSel.filter(id=>P(id)||MP(id));
   $('#prPts').innerHTML=S.master.points.filter(p=>p.state==='ativo'||prSel.includes(p.id)).map(p=>{const k=prSel.indexOf(p.id);return `<button class="chip ${k>=0?'on':''}" data-sel="${p.id}">${k>=0?(k+1)+'. ':''}${esc(p.name)}</button>`}).join('');
   $$('#prPts [data-sel]').forEach(x=>x.onclick=()=>{const id=x.dataset.sel,k=prSel.indexOf(id);if(k>=0)prSel.splice(k,1);else prSel.push(id);upd()});
   $('#prNums').innerHTML=prSel.length>2?prSel.map((id,k)=>k===0||k===prSel.length-1?'':`<div class="row" style="align-items:center"><span style="flex:1">${esc((P(id)||MP(id)||{name:id}).name)} <small class="mut">${id}</small></span><input type="number" min="1" max="999" inputmode="numeric" style="max-width:6rem" data-num="${id}" placeholder="${k}" value="${esc(prNums[id]||'')}" aria-label="Número do ponto ${esc(id)}"></div>`).join(''):'<small class="mut">Escolhe 3 ou mais pontos para numerar os pontos do meio.</small>';
   $$('#prNums [data-num]').forEach(x=>x.oninput=()=>{const v=x.value.trim();if(v)prNums[x.dataset.num]=v;else delete prNums[x.dataset.num]});
-  $('#prSum').innerHTML=prSel.length>=2?(()=>{const s=stats(prSel);return `${lvBadge(s.level)} ${s.n} pontos · ${s.km.toFixed(1)} km · +${s.asc} m`})():'Escolhe pelo menos 2 pontos.';
+  $('#prSum').innerHTML=prSel.length>=2?(()=>{const s=stats(prSel);return `${lvBadge(s.level,cor)} ${s.n} pontos · ${s.km.toFixed(1)} km · +${s.asc} m`})():'Escolhe pelo menos 2 pontos.';
+  {const nt=$('#prCorNote');if(prSel.length>=2){const s=stats(prSel),sug=CORES[LV2COR[s.level]];let t=`Pela distância, desnível e número de pontos, a app calcula: ${sug.sym} ${sug.n}.`;if(cor&&CORES[cor].km&&s.km>CORES[cor].km)t+=` Atenção: este percurso tem ${s.km.toFixed(1)} km, acima do limite sugerido de ${CORES[cor].km} km para ${CORES[cor].n}. Podes guardar na mesma.`;nt.textContent=t}else nt.textContent=''}
  };
- $('#prName').oninput=upd;$('#prYear').oninput=upd;upd();
+ $('#prName').oninput=upd;$('#prYear').oninput=upd;$('#prCor').onchange=upd;upd();
  $('#btnCancelPr').onclick=()=>{prForm=null;renderPrForm()};
  $('#btnSavePr').onclick=()=>{
   const name=$('#prName').value.trim().replace(/\s+/g,' '),year=Math.round(+$('#prYear').value),er=[];
   if(name.length<3||name.length>50)er.push('O nome da prova deve ter entre 3 e 50 caracteres.');
   if(!(year>=2024&&year<=2100))er.push('Ano inválido.');
   if(prSel.length<2)er.push('Escolhe pelo menos 2 pontos.');
-  const slug=prSlug(ex,name,year);
+  const cor=$('#prCor').value,slug=prSlug(ex,name,year,cor);
+  if(!cor&&!(ex&&!ex.cor))er.push('Escolhe a cor do percurso.');
   if(!slug||slug.startsWith('-'))er.push('O nome tem de ter letras ou números.');
-  if(provas().some(r=>r.slug===slug&&(!ex||r.id!==ex.id)))er.push('Já existe uma prova com este nome e ano.');
+  if(provas().some(r=>r.slug===slug&&(!ex||r.id!==ex.id)))er.push('Já existe este percurso (mesmo nome, ano e cor).');
   if(prSel.some(id=>{const p=MP(id);return !p||p.state==='arquivado'}))er.push('Há pontos arquivados na lista. Tira-os.');
   if(ex&&resCount(ex.id)>0&&JSON.stringify(ex.ids)!==JSON.stringify(prSel))er.push('Esta prova já tem resultados: os pontos não se podem mudar.');
   const nums={};prSel.forEach((id,k)=>{if(k===0||k===prSel.length-1)return;const raw=prNums[id];nums[id]=String(raw?Math.round(+raw):k)});
@@ -13744,7 +13779,7 @@ function renderPrForm(){
   else if(new Set(nv).size!==nv.length)er.push('Há números repetidos nesta prova. Cada ponto precisa de um número diferente.');
   if(ex&&resCount(ex.id)>0&&JSON.stringify(ex.nums||{})!==JSON.stringify(nums))er.push('Esta prova já tem resultados: os números não se podem mudar.');
   if(er.length){$('#prMsg').innerHTML='<div class="banner warn">'+er.map(esc).join('<br>')+'</div>';return}
-  const data={name,year,slug,date:$('#prDate').value,open:$('#prOpen').checked,live:$('#prLive').checked,ids:prSel.slice(),nums,type:'prova'};
+  const data={name,year,slug,date:$('#prDate').value,open:$('#prOpen').checked,live:$('#prLive').checked,ids:prSel.slice(),nums,cor:cor||undefined,type:'prova'};
   if(ex)Object.assign(ex,data);else S.routes.push({id:'PR'+(S.nextRoute++),...data});
   prForm=null;save();toast('Prova guardada.');admProvas();
  };
@@ -13846,7 +13881,7 @@ function admAjuda(){
  sec('4. O que faz o atleta',`<ul><li><b>Avisar de um ponto vandalizado:</b> botão «⚠️ Reportar problema» na página inicial, na lista Pontos, no cartão do ponto e durante o percurso (ver ponto 8).</li><li><b>Registo:</b> escolhe um nome de utilizador (3 a 20 caracteres, único). A app atribui um <b>código pessoal</b> de 4 caracteres e guarda uma chave secreta só neste telemóvel. Quem muda de telemóvel tem de se registar outra vez.</li><li><b>Ecrã inicial:</b> ao abrir a app aparece o logo e o nome do autor; toca no logo para entrar.</li><li><b>Modo lúdico:</b> escolhe o ponto de partida (pode ser qualquer ponto onde estejas), o número de pontos e o tipo de fim, e a app gera um percurso aleatório (sempre o ponto mais próximo seguinte entre os escolhidos). O código do percurso permite ao grupo fazer o mesmo (ver ponto 12). Ao começar, abre o <b>mapa do percurso</b>. Em cada ponto lê o QR com a câmara da app (ou encosta o telemóvel ao NFC). Pode ver o texto «Saber mais» do local, em português ou inglês.</li><li><b>Modo prova:</b> inscreve-se pelo link, e no dia carrega em «Começar a prova». Tem de passar pelos pontos <b>por ordem</b>. Ponto errado = +30 s. O resultado fica guardado automaticamente no ranking da prova.</li><li><b>GPS:</b> a app confirma que a pessoa está perto do ponto (raio definido em Definições). Se não houver GPS, aceita a leitura.</li><li><b>Sem rede:</b> o resultado fica no telemóvel e segue sozinho quando houver rede.</li><li><b>Rankings:</b> por percurso (tempo), por nível e geral (ritmo ajustado ao desnível), e «mais feitos».</li><li><b>SOS:</b> botão vermelho; manter premido 2,5 s mostra a posição GPS e o ponto mais próximo, para ditar ao 112.</li><li><b>Reportar problema:</b> no ecrã do ponto, no percurso, ou quando um ponto está desativado. Pode juntar foto e nota.</li><li><b>Privacidade:</b> guardamos só nome de utilizador, código, percurso e tempo. O email é pedido para confirmar a inscrição e <b>não fica guardado</b>. Os resultados mostrados ao fim do percurso desaparecem 15 minutos depois de a app estar online. O atleta pode apagar o registo e os resultados quando quiser (Perfil).</li></ul>`),
  sec('5. Entrar no Admin, mudar e recuperar a palavra-passe',`<ul><li>Admin → email e palavra-passe. Na <b>primeira entrada</b> (ou depois de uma reposição) a app obriga a escolher uma palavra-passe nova (mínimo 8, letras e números).</li><li><b>Mudar:</b> botão «Palavra-passe» no topo do Admin.</li><li><b>Esqueci-me:</b> no ecrã de entrada, «Esqueci-me da palavra-passe», escreve o email e abre o link recebido. Este email só chega a endereços da equipa do projeto Supabase; para outros administradores, o dono usa «Repor palavra-passe» em Equipa.</li></ul>`),
  sec('6. Pontos (lista de QR)',`<ul><li><b>Novo ponto:</b> nome do local, <b>local</b> (onde exatamente está, 3 a 100 caracteres), concelho e freguesia (escritos por ti, a app arruma maiúsculas e sugere o que já existe), latitude, longitude (botão «Usar o meu GPS» no local), altitude, código NFC (opcional) e textos PT/EN. O <b>ID</b> (P01, P02…) é atribuído sozinho, nunca muda e nunca é reutilizado.</li><li><b>Fotos e texto para turistas:</b> até 5 fotos, cada uma com descrição PT e EN. Ao apagar uma foto, a descrição vai com ela.</li><li><b>QR automático:</b> só é gerado com nome, local, concelho, freguesia e GPS preenchidos. Depois de guardar, abre logo, com botões para <b>partilhar</b> (WhatsApp, email, partilha do telemóvel), <b>imprimir</b>, descarregar a imagem e copiar o endereço. «Imprimir QR» imprime todos de uma vez.</li><li><b>Validações:</b> erros bloqueiam; avisos (fora da Madeira, outro ponto a menos de 15 m, mesmo nome na freguesia) pedem para carregar outra vez em Guardar.</li><li><b>NFC:</b> escreve o código da etiqueta (só 0-9 e A-F, 8 a 20 caracteres, sem repetir). Grava na etiqueta o mesmo endereço do QR.</li><li><b>Desativar / Ativar:</b> se um ponto for vandalizado, carrega em «Desativar», escolhe o motivo e o ponto sai logo dos percursos; os percursos que o usam ficam indisponíveis. Quando for reposto, «Ativar (reposto)». Os QR já impressos continuam a servir.</li><li><b>Arquivar:</b> para pontos que acabaram de vez. Os resultados antigos mantêm-se. Os pontos nunca se apagam.</li><li><b>Atualização automática:</b> os telemóveis recebem as alterações sozinhos quando estão online e não estão a meio de um percurso (um percurso em curso mantém a lista com que começou).</li><li><b>CSV:</b> exportar e importar listas inteiras (separador «;»; se houver um erro, nada é importado). Histórico de alterações em cada ponto.</li></ul>`),
- sec('7. Provas oficiais',`<ol><li>Provas → «Nova prova»: nome, ano, data (opcional), e escolhe os pontos <b>por ordem</b> (o 1.º é a partida, o último a chegada). Vê o nível, a distância e o desnível.</li><li>«Link e QR» mostra o <b>link de inscrição</b>, para pôr em cartazes, email ou redes sociais.</li><li>O atleta abre o link, escolhe o utilizador, indica o email, e fica inscrito. A confirmação com «utilizador + código» é para usar na app.</li><li>«Fechar inscrições» / «Abrir inscrições» quando quiseres.</li><li>No dia: «Abrir prova» (os inscritos já podem começar). No fim, «Parar prova».</li><li>«Inscritos» mostra quem se inscreveu e quem já fez a prova; podes remover inscrições.</li><li>«Resultados» abre a <b>página pública da prova</b>: classificação por tempo com hora de chegada, que se atualiza de 20 em 20 segundos. Tem botões para <b>imprimir</b>, copiar o link, QR do link e exportar CSV.</li><li>Cada atleta só tem <b>um resultado</b> por prova. Os pontos e os números de uma prova com resultados já não se podem mudar.</li><li>Em cada prova podes dar a cada ponto do meio um <b>número</b> (ver ponto 11) e o atleta vê o mapa ao começar.</li><li>«Apagar» pede confirmação dupla se houver inscritos ou resultados, e apaga tudo da prova.</li></ol><p>Para provas cronometradas por chip (AARAM), os resultados de chips não entram automaticamente: só os feitos com os QR desta app.</p>`),
+ sec('7. Provas oficiais',`<ol><li>Provas → «Nova prova»: nome, ano, <b>cor do percurso</b> (ver ponto 19), data (opcional), e escolhe os pontos <b>por ordem</b> (o 1.º é a partida, o último a chegada). Vê o nível, a distância e o desnível.</li><li>«Link e QR» mostra o <b>link de inscrição</b>, para pôr em cartazes, email ou redes sociais.</li><li>O atleta abre o link, escolhe o utilizador, indica o email, e fica inscrito. A confirmação com «utilizador + código» é para usar na app.</li><li>«Fechar inscrições» / «Abrir inscrições» quando quiseres.</li><li>No dia: «Abrir prova» (os inscritos já podem começar). No fim, «Parar prova».</li><li>«Inscritos» mostra quem se inscreveu e quem já fez a prova; podes remover inscrições.</li><li>«Resultados» abre a <b>página pública da prova</b>: classificação por tempo com hora de chegada, que se atualiza de 20 em 20 segundos. Tem botões para <b>imprimir</b>, copiar o link, QR do link e exportar CSV.</li><li>Cada atleta só tem <b>um resultado</b> por prova. Os pontos e os números de uma prova com resultados já não se podem mudar.</li><li>Em cada prova podes dar a cada ponto do meio um <b>número</b> (ver ponto 11) e o atleta vê o mapa ao começar.</li><li>«Apagar» pede confirmação dupla se houver inscritos ou resultados, e apaga tudo da prova.</li></ol><p>Para provas cronometradas por chip (AARAM), os resultados de chips não entram automaticamente: só os feitos com os QR desta app.</p>`),
  sec('8. Alertas: ponto vandalizado, desaparecido ou com QR danificado',`<p>Qualquer pessoa pode avisar a organização, sem registo. Há quatro sítios onde o botão <b>«⚠️ Reportar problema»</b> aparece: na <b>página inicial</b>; na lista <b>Pontos</b> (um «⚠️ Reportar» em cada ponto); no <b>cartão do ponto</b> depois de ler o QR; e durante um <b>percurso em curso</b>.</p><ol><li>A pessoa escolhe o ponto (já vem preenchido se tocou a partir dele) e o tipo: <i>vandalizado ou partido</i>, <i>desapareceu</i>, <i>QR danificado ou ilegível</i> ou <i>outro</i>.</li><li>Pode escrever um pormenor e tirar uma foto. A foto é reduzida antes de seguir. Sem rede, o aviso fica guardado e segue sozinho quando houver.</li><li>O aviso chega a «Alertas», aqui no Admin, com o número de pendentes no separador. Na demonstração fica só neste aparelho.</li></ol><p><b>O que fazer quando chega um alerta:</b></p><ul><li>Cada alerta mostra o ponto, o tipo, a nota, a data e a posição de quem avisou (abre no mapa).</li><li>Dois ou mais alertas pendentes no mesmo ponto ficam destacados: provavelmente é mesmo grave.</li><li>«Ver foto» abre a foto; depois podes <b>descarregar</b> ou <b>eliminar de vez do servidor</b>.</li><li>«Desativar ponto» abre já o motivo certo. O ponto sai logo dos percursos novos e deixa de ser lido. Quando for reparado, em Pontos carrega em «Ativar (reposto)».</li><li>Depois de resolver, «Marcar como resolvido» (ou «Reabrir»). «Eliminar alerta» apaga o alerta e a foto.</li><li>As fotos não se apagam sozinhas: usa «Limpar fotos de alertas resolvidos» de vez em quando.</li><li>Cada telemóvel só pode enviar 5 alertas por hora.</li><li><b>Se um QR foi vandalizado:</b> imprime outro em Pontos → QR (o endereço é sempre o mesmo, por isso o QR novo funciona sem mudar mais nada) e cola-o no sítio.</li></ul>`),
  sec('9. Latitude, longitude, altitude e dificuldade',`<ul><li>Cada ponto guarda <b>latitude</b>, <b>longitude</b> e <b>altitude (m)</b>. Sem GPS preenchido o QR não é gerado. Usa «Usar o meu GPS» no próprio local.</li><li>A <b>distância</b> de um percurso vem das coordenadas dos pontos, em linha reta ajustada em 25% para compensar as curvas.</li><li>O <b>desnível</b> (subida acumulada) vem da diferença de altitude entre pontos seguidos: só as subidas contam. Por isso convém medir a altitude com cuidado (o GPS do telemóvel dá uma boa ideia; confirma no local).</li><li>O <b>nível 1 a 5</b> junta distância, desnível e número de pontos, e não só o tempo. Vês o nível, os km e o «+m» de cada percurso em Provas, no Percurso e nos rankings.</li><li>Os limites de cada nível são provisórios: depois dos primeiros testes no terreno podemos afiná-los.</li></ul>`),
  sec('10. Pontos para provas, lúdico e turismo',`<ul><li>O mesmo ponto serve para os três usos: entra num percurso fixo de passeio, numa prova ou num percurso gerado.</li><li>Para turismo, preenche também os <b>textos PT/EN</b> e até <b>5 fotos</b>, cada uma com descrição em português e em inglês (aparece por baixo da foto): o ponto passa a mostrar o ⭐ e, ao ler o QR, o visitante vê a história do local.</li><li>Cada ponto deve ter bem identificado: nome, <b>local</b> (escrito por ti, à mão, por exemplo «junto ao largo principal»), freguesia, concelho, latitude, longitude e altitude. O «local» é obrigatório para gerar o QR e aparece ao turista e na etiqueta do QR.</li><li>Antes de uma prova, confirma que todos os pontos têm latitude, longitude e altitude certas, porque são elas que definem a distância e o nível.</li></ul>`),
@@ -13857,7 +13892,8 @@ function admAjuda(){
  sec('15. Regras de classificação',`<ul><li><b>Tempo oficial:</b> tempo do percurso + 30 s por ponto errado.</li><li><b>Níveis 1 a 5</b> calculados pela distância, desnível e número de pontos.</li><li><b>Ritmo ajustado:</b> usado nos rankings por nível e geral, para comparar percursos diferentes (o desnível conta como distância extra). Estes limites são provisórios e podem ser afinados.</li><li><b>Antifraude básico:</b> o servidor recusa tempos impossíveis para a distância e só aceita resultados de pontos ativos.</li></ul>`),
  sec('16. Checklist do dia da prova',`<ol><li>Confirmar que todos os pontos da prova estão <b>ativos</b> (Pontos) e que os números e o mapa estão certos («🗺️ Mapa»; se quiseres, imprime-o).</li><li>Inscrições fechadas e lista de inscritos conferida.</li><li>«Abrir prova» no momento da partida.</li><li>Acompanhar em «Resultados» (projeta ou partilha o link).</li><li>Ver «Alertas» durante a prova.</li><li>No fim: «Parar prova», imprimir os resultados e exportar o CSV.</li></ol>`),
  sec('17. Se algo correr mal',`<ul><li><b>Um atleta não consegue iniciar:</b> confirma que está inscrito, que a prova está aberta e que não há pontos desativados.</li><li><b>«Nome já em uso»:</b> escolher outro (por exemplo com um número).</li><li><b>Atleta mudou de telemóvel:</b> tem de se registar de novo; os resultados antigos ficam no nome anterior.</li><li><b>O link de recuperação não chega:</b> usa «Repor palavra-passe» em Equipa.</li><li><b>A app não mostra alterações:</b> fechar e abrir outra vez; a nova versão da app aplica-se à segunda abertura.</li></ul>`),
- sec('18. Onde estão os dados',`<ul><li><b>Base de dados e fotos:</b> projeto Supabase «ARCA-Orientação-QR» (plano gratuito). Um projeto gratuito pode ser pausado por inatividade: abre a app ou o painel de vez em quando.</li><li><b>App:</b> repositório GitHub da ARCA, pasta <code>orientacao/qr</code>. Para atualizar a app, substitui os ficheiros nessa pasta.</li><li><b>Chave secreta:</b> a chave pública da app está no código por desenho; a base de dados é protegida por regras de acesso.</li><li><b>Cópia de segurança:</b> exporta a lista de pontos em CSV e os resultados das provas em CSV com regularidade.</li></ul>`)
+ sec('18. Onde estão os dados',`<ul><li><b>Base de dados e fotos:</b> projeto Supabase «ARCA-Orientação-QR» (plano gratuito). Um projeto gratuito pode ser pausado por inatividade: abre a app ou o painel de vez em quando.</li><li><b>App:</b> repositório GitHub da ARCA, pasta <code>orientacao/qr</code>. Para atualizar a app, substitui os ficheiros nessa pasta.</li><li><b>Chave secreta:</b> a chave pública da app está no código por desenho; a base de dados é protegida por regras de acesso.</li><li><b>Cópia de segurança:</b> exporta a lista de pontos em CSV e os resultados das provas em CSV com regularidade.</li></ul>`),
+ sec('19. Dificuldade por cor e dia de prova com vários percursos',`<ul><li><b>As cores são os níveis:</b> ⚪ Branco (muito fácil), 🟢 Verde (fácil), 🟡 Amarelo (moderado), 🔴 Vermelho (difícil) e ⚫ Preto (muito difícil, opcional, nível próprio do Projeto ARCA). Seguem as cores usadas na orientação em Portugal e na Madeira. As distâncias de referência são Branco até 2,5 km, Verde até 4 km, Amarelo até 4,5 km e Vermelho até 6 km. A app avisa se passares o limite, mas deixa guardar. Confirma estes valores com a associação.</li><li><b>Lúdico e caminhada:</b> a app calcula a cor de cada percurso pela distância, pelo desnível e pelo número de pontos, e mostra-a em todo o lado (percursos, rankings, mapa).</li><li><b>Dia de prova:</b> em Provas, cada prova tem uma <b>cor</b>. O mesmo nome e ano com cores diferentes forma um <b>dia</b>: tem um cabeçalho com «Link e QR do dia», «➕ Nova cor neste dia» (copia os pontos e números da cor anterior), «Abrir/Fechar inscrições (todas)», «Abrir/Parar o dia», «Resultados do dia» e «Copiar para outro ano».</li><li><b>Links:</b> o início é sempre o mesmo e só muda o fim. Link do dia: <code>…#i=prova-sao-martinho-2027</code> (o atleta escolhe a cor). Link direto de uma cor: <code>…#i=prova-sao-martinho-2027-verde</code> (também funciona com «/verde»). Os resultados seguem a mesma lógica, com um separador por cor.</li><li>Cada cor tem os seus pontos, a sua ordem e os seus <b>números</b> (ponto 11). Os mesmos pontos físicos podem servir várias cores com números diferentes.</li><li><b>Copiar para outro ano:</b> copia todas as cores com pontos e números. O dia novo fica fechado, sem inscrições nem resultados, até o abrires.</li><li>Depois de haver inscritos, a cor e o link de uma prova não se mudam.</li></ul>`)
  ].join('');
  $('#btnHelpPrint').onclick=()=>{$$('#admBody details').forEach(d=>d.open=true);const pa=$('#printArea');pa.className='res';pa.innerHTML='<div style="text-align:center"><img src="logo-home.png?v=17" alt=""><h2>Orientação QR · Manual do administrador</h2></div>'+$$('#admBody details').map(d=>'<h3>'+d.querySelector('summary').textContent+'</h3>'+d.querySelector('.help').innerHTML).join('');try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}setTimeout(()=>{pa.className='';pa.innerHTML=''},1500)};
 }
@@ -13874,6 +13910,7 @@ async function loadRes(){
 function resLink(){return appBase()+'#res='+S.resSlug}
 async function renderRes(){
  const box=$('#resBox');clearTimeout(resTimer);
+ if(S.resSlug&&!S.routes.some(x=>x.slug===S.resSlug)){const g=diaProvas(S.resSlug).sort(byCor);if(g.length)S.resSlug=g[0].slug}
  if(!S.resSlug){box.innerHTML='<div class="card">Sem prova escolhida. <button class="btn sm" data-go="prova">Provas</button></div>';return}
  if(!resData)box.innerHTML='<div class="card">A carregar…</div>';
  let d=null,err=null;try{d=await loadRes()}catch(e){err=e}
@@ -13882,13 +13919,16 @@ async function renderRes(){
  if(!err)resData=d;d=resData;
  if(!d){box.innerHTML='<div class="card">Esta prova não existe. <button class="btn sm" data-go="home">Início</button></div>';return}
  const rows=d.resultados,best=rows.length?rows[0].tempo_ms:0;
- const head=`<div class="logo-big"><img src="logo-home.png?v=17" alt="Projeto ARCA · Orientação por QR"></div><h2>${esc(d.nome)}${d.ano?' '+d.ano:''}</h2><p class="mut">${d.data?fmtDate(d.data)+' · ':''}${rows.length} de ${d.inscritos} inscritos já terminaram${d.a_decorrer?' · prova a decorrer':''}</p>`;
+ const r0=S.routes.find(x=>x.slug===S.resSlug),ttl=esc(d.nome)+(d.ano?' '+d.ano:'')+(r0&&r0.cor?' · '+CORES[r0.cor].n:''),gr=r0?diaProvas(diaOf(r0)).sort(byCor):[];
+ const tabsH=gr.length>1?`<div class="chips" id="resTabs">${gr.map(x=>`<button class="chip ${x.slug===S.resSlug?'on':''}" data-rtab="${esc(x.slug)}">${CORES[x.cor]?CORES[x.cor].sym+' '+CORES[x.cor].n:esc(x.name)}</button>`).join('')}</div>`:'';
+ const head=`<div class="logo-big"><img src="logo-home.png?v=17" alt="Projeto ARCA · Orientação por QR"></div><h2>${ttl}</h2><p class="mut">${d.data?fmtDate(d.data)+' · ':''}${rows.length} de ${d.inscritos} inscritos já terminaram${d.a_decorrer?' · prova a decorrer':''}</p>`;
  const tab=rows.length?`<table class="restab"><thead><tr><th>#</th><th>Atleta</th><th class="t">Tempo</th><th class="t">Chegada</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.nome)}</b><br><small class="mut">${esc(r.codigo)}</small></td><td class="t">${fmt(r.tempo_ms)}${i?`<br><small class="mut">+${fmt(r.tempo_ms-best)}</small>`:''}</td><td class="t">${fmtClock(r.chegada)}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Ainda ninguém terminou.</p>';
- box.innerHTML=`<div class="card">${head}${tab}<p class="mut"><small>Classificação por tempo oficial (inclui penalizações). Atualiza sozinha de 20 em 20 segundos.</small></p>
+ box.innerHTML=`<div class="card">${tabsH}${head}${tab}<p class="mut"><small>Classificação por tempo oficial (inclui penalizações). Atualiza sozinha de 20 em 20 segundos.</small></p>
  <button class="btn" id="btnResPrint">🖨️ Imprimir resultados</button><button class="btn sec" id="btnResCopy">Copiar link</button><button class="btn sec" id="btnResQr">QR do link</button><button class="btn sec" id="btnResCsv">Exportar CSV</button><button class="btn sec" data-go="prova">Voltar</button></div>`;
- $('#btnResPrint').onclick=()=>{const pa=$('#printArea');pa.className='res';pa.innerHTML=`<div style="text-align:center"><img src="logo-home.png?v=17" alt=""><h2>${esc(d.nome)}${d.ano?' '+d.ano:''}</h2><p>${d.data?fmtDate(d.data)+' · ':''}Resultados ${new Date().toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'})}</p></div>${rows.length?`<table><thead><tr><th>#</th><th>Atleta</th><th>Código</th><th>Tempo</th><th>Chegada</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nome)}</td><td>${esc(r.codigo)}</td><td>${fmt(r.tempo_ms)}</td><td>${fmtClock(r.chegada)}</td></tr>`).join('')}</tbody></table>`:'<p>Sem resultados.</p>'}`;try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}setTimeout(()=>{pa.className='';pa.innerHTML=''},1500)};
+ $$('[data-rtab]').forEach(b=>b.onclick=()=>{S.resSlug=b.dataset.rtab;resData=null;renderRes()});
+ $('#btnResPrint').onclick=()=>{const pa=$('#printArea');pa.className='res';pa.innerHTML=`<div style="text-align:center"><img src="logo-home.png?v=17" alt=""><h2>${ttl}</h2><p>${d.data?fmtDate(d.data)+' · ':''}Resultados ${new Date().toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'})}</p></div>${rows.length?`<table><thead><tr><th>#</th><th>Atleta</th><th>Código</th><th>Tempo</th><th>Chegada</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nome)}</td><td>${esc(r.codigo)}</td><td>${fmt(r.tempo_ms)}</td><td>${fmtClock(r.chegada)}</td></tr>`).join('')}</tbody></table>`:'<p>Sem resultados.</p>'}`;try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}setTimeout(()=>{pa.className='';pa.innerHTML=''},1500)};
  $('#btnResCopy').onclick=async()=>{try{await navigator.clipboard.writeText(resLink());toast('Link copiado.')}catch(e){toast(resLink())}};
- $('#btnResQr').onclick=()=>openQrText('Resultados: '+d.nome+(d.ano?' '+d.ano:''),resLink(),{file:'QR-resultados-'+S.resSlug});
+ $('#btnResQr').onclick=()=>openQrText('Resultados: '+d.nome+(d.ano?' '+d.ano:'')+(r0&&r0.cor?' · '+CORES[r0.cor].n:''),resLink(),{file:'QR-resultados-'+S.resSlug});
  $('#btnResCsv').onclick=()=>{const t='Pos;Nome;Codigo;Tempo;Chegada\n'+rows.map((r,i)=>[i+1,r.nome,r.codigo,fmt(r.tempo_ms),fmtClock(r.chegada)].join(';')).join('\n');try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv;charset=utf-8'}));a.download='resultados-'+S.resSlug+'.csv';a.click()}catch(e){toast('Não foi possível exportar.',true)}};
  resTimer=setTimeout(()=>{if($('#v-res').classList.contains('on'))renderRes()},20000);
 }
@@ -13955,8 +13995,8 @@ function dbToPoint(r,hist){
   photos:Array.isArray(r.fotos)&&r.fotos.length?r.fotos:['📍'],color:'#e5e7eb',content:r.conteudo&&r.conteudo.pt?r.conteudo:{pt:{title:r.nome,text:''},en:{title:r.nome,text:''}}};
 }
 const pointToDb=p=>({id:p.id,nome:p.name,local:p.local||'',concelho:p.concelho,freguesia:p.freguesia,lat:p.lat,lng:p.lng,alt:p.alt,nfc:p.nfc||null,estado:p.state,motivo:p.motivo||'',conteudo:p.content,fotos:p.photos});
-const dbToRoute=r=>({id:r.id,type:r.tipo,name:r.nome,year:r.ano||undefined,slug:r.slug||undefined,date:r.data||'',open:!!r.inscricoes_abertas,live:!!r.a_decorrer,ids:r.pontos,nums:r.numeros||undefined});
-const routeToDb=r=>({id:r.id,tipo:r.type,nome:r.name,ano:r.year||null,slug:r.slug||null,data:r.date||null,inscricoes_abertas:!!r.open,a_decorrer:!!r.live,pontos:r.ids,numeros:r.nums||null});
+const dbToRoute=r=>({id:r.id,type:r.tipo,name:r.nome,year:r.ano||undefined,slug:r.slug||undefined,date:r.data||'',open:!!r.inscricoes_abertas,live:!!r.a_decorrer,ids:r.pontos,nums:r.numeros||undefined,cor:r.cor||undefined});
+const routeToDb=r=>({id:r.id,tipo:r.type,nome:r.name,ano:r.year||null,slug:r.slug||null,data:r.date||null,inscricoes_abertas:!!r.open,a_decorrer:!!r.live,pontos:r.ids,numeros:r.nums||null,cor:r.cor||null});
 
 /* ---- sincronização do telemóvel ---- */
 async function liveSync(quiet){
@@ -14539,10 +14579,10 @@ window.addEventListener('online',syncOnline);window.addEventListener('offline',s
 function route(){
  const h=location.hash.replace(/^#/,'');
  if(LIVE&&/(^|&)(access_token|error_code|error)=/.test(h)&&/(type=recovery|error)/.test(h)){liveRecoveryHash(h);return}
- const mp=/^p=([A-Za-z0-9_-]+)$/.exec(h),mr=/^r=([A-Za-z0-9_-]+)$/.exec(h),mi=/^i=([a-z0-9-]+)$/.exec(h),mres=/^res=([A-Za-z0-9_-]+)$/.exec(h),mg=/^g=([0-9-]+)$/.exec(h);
+ const mp=/^p=([A-Za-z0-9_-]+)$/.exec(h),mr=/^r=([A-Za-z0-9_-]+)$/.exec(h),mi=/^i=([a-z0-9/-]+)$/.exec(h),mres=/^res=([A-Za-z0-9_/-]+)$/.exec(h),mg=/^g=([0-9-]+)$/.exec(h);
  if(mg){history.replaceState(null,'',location.href.split('#')[0]);startFromCode(mg[1]);return}
- if(mres){history.replaceState(null,'',location.href.split('#')[0]);S.resSlug=mres[1].toLowerCase();go('res');return}
- if(mi){history.replaceState(null,'',location.href.split('#')[0]);S.pendingInsc=mi[1];save();go('insc')}
+ if(mres){history.replaceState(null,'',location.href.split('#')[0]);S.resSlug=mres[1].toLowerCase().replace(/\//g,'-');go('res');return}
+ if(mi){history.replaceState(null,'',location.href.split('#')[0]);S.pendingInsc=mi[1].replace(/\//g,'-');save();go('insc')}
  else if(mp){history.replaceState(null,'',location.href.split('#')[0]);handleScan(mp[1])}
  else if(mr){history.replaceState(null,'',location.href.split('#')[0]);if(S.session&&S.session.status==='done'&&S.session.token===mr[1])go('result');else{go('result');toast('Link expirado ou inexistente.',true)}}
 }
