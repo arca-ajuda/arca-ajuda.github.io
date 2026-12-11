@@ -12696,7 +12696,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const clone=o=>JSON.parse(JSON.stringify(o));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SB_URL='https://ttztxardjwkwfpspleso.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR0enR4YXJkandrd2Zwc3BsZXNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5ODIzMTQsImV4cCI6MjExMjU1ODMxNH0.LzQa9BqFIUFCbPgWQ8QoWRNvmElcqsHoth-i1S24xFg',DEFAULT_APP='https://arcadajuda.pt/orientacao/qr/';
+const SB_URL='https://ttztxardjwkwfpspleso.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR0enR4YXJkandrd2Zwc3BsZXNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5ODIzMTQsImV4cCI6MjExMjU1ODMxNH0.LzQa9BqFIUFCbPgWQ8QoWRNvmElcqsHoth-i1S24xFg',DEFAULT_APP='https://arca-ajuda.github.io/orientacao/qr/';
 const LIVE=!/[?&]demo\b/.test(location.search);
 const KEY=LIVE?'ori_qr_live_v1':'ori_qr_test_v3', PEN=30, CODE_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const LVN={1:'Muito fácil',2:'Fácil',3:'Médio',4:'Difícil',5:'Muito difícil'};
@@ -13592,7 +13592,7 @@ function admEquipa(){
 function admDef(){
  const b=$('#admBody'),st=S.settings;
  b.innerHTML=`<div class="card"><h3>Definições de teste</h3>
- <label for="stUrl">Endereço da app (vai dentro dos QR)</label><input type="text" id="stUrl" value="${esc(st.appUrl||'')}" placeholder="${esc(appBase())}" autocomplete="off"><p class="mut"><small>Endereço final onde a app fica publicada (por exemplo https://arcadajuda.pt/orientacao/qr/). Os QR passam a usar este endereço, onde quer que abras o Admin. Se mudares, tens de reimprimir os QR.</small></p>
+ <label for="stUrl">Endereço da app (vai dentro dos QR)</label><input type="text" id="stUrl" value="${esc(st.appUrl||'')}" placeholder="${esc(appBase())}" autocomplete="off"><p class="mut"><small>Endereço final onde a app fica publicada (por exemplo https://arca-ajuda.github.io/orientacao/qr/). Os QR passam a usar este endereço, onde quer que abras o Admin. Se mudares, tens de reimprimir os QR.</small></p>
  <label class="chk"><input type="checkbox" id="stGps" ${st.ignoreGps?'checked':''}> Ignorar validação por GPS (para testar em casa)</label>
  <label for="stRad">Raio de validação (m)</label><input type="number" id="stRad" value="${st.radius}" min="10" max="500">
  <label class="chk"><input type="checkbox" id="stOff" ${st.simOffline?'checked':''}> Simular sem ligação (offline)</label>
