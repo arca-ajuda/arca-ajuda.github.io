@@ -134,7 +134,7 @@ input[type=file]::file-selector-button{background:var(--pri2);color:var(--pri);b
 </head>
 <body>
 <header class="top">
-  <h1><img src="logo-head.png?v=14" class="logo-h" alt="Projeto ARCA"> Orientação QR</h1>
+  <h1><img src="logo-head.png?v=14" class="logo-h" alt="Projeto ARCA"> ARCA Orientação QR</h1>
   <div class="hright">
     <button id="userChip" class="userchip" aria-label="O meu registo">Registar</button>
     <select class="lang" id="langSel" aria-label="Idioma do conteúdo"><option value="pt">PT</option><option value="en">EN</option></select>
@@ -146,7 +146,7 @@ input[type=file]::file-selector-button{background:var(--pri2);color:var(--pri);b
   <div id="netBanner"></div>
 
   <section class="view on" id="v-home">
-    <div class="logo-big"><img src="logo-home.png?v=16" alt="Projeto ARCA · Orientação por QR"></div>
+    <div class="logo-big"><img src="logo-home.png?v=17" alt="Projeto ARCA · Orientação por QR"></div>
     <div id="installBox"></div>
     <div id="homeBanner"></div>
     <div class="grid">
@@ -160,7 +160,7 @@ input[type=file]::file-selector-button{background:var(--pri2);color:var(--pri);b
   <section class="view" id="v-res"><div id="resBox"></div></section>
 
   <section class="view" id="v-reg">
-    <div class="logo-big"><img src="logo-home.png?v=16" alt="Projeto ARCA · Orientação por QR"></div>
+    <div class="logo-big"><img src="logo-home.png?v=17" alt="Projeto ARCA · Orientação por QR"></div>
     <h2>Registo</h2>
     <div class="card">
       <p class="mut">Escolhe um nome de utilizador (pode ser virtual). O código pessoal é atribuído automaticamente e fica ligado a esta app, neste telemóvel.</p>
@@ -13713,7 +13713,7 @@ function admAjuda(){
  sec('13. Se algo correr mal',`<ul><li><b>Um atleta não consegue iniciar:</b> confirma que está inscrito, que a prova está aberta e que não há pontos desativados.</li><li><b>«Nome já em uso»:</b> escolher outro (por exemplo com um número).</li><li><b>Atleta mudou de telemóvel:</b> tem de se registar de novo; os resultados antigos ficam no nome anterior.</li><li><b>O link de recuperação não chega:</b> usa «Repor palavra-passe» em Equipa.</li><li><b>A app não mostra alterações:</b> fechar e abrir outra vez; a nova versão da app aplica-se à segunda abertura.</li></ul>`),
  sec('14. Onde estão os dados',`<ul><li><b>Base de dados e fotos:</b> projeto Supabase «ARCA-Orientação-QR» (plano gratuito). Um projeto gratuito pode ser pausado por inatividade: abre a app ou o painel de vez em quando.</li><li><b>App:</b> repositório GitHub da ARCA, pasta <code>orientacao/qr</code>. Para atualizar a app, substitui os ficheiros nessa pasta.</li><li><b>Chave secreta:</b> a chave pública da app está no código por desenho; a base de dados é protegida por regras de acesso.</li><li><b>Cópia de segurança:</b> exporta a lista de pontos em CSV e os resultados das provas em CSV com regularidade.</li></ul>`)
  ].join('');
- $('#btnHelpPrint').onclick=()=>{$$('#admBody details').forEach(d=>d.open=true);const pa=$('#printArea');pa.className='res';pa.innerHTML='<div style="text-align:center"><img src="logo-home.png?v=16" alt=""><h2>Orientação QR · Manual do administrador</h2></div>'+$$('#admBody details').map(d=>'<h3>'+d.querySelector('summary').textContent+'</h3>'+d.querySelector('.help').innerHTML).join('');try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}setTimeout(()=>{pa.className='';pa.innerHTML=''},1500)};
+ $('#btnHelpPrint').onclick=()=>{$$('#admBody details').forEach(d=>d.open=true);const pa=$('#printArea');pa.className='res';pa.innerHTML='<div style="text-align:center"><img src="logo-home.png?v=17" alt=""><h2>Orientação QR · Manual do administrador</h2></div>'+$$('#admBody details').map(d=>'<h3>'+d.querySelector('summary').textContent+'</h3>'+d.querySelector('.help').innerHTML).join('');try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}setTimeout(()=>{pa.className='';pa.innerHTML=''},1500)};
 }
 
 /* ====== página pública de resultados da prova ====== */
@@ -13736,11 +13736,11 @@ async function renderRes(){
  if(!err)resData=d;d=resData;
  if(!d){box.innerHTML='<div class="card">Esta prova não existe. <button class="btn sm" data-go="home">Início</button></div>';return}
  const rows=d.resultados,best=rows.length?rows[0].tempo_ms:0;
- const head=`<div class="logo-big"><img src="logo-home.png?v=16" alt="Projeto ARCA · Orientação por QR"></div><h2>${esc(d.nome)}${d.ano?' '+d.ano:''}</h2><p class="mut">${d.data?fmtDate(d.data)+' · ':''}${rows.length} de ${d.inscritos} inscritos já terminaram${d.a_decorrer?' · prova a decorrer':''}</p>`;
+ const head=`<div class="logo-big"><img src="logo-home.png?v=17" alt="Projeto ARCA · Orientação por QR"></div><h2>${esc(d.nome)}${d.ano?' '+d.ano:''}</h2><p class="mut">${d.data?fmtDate(d.data)+' · ':''}${rows.length} de ${d.inscritos} inscritos já terminaram${d.a_decorrer?' · prova a decorrer':''}</p>`;
  const tab=rows.length?`<table class="restab"><thead><tr><th>#</th><th>Atleta</th><th class="t">Tempo</th><th class="t">Chegada</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.nome)}</b><br><small class="mut">${esc(r.codigo)}</small></td><td class="t">${fmt(r.tempo_ms)}${i?`<br><small class="mut">+${fmt(r.tempo_ms-best)}</small>`:''}</td><td class="t">${fmtClock(r.chegada)}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Ainda ninguém terminou.</p>';
  box.innerHTML=`<div class="card">${head}${tab}<p class="mut"><small>Classificação por tempo oficial (inclui penalizações). Atualiza sozinha de 20 em 20 segundos.</small></p>
  <button class="btn" id="btnResPrint">🖨️ Imprimir resultados</button><button class="btn sec" id="btnResCopy">Copiar link</button><button class="btn sec" id="btnResQr">QR do link</button><button class="btn sec" id="btnResCsv">Exportar CSV</button><button class="btn sec" data-go="prova">Voltar</button></div>`;
- $('#btnResPrint').onclick=()=>{const pa=$('#printArea');pa.className='res';pa.innerHTML=`<div style="text-align:center"><img src="logo-home.png?v=16" alt=""><h2>${esc(d.nome)}${d.ano?' '+d.ano:''}</h2><p>${d.data?fmtDate(d.data)+' · ':''}Resultados ${new Date().toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'})}</p></div>${rows.length?`<table><thead><tr><th>#</th><th>Atleta</th><th>Código</th><th>Tempo</th><th>Chegada</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nome)}</td><td>${esc(r.codigo)}</td><td>${fmt(r.tempo_ms)}</td><td>${fmtClock(r.chegada)}</td></tr>`).join('')}</tbody></table>`:'<p>Sem resultados.</p>'}`;try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}setTimeout(()=>{pa.className='';pa.innerHTML=''},1500)};
+ $('#btnResPrint').onclick=()=>{const pa=$('#printArea');pa.className='res';pa.innerHTML=`<div style="text-align:center"><img src="logo-home.png?v=17" alt=""><h2>${esc(d.nome)}${d.ano?' '+d.ano:''}</h2><p>${d.data?fmtDate(d.data)+' · ':''}Resultados ${new Date().toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'})}</p></div>${rows.length?`<table><thead><tr><th>#</th><th>Atleta</th><th>Código</th><th>Tempo</th><th>Chegada</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.nome)}</td><td>${esc(r.codigo)}</td><td>${fmt(r.tempo_ms)}</td><td>${fmtClock(r.chegada)}</td></tr>`).join('')}</tbody></table>`:'<p>Sem resultados.</p>'}`;try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}setTimeout(()=>{pa.className='';pa.innerHTML=''},1500)};
  $('#btnResCopy').onclick=async()=>{try{await navigator.clipboard.writeText(resLink());toast('Link copiado.')}catch(e){toast(resLink())}};
  $('#btnResQr').onclick=()=>openQrText('Resultados: '+d.nome+(d.ano?' '+d.ano:''),resLink(),{file:'QR-resultados-'+S.resSlug});
  $('#btnResCsv').onclick=()=>{const t='Pos;Nome;Codigo;Tempo;Chegada\n'+rows.map((r,i)=>[i+1,r.nome,r.codigo,fmt(r.tempo_ms),fmtClock(r.chegada)].join(';')).join('\n');try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv;charset=utf-8'}));a.download='resultados-'+S.resSlug+'.csv';a.click()}catch(e){toast('Não foi possível exportar.',true)}};
@@ -14241,7 +14241,7 @@ function delPontoFotos(urls){
 
 /* ====== tradução da interface (PT → EN) ======
    A área do administrador fica sempre em português. O conteúdo dos pontos tem o seu próprio texto em inglês. */
-const EN={
+const EN={'ARCA Orientação QR':'ARCA Orientation QR',
 'Orientação QR':'Orientation QR','Registar':'Sign up','O meu registo':'My account','Idioma do conteúdo':'Language',
 'Versão de ensaio: o envio de emails ainda é simulado (o código aparece no ecrã). Os registos, provas e resultados já são guardados no servidor.':'Trial version: emails are still simulated (the code appears on screen). Registrations, races and results are already saved on the server.',
 '🌿 Modo lúdico':'🌿 Leisure mode','Passeio e descoberta: percursos fixos ou gerados à medida':'Walks and discovery: fixed or custom-generated routes',
