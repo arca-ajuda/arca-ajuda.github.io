@@ -13333,6 +13333,7 @@ const FIELD_LBL={name:'nome',concelho:'concelho',freguesia:'freguesia',lat:'lati
 function renderAdmin(){
  const box=$('#adminBox');
  if(LIVE&&liveAdminGate(box))return;
+ if(!LIVE&&!adminUser)adminUser=S.admins[0]; /* modo de apresentação (?demo): entra sem palavra-passe */
  if(!adminUser){
   box.innerHTML=`<div class="card"><h3>Entrar na administração</h3>
   <label for="lgEmail">Email</label><input type="email" id="lgEmail" autocomplete="username" inputmode="email">
