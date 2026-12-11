@@ -132,6 +132,12 @@ input[type=file]::file-selector-button{background:var(--pri2);color:var(--pri);b
 .phmodal.open{display:flex}.phmodal img{max-width:100%;max-height:100%;border-radius:8px}
 
 .autor{text-align:center;font-size:.64rem;color:var(--mut,#5b6b85);margin:1rem 0 5rem;opacity:.5;letter-spacing:.02em}
+
+.phrow{display:grid;grid-template-columns:7.5rem 1fr;gap:.7rem;align-items:start;margin:.6rem 0;padding:.6rem;border:1px solid var(--line);border-radius:12px}
+.phrow .ph{width:7.5rem;height:7.5rem}
+@media(max-width:420px){.phrow{grid-template-columns:1fr}.phrow .ph{width:100%;height:11rem}}
+figure.ph{margin:0}.ph figcaption{font-size:.78rem;padding:.3rem .45rem;background:var(--card);color:var(--ink);border-top:1px solid var(--line)}
+.photos figure.ph.pic{display:flex;flex-direction:column;height:auto;min-height:7rem}.photos figure.ph.pic img{width:100%;height:9rem;object-fit:cover;flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -12751,6 +12757,8 @@ const DEMO_POINTS=[
 ];
 const LOC={P01:'Sé',P02:'Santa Maria Maior',P03:'São Pedro',P04:'São Martinho',P05:'Monte',P06:'Monte',P07:'Sé',P08:'Santo António'};
 DEMO_POINTS.forEach(p=>p.freguesia=LOC[p.id]);
+const LOCAL={P01:'Exemplo: junto ao largo principal',P02:'Exemplo: no miradouro, ao lado do muro',P03:'Exemplo: junto à ponte da ribeira',P04:'Exemplo: à porta da capela',P05:'Exemplo: no início do troço da levada',P06:'Exemplo: no marco do cimo',P07:'Exemplo: à entrada do jardim',P08:'Exemplo: junto à entrada do mercado'};
+DEMO_POINTS.forEach(p=>p.local=LOCAL[p.id]);
 const rn=r=>r.year?`${r.name} ${r.year}`:r.name;
 const DEMO_ROUTES=[
  {id:'L1',type:'ludico',name:'Passeio Teste Curto',ids:['P01','P02','P03','P04']},
@@ -12770,6 +12778,7 @@ function fresh(){if(LIVE)return{v:3,points:[],master:{ver:0,points:[]},devVer:0,
  settings:{lang:'pt',ignoreGps:true,radius:50,simOffline:false},session:null}}
 let S;
 try{const j=JSON.parse(localStorage.getItem(KEY));S=(j&&j.v===3)?j:fresh()}catch(e){S=fresh()}
+if(!LIVE)[].concat(S.points||[],(S.master&&S.master.points)||[]).forEach(p=>{if(!p.local&&LOCAL[p.id])p.local=LOCAL[p.id]});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(LIVE)admPushSoon()}
 const P=id=>S.points.find(p=>p.id===id);
 const activePoints=()=>S.points.filter(p=>p.state==='ativo');
@@ -12846,9 +12855,14 @@ const poiTag=p=>isPoi(p)?`<span class="poi" title="${S.settings.lang==='en'?'Poi
 function openPhoto(src){let m=$('#phModal');if(!m){m=document.createElement('div');m.id='phModal';m.className='phmodal';m.onclick=()=>m.classList.remove('open');document.body.appendChild(m)}m.innerHTML=`<img src="${src}" alt="">`;m.classList.add('open')}
 document.addEventListener('click',e=>{const i=e.target.closest('.ph img');if(i)openPhoto(i.src)});
 function contentHtml(p,open){
- const c=p.content[S.settings.lang]||p.content.pt;
- return `<details class="card content" ${open?'open':''}><summary>${isPoi(p)?POI:'ℹ️'} ${esc(p.name)} · ${S.settings.lang==='en'?'Learn more':'Saber mais'}</summary>
- <div class="photos">${p.photos.map(e=>isUrl(e)?`<div class="ph pic"><img src="${esc(e)}" alt="${esc(p.name)}" loading="lazy"></div>`:`<div class="ph" style="background:${p.color}">${e}</div>`).join('')}</div>
+ const c=p.content[S.settings.lang]||p.content.pt,en=S.settings.lang==='en',caps=p.content.caps||[];let k=0;
+ const gal=p.photos.map(e=>{if(!isUrl(e))return `<div class="ph" style="background:${p.color}">${e}</div>`;
+  const cp=caps[k++]||{},t=(en?cp.en||cp.pt:cp.pt||cp.en)||'';
+  return `<figure class="ph pic"><img src="${esc(e)}" alt="${esc(t||p.name)}" loading="lazy">${t?`<figcaption>${esc(t)}</figcaption>`:''}</figure>`}).join('');
+ const where=[p.local,[p.freguesia,p.concelho].filter(Boolean).join(', ')].filter(Boolean).join(' · ');
+ return `<details class="card content" ${open?'open':''}><summary>${isPoi(p)?POI:'ℹ️'} ${esc(p.name)} · ${en?'Learn more':'Saber mais'}</summary>
+ <p class="mut"><small>📍 ${esc(where)}${isFinite(p.alt)?' · '+p.alt+' m':''}</small></p>
+ <div class="photos">${gal}</div>
  <h4>${esc(c.title)}</h4><p>${esc(c.text)}</p>
  ${LIVE||realPh(p).length?'':`<small class="mut">Fotos de exemplo. Em produção: imagens na nuvem, com cópia offline. Conteúdo v${p.ver}.</small>`}</details>`;
 }
@@ -13219,13 +13233,13 @@ function renderRank(){
 /* ====== pontos e QR ====== */
 const appBase=()=>{let u=(S.settings.appUrl||(LIVE?DEFAULT_APP:location.href.split('#')[0])).trim().split('#')[0];return u};
 function pointUrl(id){return appBase()+'#p='+id}
-const pointComplete=p=>!!p&&String(p.name||'').length>=3&&!!p.concelho&&!!p.freguesia&&isFinite(p.lat)&&isFinite(p.lng)&&p.lat!==''&&p.lng!=='';
-const pointCaption=p=>[p.name,p.id+' · '+p.freguesia+', '+p.concelho];
+const pointComplete=p=>!!p&&String(p.name||'').length>=3&&!!p.concelho&&!!p.freguesia&&String(p.local||'').trim().length>=3&&isFinite(p.lat)&&isFinite(p.lng)&&p.lat!==''&&p.lng!=='';
+const pointCaption=p=>[p.name,p.local||'',p.id+' · '+p.freguesia+', '+p.concelho].filter(Boolean);
 function qrSvg(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){return '<p class="mut">Não foi possível gerar o QR.</p>'}}
 function renderPoints(){
  const stale=S.devVer!==S.master.ver,run=S.session&&S.session.status==='run';
  $('#listStatus').innerHTML=stale?`<div class="banner warn">A lista de pontos neste telemóvel é a versão ${S.devVer}, mas já há a versão ${S.master.ver}. ${run?'Atualiza quando acabares o percurso.':'Atualiza quando estiveres online.'}</div>`:`<p class="mut"><small>Lista de pontos atualizada · versão ${S.devVer}</small></p>`;
- $('#pointsList').innerHTML=S.points.map(p=>`<li><span><b>${esc(p.name)}</b> ${poiTag(p)} <small class="mut">${p.id} · ${esc(p.freguesia)}, ${esc(p.concelho)} · ${p.alt} m</small> <span class="badge ${p.state}">${ST_LBL[p.state]}</span></span><span><button class="btn sm sec" data-qr="${p.id}">QR</button><button class="btn sm sec" data-rep="${p.id}">⚠️ Reportar</button><button class="btn sm" data-sim="${p.id}">Simular leitura</button></span></li>`).join('');
+ $('#pointsList').innerHTML=S.points.map(p=>`<li><span><b>${esc(p.name)}</b> ${poiTag(p)} <small class="mut">${p.id} · ${p.local?esc(p.local)+" · ":""}${esc(p.freguesia)}, ${esc(p.concelho)} · ${p.alt} m</small> <span class="badge ${p.state}">${ST_LBL[p.state]}</span></span><span><button class="btn sm sec" data-qr="${p.id}">QR</button><button class="btn sm sec" data-rep="${p.id}">⚠️ Reportar</button><button class="btn sm" data-sim="${p.id}">Simular leitura</button></span></li>`).join('');
  $$('[data-qr]').forEach(b=>b.onclick=()=>openQr(b.dataset.qr));
  $$('[data-sim]').forEach(b=>b.onclick=()=>handleScan(b.dataset.sim));
  $$('[data-rep]').forEach(b=>b.onclick=()=>openReport(b.dataset.rep));
@@ -13234,7 +13248,7 @@ let qrCur=null;
 function openQrText(title,url,opts){opts=opts||{};qrCur={title,url,lines:opts.lines||[title],file:opts.file||'qr'};
  $('#qrTitle').textContent=title;$('#qrBanner').innerHTML=opts.banner?`<div class="banner">${opts.banner}</div>`:'';
  $('#qrSvg').innerHTML=qrSvg(url);$('#qrCap').innerHTML=qrCur.lines.map(esc).join('<br>');$('#qrUrl').textContent=url;$('#qrModal').classList.add('open')}
-function openQr(id,banner){const p=P(id)||MP(id);if(!pointComplete(p)){toast('O QR só é gerado com o nome, o concelho, a freguesia e o GPS preenchidos.',true);return}openQrText(p.name+' ('+p.id+')',pointUrl(id),{lines:pointCaption(p),file:'QR-'+p.id,banner})}
+function openQr(id,banner){const p=P(id)||MP(id);if(!pointComplete(p)){toast('O QR só é gerado com o nome, o local, o concelho, a freguesia e o GPS preenchidos.',true);return}openQrText(p.name+' ('+p.id+')',pointUrl(id),{lines:pointCaption(p),file:'QR-'+p.id,banner})}
 function openAppQr(){
  const u=appBase();
  openQrText('Instalar a app Orientação QR',u,{lines:['Orientação QR','Lê o QR para abrir e instalar a app','Android: menu ⋮ → Instalar app · iPhone: Partilhar → Adicionar ao ecrã principal'],file:'QR-instalar-app',
@@ -13313,6 +13327,8 @@ function validatePoint(d,id){
  if(d.name.length<3||d.name.length>60)er.push('O nome do local deve ter entre 3 e 60 caracteres.');
  if(!d.concelho)er.push('Escreve o concelho.');
  if(!d.freguesia)er.push('Escreve a freguesia.');
+ if(!d.local||d.local.length<3)er.push('Escreve o local: onde está o ponto, por palavras tuas (ex.: junto ao marco, à porta da capela).');
+ if(d.local&&d.local.length>100)er.push('O local deve ter no máximo 100 caracteres.');
  if(!isFinite(d.lat)||d.lat<-90||d.lat>90)er.push('Latitude inválida (número, por exemplo 32.65000).');
  if(!isFinite(d.lng)||d.lng<-180||d.lng>180)er.push('Longitude inválida (número, por exemplo -16.92000).');
  if(!isFinite(d.alt)||d.alt<-50||d.alt>2000)er.push('Altitude inválida (entre -50 e 2000 m).');
@@ -13329,11 +13345,11 @@ function validatePoint(d,id){
  return {er,wa};
 }
 function newPoint(d,now,by,txt){
- const p={id:nextPointId(),name:d.name,concelho:d.concelho,freguesia:d.freguesia,lat:d.lat,lng:d.lng,alt:d.alt,nfc:d.nfc,state:d.state||'ativo',ver:1,photos:d.photos&&d.photos.length?d.photos:['📍'],color:'#e5e7eb',
-  content:{pt:{title:d.name,text:d.textPt||'Texto por preencher.'},en:{title:d.nameEn||d.name,text:d.textEn||'Text to be filled in.'}},updatedAt:now,hist:[{t:now,by,txt}]};
+ const p={id:nextPointId(),name:d.name,local:d.local||'',concelho:d.concelho,freguesia:d.freguesia,lat:d.lat,lng:d.lng,alt:d.alt,nfc:d.nfc,state:d.state||'ativo',ver:1,photos:d.photos&&d.photos.length?d.photos:['📍'],color:'#e5e7eb',
+  content:{pt:{title:d.name,text:d.textPt||'Texto por preencher.'},en:{title:d.nameEn||d.name,text:d.textEn||'Text to be filled in.'},caps:capsFor(d)},updatedAt:now,hist:[{t:now,by,txt}]};
  S.master.points.push(p);return p;
 }
-const FIELD_LBL={name:'nome',concelho:'concelho',freguesia:'freguesia',lat:'latitude',lng:'longitude',alt:'altitude',nfc:'NFC',state:'estado'};
+const FIELD_LBL={name:'nome',local:'local',concelho:'concelho',freguesia:'freguesia',lat:'latitude',lng:'longitude',alt:'altitude',nfc:'NFC',state:'estado'};
 
 /* ====== ecrã ====== */
 function renderAdmin(){
@@ -13378,9 +13394,9 @@ function admPontos(){
 }
 function renderAdmList(){
  const q=normName(admQuery);
- const ps=S.master.points.filter(p=>(admFilter==='todos'||p.state===admFilter)&&(!q||normName([p.id,p.name,p.freguesia,p.concelho,p.nfc].join(' ')).includes(q)));
+ const ps=S.master.points.filter(p=>(admFilter==='todos'||p.state===admFilter)&&(!q||normName([p.id,p.name,p.local||'',p.freguesia,p.concelho,p.nfc].join(' ')).includes(q)));
  $('#admList').innerHTML=ps.length?ps.map(p=>`<div class="pcard ${p.state}"><div><b>${esc(p.name)}</b> ${poiTag(p)} <span class="badge">${p.id}</span> <span class="badge ${p.state}">${ST_LBL[p.state]}</span></div>
- <div class="mut">📍 ${esc(p.freguesia)}, ${esc(p.concelho)}</div>
+ <div class="mut">📍 ${p.local?esc(p.local)+" · ":""}${esc(p.freguesia)}, ${esc(p.concelho)}</div>
  ${p.state==='manutencao'?`<div class="banner warn" style="margin:.4rem 0">⚠️ Desativado${p.motivo?': '+esc(p.motivo):''}. Fora dos percursos até ser reposto.</div>`:''}
  <div class="mut"><small>GPS ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)} · ${p.alt} m<br>NFC ${p.nfc?esc(p.nfc):'—'} · v${p.ver} · ${p.updatedAt?adminTime(p.updatedAt):'sem alterações'}</small></div>
  <div><button class="btn sm" data-ed="${p.id}">Editar</button>${pointComplete(p)?`<button class="btn sm sec" data-qr2="${p.id}">QR</button>`:`<button class="btn sm sec" disabled title="Faltam dados">QR (faltam dados)</button>`}${p.state==='ativo'?`<button class="btn sm bad" data-off="${p.id}">Desativar</button>`:`<button class="btn sm" data-st="${p.id}|ativo">${p.state==='manutencao'?'Ativar (reposto)':'Reativar'}</button>`}${p.state!=='arquivado'?`<button class="btn sm sec" data-st="${p.id}|arquivado">Arquivar</button>`:''}</div></div>`).join(''):'<div class="card mut">Nenhum ponto corresponde.</div>';
@@ -13426,11 +13442,12 @@ function deactivatePoint(p,pre){
  };
 }
 function pointFormHtml(p){
- const n=!p,v=p||{name:'',concelho:'',freguesia:'',lat:'',lng:'',alt:0,nfc:'',state:'ativo',content:{pt:{text:''},en:{title:'',text:''}}};
+ const n=!p,v=p||{name:'',local:'',concelho:'',freguesia:'',lat:'',lng:'',alt:0,nfc:'',state:'ativo',content:{pt:{text:''},en:{title:'',text:''}}};
  const opt=a=>a.map(x=>`<option value="${esc(x)}">`).join('');
  return `<div class="card"><h3>${n?'Novo ponto':'Editar '+esc(p.id)+' · '+esc(p.name)}</h3>
- <p class="mut">${n?`O ID e o QR são gerados ao guardar, quando o nome, o concelho, a freguesia e o GPS estiverem preenchidos: <b>P${String(S.nextPoint).padStart(2,'0')}</b>. O ID nunca muda e nunca é reutilizado.`:`ID <b>${p.id}</b> (fixo, é o que está no QR). Mudar o nome ou a freguesia não altera o QR, mas convém imprimir a etiqueta de novo. Se o ponto mudar mesmo de sítio, arquiva-o e cria outro.`}</p>
+ <p class="mut">${n?`O ID e o QR são gerados ao guardar, quando o nome, o local, o concelho, a freguesia e o GPS estiverem preenchidos: <b>P${String(S.nextPoint).padStart(2,'0')}</b>. O ID nunca muda e nunca é reutilizado.`:`ID <b>${p.id}</b> (fixo, é o que está no QR). Mudar o nome ou a freguesia não altera o QR, mas convém imprimir a etiqueta de novo. Se o ponto mudar mesmo de sítio, arquiva-o e cria outro.`}</p>
  <label for="edName">Nome do local</label><input type="text" id="edName" maxlength="60" value="${esc(v.name)}" placeholder="ex.: Miradouro do Sol">
+ <label for="edLocal">Local (onde está o ponto, escrito por ti)</label><input type="text" id="edLocal" maxlength="100" value="${esc(v.local||'')}" placeholder="ex.: junto ao marco, à porta da capela">
  <label for="edConc">Concelho</label><input type="text" id="edConc" list="dlConc" maxlength="40" value="${esc(v.concelho)}" autocomplete="off" placeholder="escreve ou escolhe">
  <datalist id="dlConc">${opt(concList())}</datalist>
  <label for="edFreg">Freguesia</label><input type="text" id="edFreg" list="dlFreg" maxlength="50" value="${esc(v.freguesia)}" autocomplete="off" placeholder="escreve ou escolhe uma já usada">
@@ -13443,25 +13460,31 @@ function pointFormHtml(p){
  <label for="edPt">Texto (PT)</label><textarea id="edPt">${esc(v.content.pt.text)}</textarea>
  <label for="edEnT">Título (EN)</label><input type="text" id="edEnT" value="${esc(v.content.en.title||'')}">
  <label for="edEn">Texto (EN)</label><textarea id="edEn">${esc(v.content.en.text)}</textarea>
- <label>Fotos do ponto de interesse (até 4)</label>
- <p class="mut"><small>Mostram-se ao turista, por baixo do nome do ponto. Com fotos ou texto, o ponto fica marcado com ${POI}.</small></p>
+ <label>Fotos do ponto de interesse (até 5, cada uma com descrição)</label>
+ <p class="mut"><small>Mostram-se ao turista, por baixo do nome do ponto, cada uma com a sua descrição em português e em inglês. Com fotos ou texto, o ponto fica marcado com ${POI}.</small></p>
  <div id="edPhotos" class="photos"></div>
  <input type="file" id="edPhFile" accept="image/*" hidden><button class="btn sec sm" id="btnAddPh">📷 Adicionar foto</button>
  <div id="edMsg"></div>
  <button class="btn" id="btnSavePt">Guardar</button><button class="btn sec" id="btnCancelPt">Cancelar</button>
  ${n||!p.hist.length?'':`<details style="margin-top:.8rem"><summary class="mut">Histórico (${p.hist.length})</summary><ul class="list">${p.hist.slice(0,8).map(h=>`<li><span><small>${adminTime(h.t)} · ${esc(h.by)}</small><br>${esc(h.txt)}</span></li>`).join('')}</ul></details>`}</div>`;
 }
-let fPh=[],fDel=[];
-function drawEdPh(){const b=$('#edPhotos');if(!b)return;b.innerHTML=fPh.length?fPh.map((u,i)=>`<div class="ph pic" style="position:relative"><img src="${esc(u)}" alt="Foto ${i+1}"><button class="btn sm bad phx" data-phx="${i}" aria-label="Remover foto ${i+1}">✕</button></div>`).join(''):'<small class="mut">Ainda sem fotos.</small>';
- $$('[data-phx]',b).forEach(x=>x.onclick=()=>{fDel.push(fPh[+x.dataset.phx]);fPh.splice(+x.dataset.phx,1);drawEdPh()})}
+let fPh=[],fDel=[],fCap=[];
+const capsFor=d=>(d.photos||[]).filter(isUrl).map((u,i)=>({pt:((d.caps||[])[i]||{}).pt||'',en:((d.caps||[])[i]||{}).en||''}));
+function drawEdPh(){const b=$('#edPhotos');if(!b)return;
+ while(fCap.length<fPh.length)fCap.push({pt:'',en:''});fCap.length=fPh.length;
+ b.className='';b.innerHTML=fPh.length?fPh.map((u,i)=>`<div class="phrow"><div class="ph pic" style="position:relative"><img src="${esc(u)}" alt="Foto ${i+1}"><button class="btn sm bad phx" data-phx="${i}" aria-label="Remover foto ${i+1}">✕</button></div>
+ <div><label for="cp${i}">Foto ${i+1}: descrição (PT)</label><input type="text" id="cp${i}" data-cap="${i}|pt" maxlength="140" value="${esc(fCap[i].pt)}" placeholder="ex.: vista do miradouro ao fim da tarde">
+ <label for="ce${i}">Photo ${i+1}: description (EN)</label><input type="text" id="ce${i}" data-cap="${i}|en" maxlength="140" value="${esc(fCap[i].en)}" placeholder="e.g. view from the lookout at sunset"></div></div>`).join(''):'<small class="mut">Ainda sem fotos.</small>';
+ $$('[data-phx]',b).forEach(x=>x.onclick=()=>{const i=+x.dataset.phx;fDel.push(fPh[i]);fPh.splice(i,1);fCap.splice(i,1);drawEdPh()});
+ $$('[data-cap]',b).forEach(x=>x.oninput=()=>{const [i,l]=x.dataset.cap.split('|');fCap[+i][l]=x.value})}
 function renderAdmForm(){
  const f=$('#admForm');if(!f)return;
  if(!adding&&!editId){f.innerHTML='';return}
  const p=adding?null:MP(editId);
  if(!adding&&!p){editId=null;f.innerHTML='';return}
  f.innerHTML=pointFormHtml(p);
- fPh=p?realPh(p).slice():[];fDel=[];drawEdPh();
- $('#btnAddPh').onclick=()=>{if(fPh.length>=4){toast('Máximo de 4 fotos.',true);return}$('#edPhFile').click()};
+ fPh=p?realPh(p).slice():[];fDel=[];fCap=p?((p.content.caps||[]).slice(0,fPh.length).map(c=>({pt:c.pt||'',en:c.en||''}))):[];drawEdPh();
+ $('#btnAddPh').onclick=()=>{if(fPh.length>=5){toast('Máximo de 5 fotos.',true);return}$('#edPhFile').click()};
  $('#edPhFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=await shrinkPhoto(f,1000);const u=LIVE?await upPontoFoto(d):d;fPh.push(u);drawEdPh()}catch(x){toast(LIVE?errPt(x):'Não foi possível ler essa foto.',true)}};
  $('#btnCancelPt').onclick=()=>{adding=false;editId=null;warnSeen='';renderAdmForm()};
  $('#btnSavePt').onclick=savePointForm;
@@ -13473,7 +13496,7 @@ function renderAdmForm(){
 }
 function readPointForm(){
  const r6=x=>Math.round(x*1e6)/1e6;
- return {name:$('#edName').value.trim().replace(/\s+/g,' '),concelho:canon($('#edConc').value,concList()),freguesia:canon($('#edFreg').value,distinct('freguesia')),
+ return {name:$('#edName').value.trim().replace(/\s+/g,' '),local:$('#edLocal').value.trim().replace(/\s+/g,' '),caps:fCap.map(c=>({pt:(c.pt||'').trim(),en:(c.en||'').trim()})),concelho:canon($('#edConc').value,concList()),freguesia:canon($('#edFreg').value,distinct('freguesia')),
   photos:fPh.slice(),lat:r6(num($('#edLat').value)),lng:r6(num($('#edLng').value)),alt:num($('#edAlt').value||0),nfc:normNfc($('#edNfc').value),
   state:$('#edState')?$('#edState').value:'ativo',textPt:$('#edPt').value.trim(),nameEn:$('#edEnT').value.trim(),textEn:$('#edEn').value.trim()};
 }
@@ -13495,6 +13518,7 @@ function savePointForm(){
  if(p.content.pt.title!==d.name){p.content.pt.title=d.name}
  if(p.content.en.title!==tn){p.content.en.title=tn;ch.push('título EN')}
  const np=d.photos.length?d.photos:['📍'];if(JSON.stringify(np)!==JSON.stringify(p.photos)){p.photos=np;ch.push('fotos ('+d.photos.length+')')}
+ const nc=capsFor(d);if(JSON.stringify(nc)!==JSON.stringify(p.content.caps||[])){p.content.caps=nc;ch.push('descrições das fotos')}
  if(LIVE)delPontoFotos(fDel);
  if(!ch.length){toast('Nada mudou.');return}
  p.ver++;p.updatedAt=now;p.hist.unshift({t:now,by,txt:ch.join('; ')});p.hist=p.hist.slice(0,30);
@@ -13502,9 +13526,9 @@ function savePointForm(){
 }
 
 /* ====== CSV ====== */
-const CSV_COLS=['id','nome','concelho','freguesia','latitude','longitude','altitude','nfc','estado'];
+const CSV_COLS=['id','nome','local','concelho','freguesia','latitude','longitude','altitude','nfc','estado'];
 const csvCell=v=>{v=String(v==null?'':v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-function csvExport(){return '\ufeff'+[CSV_COLS.join(';'),...S.master.points.map(p=>[p.id,p.name,p.concelho,p.freguesia,String(p.lat).replace('.',','),String(p.lng).replace('.',','),p.alt,p.nfc,ST_LBL[p.state]].map(csvCell).join(';'))].join('\r\n')}
+function csvExport(){return '\ufeff'+[CSV_COLS.join(';'),...S.master.points.map(p=>[p.id,p.name,p.local||'',p.concelho,p.freguesia,String(p.lat).replace('.',','),String(p.lng).replace('.',','),p.alt,p.nfc,ST_LBL[p.state]].map(csvCell).join(';'))].join('\r\n')}
 function parseCsv(t){
  t=String(t).replace(/^\ufeff/,'');const first=t.split(/\r?\n/)[0]||'',del=first.includes(';')?';':',';
  const rows=[];let row=[],cur='',q=false;
@@ -13519,14 +13543,14 @@ function parseCsv(t){
 function csvBuildPlan(text){
  const rows=parseCsv(text),errs=[],ops=[];
  if(rows.length<2)return {errs:['O texto está vazio ou só tem o cabeçalho.'],ops,warns:[]};
- const head=rows[0].map(normName),idx=k=>head.indexOf(k),miss=['nome','concelho','freguesia','latitude','longitude'].filter(k=>idx(k)<0);
+ const head=rows[0].map(normName),idx=k=>head.indexOf(k),miss=['nome','local','concelho','freguesia','latitude','longitude'].filter(k=>idx(k)<0);
  if(miss.length)return {errs:['Faltam colunas no cabeçalho: '+miss.join(', ')+'.'],ops,warns:[]};
  const seenId=new Set(),seenNfc=new Set(),warns=[];
  rows.slice(1).forEach((r,i)=>{
   const ln=i+2,g=k=>idx(k)<0?'':String(r[idx(k)]==null?'':r[idx(k)]).trim(),id=g('id').toUpperCase(),sr=normName(g('estado'))||'ativo';
   const st=/^ativo/.test(sr)?'ativo':sr==='manutencao'?'manutencao':sr==='arquivado'?'arquivado':null;
   if(!st){errs.push(`Linha ${ln}: estado inválido (Ativo, Manutenção ou Arquivado).`);return}
-  const d={name:g('nome').replace(/\s+/g,' '),concelho:canon(g('concelho'),concList()),freguesia:canon(g('freguesia'),distinct('freguesia')),lat:num(g('latitude')),lng:num(g('longitude')),alt:g('altitude')===''?0:num(g('altitude')),nfc:normNfc(g('nfc')),state:st};
+  const d={name:g('nome').replace(/\s+/g,' '),local:g('local').replace(/\s+/g,' '),concelho:canon(g('concelho'),concList()),freguesia:canon(g('freguesia'),distinct('freguesia')),lat:num(g('latitude')),lng:num(g('longitude')),alt:g('altitude')===''?0:num(g('altitude')),nfc:normNfc(g('nfc')),state:st};
   if(id){if(!MP(id)){errs.push(`Linha ${ln}: o ID ${id} não existe. Deixa o ID vazio para criar um ponto novo.`);return}if(seenId.has(id)){errs.push(`Linha ${ln}: ID ${id} repetido.`);return}seenId.add(id)}
   const v=validatePoint(d,id||null);v.er.forEach(e=>errs.push(`Linha ${ln}: ${e}`));v.wa.forEach(w=>warns.push(`Linha ${ln}: ${w}`));
   if(d.nfc){if(seenNfc.has(d.nfc))errs.push(`Linha ${ln}: código NFC repetido no texto.`);seenNfc.add(d.nfc)}
@@ -13546,7 +13570,7 @@ function renderAdmImport(){
  const b=$('#admImp');if(!b)return;
  if(!admImport){b.innerHTML='';return}
  b.innerHTML=`<div class="card"><h3>Importar pontos (CSV)</h3>
- <p class="mut"><small>Colunas: id; nome; concelho; freguesia; latitude; longitude; altitude; nfc; estado. Linha com ID atualiza esse ponto. Linha sem ID cria um ponto novo. Só se aplica se não houver erros. Exporta primeiro para teres o modelo (abre em Excel).</small></p>
+ <p class="mut"><small>Colunas: id; nome; local; concelho; freguesia; latitude; longitude; altitude; nfc; estado. Linha com ID atualiza esse ponto. Linha sem ID cria um ponto novo. Só se aplica se não houver erros. Exporta primeiro para teres o modelo (abre em Excel).</small></p>
  <input type="file" id="csvFile" accept=".csv,.txt">
  <label for="csvText">ou cola aqui o conteúdo</label><textarea id="csvText" style="min-height:8rem">${esc(csvTextKeep)}</textarea>
  <div id="csvOut"></div><button class="btn" id="btnCsvCheck">Validar</button><button class="btn sec" id="btnCsvClose">Fechar</button></div>`;
@@ -13833,12 +13857,12 @@ function liveLogout(){
 }
 
 /* conversões */
-const HK={nome:'nome',concelho:'concelho',freguesia:'freguesia',lat:'latitude',lng:'longitude',alt:'altitude',nfc:'NFC',estado:'estado',motivo:'motivo',conteudo:'texto',fotos:'fotos'};
+const HK={nome:'nome',concelho:'concelho',freguesia:'freguesia',lat:'latitude',lng:'longitude',alt:'altitude',nfc:'NFC',estado:'estado',motivo:'motivo',conteudo:'texto',fotos:'fotos',local:'local'};
 function dbToPoint(r,hist){
- return {id:r.id,name:r.nome,concelho:r.concelho,freguesia:r.freguesia,lat:r.lat,lng:r.lng,alt:r.alt,nfc:r.nfc||'',state:r.estado,motivo:r.motivo||'',ver:r.versao,updatedAt:Date.parse(r.atualizado_em)||0,hist:hist||[],
+ return {id:r.id,name:r.nome,local:r.local||'',concelho:r.concelho,freguesia:r.freguesia,lat:r.lat,lng:r.lng,alt:r.alt,nfc:r.nfc||'',state:r.estado,motivo:r.motivo||'',ver:r.versao,updatedAt:Date.parse(r.atualizado_em)||0,hist:hist||[],
   photos:Array.isArray(r.fotos)&&r.fotos.length?r.fotos:['📍'],color:'#e5e7eb',content:r.conteudo&&r.conteudo.pt?r.conteudo:{pt:{title:r.nome,text:''},en:{title:r.nome,text:''}}};
 }
-const pointToDb=p=>({id:p.id,nome:p.name,concelho:p.concelho,freguesia:p.freguesia,lat:p.lat,lng:p.lng,alt:p.alt,nfc:p.nfc||null,estado:p.state,motivo:p.motivo||'',conteudo:p.content,fotos:p.photos});
+const pointToDb=p=>({id:p.id,nome:p.name,local:p.local||'',concelho:p.concelho,freguesia:p.freguesia,lat:p.lat,lng:p.lng,alt:p.alt,nfc:p.nfc||null,estado:p.state,motivo:p.motivo||'',conteudo:p.content,fotos:p.photos});
 const dbToRoute=r=>({id:r.id,type:r.tipo,name:r.nome,year:r.ano||undefined,slug:r.slug||undefined,date:r.data||'',open:!!r.inscricoes_abertas,live:!!r.a_decorrer,ids:r.pontos});
 const routeToDb=r=>({id:r.id,tipo:r.type,nome:r.name,ano:r.year||null,slug:r.slug||null,data:r.date||null,inscricoes_abertas:!!r.open,a_decorrer:!!r.live,pontos:r.ids});
 
