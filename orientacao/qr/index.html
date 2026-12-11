@@ -103,7 +103,8 @@ details.content{padding:.8rem 1rem}
 .row2{display:grid;gap:.5rem;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr))}
 .ptsel{display:flex;flex-wrap:wrap;gap:.4rem}
 
-.logo-h{height:2.3rem;width:2.3rem;border-radius:50%;background:#fff;vertical-align:middle;margin-right:.3rem}
+.logo-h{height:2.7rem;width:2.7rem;border-radius:10px;background:#fff;padding:2px;object-fit:contain;flex:none}
+header.top h1{display:flex;align-items:center;gap:.5rem;min-width:0}
 .logo-big{text-align:center;margin:.2rem 0 .6rem}.logo-big img{width:min(12rem,58vw);height:auto}
 @media (prefers-color-scheme:dark){.logo-big img{background:#fff;border-radius:20px;padding:.5rem}}
 .restab{width:100%;border-collapse:collapse}.restab th,.restab td{padding:.4rem .3rem;border-bottom:1px solid var(--line);text-align:left}.restab td.t,.restab th.t{text-align:right;font-variant-numeric:tabular-nums}
@@ -134,7 +135,7 @@ input[type=file]::file-selector-button{background:var(--pri2);color:var(--pri);b
 </head>
 <body>
 <header class="top">
-  <h1><img src="logo-head.png?v=14" class="logo-h" alt="Projeto ARCA"> ARCA Orientação QR</h1>
+  <h1><img src="logo-home.png?v=17" class="logo-h" alt="Projeto ARCA · Orientação por QR"><span>ARCA Orientação QR</span></h1>
   <div class="hright">
     <button id="userChip" class="userchip" aria-label="O meu registo">Registar</button>
     <select class="lang" id="langSel" aria-label="Idioma do conteúdo"><option value="pt">PT</option><option value="en">EN</option></select>
