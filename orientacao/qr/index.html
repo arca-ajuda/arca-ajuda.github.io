@@ -108,6 +108,22 @@ details.content{padding:.8rem 1rem}
 .restab{width:100%;border-collapse:collapse}.restab th,.restab td{padding:.4rem .3rem;border-bottom:1px solid var(--line);text-align:left}.restab td.t,.restab th.t{text-align:right;font-variant-numeric:tabular-nums}
 @media print{#printArea.res{display:block!important}#printArea.res table{width:100%;border-collapse:collapse;color:#000}#printArea.res td,#printArea.res th{border-bottom:1px solid #000;padding:.3rem;text-align:left}#printArea.res img{width:5rem;height:5rem}}
 .help{font-size:.95rem;line-height:1.5}.help ul,.help ol{padding-left:1.2rem}.help code{word-break:break-all;background:var(--bg);padding:0 .25rem;border-radius:4px}
+/* cor do Projeto ARCA (verde do logo) em traços de destaque; sem azuis */
+:root{--arca:#68a314;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--arca:#8cc63f;color-scheme:dark}}
+html{accent-color:var(--arca);-webkit-tap-highlight-color:rgba(104,163,20,.25)}
+a,a:visited{color:var(--pri)}
+::selection{background:rgba(104,163,20,.3)}
+:focus-visible{outline:3px solid var(--arca);outline-offset:2px}
+input:focus,select:focus,textarea:focus{border-color:var(--arca);outline:none;box-shadow:0 0 0 3px rgba(104,163,20,.25)}
+header.top{border-bottom:4px solid var(--arca)}
+nav.tabs{border-top:2px solid var(--arca)}
+nav.tabs button.on{box-shadow:inset 0 3px 0 var(--arca)}
+h2{display:inline-block;border-bottom:3px solid var(--arca);padding-bottom:.1rem}
+.card{border-left:4px solid var(--arca)}
+.banner{border-left:4px solid var(--arca)}.banner.warn{border-left-color:var(--warn)}
+.chip.on{box-shadow:inset 0 -3px 0 var(--arca)}
+input[type=file]::file-selector-button{background:var(--pri2);color:var(--pri);border:1px solid var(--arca);border-radius:8px;padding:.35rem .7rem;margin-right:.6rem}
 </style>
 </head>
 <body>
@@ -213,10 +229,10 @@ details.content{padding:.8rem 1rem}
 
 <nav class="tabs" id="tabs" aria-label="Navegação">
   <button data-go="home" class="on"><span class="ic">🏠</span>Início</button>
-  <button data-go="run"><span class="ic">🧭</span>Percurso</button>
+  <button data-go="run"><span class="ic">🥾</span>Percurso</button>
   <button data-go="rank"><span class="ic">🏆</span>Rankings</button>
   <button data-go="points"><span class="ic">📍</span>Pontos</button>
-  <button data-go="admin"><span class="ic">⚙️</span>Admin</button>
+  <button data-go="admin"><span class="ic">🔑</span>Admin</button>
 </nav>
 
 <button id="sos" aria-label="Emergência 112: mantém premido 2 a 3 segundos">SOS<small>112 · manter</small></button>
@@ -12716,7 +12732,7 @@ const mk=(id,name,en,lat,lng,alt,photos,color,pt,te)=>({id,name,concelho:'Funcha
 const DEMO_POINTS=[
  mk('P01','Largo de Partida','Starting Square',32.6500,-16.9200,40,['🏁','🌳'],'#cfe8d5','Texto de teste: ponto de partida habitual. Aqui entra uma pequena história do local, com duas a quatro frases.','Test text: the usual starting point. A short story of the place goes here, in two to four sentences.'),
  mk('P02','Miradouro do Sol','Sun Viewpoint',32.6525,-16.9180,70,['🌅','🔭'],'#fde7c2','Texto de teste: miradouro com vista para a baía. Aqui podes contar o que se vê e quando vale a pena ir.','Test text: viewpoint over the bay. Here you can tell what can be seen and the best time to go.'),
- mk('P03','Ribeira Velha','Old Stream',32.6550,-16.9230,120,['💧','🪨'],'#cde6f3','Texto de teste: ribeira e antigas levadas. Espaço para história da água na ilha.','Test text: stream and old irrigation channels. Space for the history of water on the island.'),
+ mk('P03','Ribeira Velha','Old Stream',32.6550,-16.9230,120,['💧','🪨'],'#e3f4c8','Texto de teste: ribeira e antigas levadas. Espaço para história da água na ilha.','Test text: stream and old irrigation channels. Space for the history of water on the island.'),
  mk('P04','Capela de Teste','Test Chapel',32.6480,-16.9250,90,['⛪','🕯️'],'#e5dcf3','Texto de teste: pequena capela. Aqui cabem datas, tradições e uma curiosidade.','Test text: small chapel. Dates, traditions and a curiosity fit here.'),
  mk('P05','Levada do Meio','Middle Levada',32.6590,-16.9150,210,['🌿','🥾'],'#d8ecd0','Texto de teste: troço de levada. Aviso de segurança e vegetação típica podem aparecer aqui.','Test text: levada section. Safety notice and typical vegetation can appear here.'),
  mk('P06','Pico do Teste','Test Peak',32.6620,-16.9260,300,['🏔️','☁️'],'#dfe5ec','Texto de teste: ponto mais alto. Nota sobre vento, nevoeiro e vista.','Test text: highest point. Note on wind, fog and views.'),
@@ -12830,9 +12846,9 @@ function renderInstall(){
  const b=$('#installBox');if(!b)return;
  if(isStandalone()){b.innerHTML='';return}
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
- b.innerHTML=deferredPrompt?'<div class="banner">📲 Instala esta app no telemóvel: <button class="btn sm" id="btnInstall">Instalar</button></div>'
-  :ios?'<div class="banner">📲 Para instalar: toca em Partilhar e depois em «Adicionar ao ecrã principal».</div>'
-  :'<div class="banner">📲 Podes instalar esta app: menu ⋮ do browser e «Instalar app».</div>';
+ b.innerHTML=deferredPrompt?'<div class="banner">📱 Instala esta app no telemóvel: <button class="btn sm" id="btnInstall">Instalar</button></div>'
+  :ios?'<div class="banner">📱 Para instalar: toca em Partilhar e depois em «Adicionar ao ecrã principal».</div>'
+  :'<div class="banner">📱 Podes instalar esta app: menu ⋮ do browser e «Instalar app».</div>';
  const bi=$('#btnInstall');
  if(bi)bi.onclick=async()=>{try{deferredPrompt.prompt();await deferredPrompt.userChoice}catch(e){}deferredPrompt=null;renderInstall()};
 }
@@ -14188,6 +14204,142 @@ async function delPhoto(a){
  await sb('/rest/v1/alertas?id=eq.'+a.id,{method:'PATCH',user:true,body:{foto_path:null},headers:{Prefer:'return=minimal'}});
  a.foto_path=null;
 }
+
+/* ====== tradução da interface (PT → EN) ======
+   A área do administrador fica sempre em português. O conteúdo dos pontos tem o seu próprio texto em inglês. */
+const EN={
+'Orientação QR':'Orientation QR','Registar':'Sign up','O meu registo':'My account','Idioma do conteúdo':'Language',
+'Versão de ensaio: o envio de emails ainda é simulado (o código aparece no ecrã). Os registos, provas e resultados já são guardados no servidor.':'Trial version: emails are still simulated (the code appears on screen). Registrations, races and results are already saved on the server.',
+'🌿 Modo lúdico':'🌿 Leisure mode','Passeio e descoberta: percursos fixos ou gerados à medida':'Walks and discovery: fixed or custom-generated routes',
+'🏁 Modo prova':'🏁 Race mode','Inscrição, pontos fixos e resultado automático':'Sign-up, fixed points and automatic result',
+'📷 Ler um ponto':'📷 Scan a point','Câmara (QR). Com NFC, encostar ao ponto abre esta página.':'Camera (QR). With NFC, tapping the point opens this page.',
+'🏆 Rankings':'🏆 Rankings','Por percurso, por nível, geral e mais feitos':'By route, by level, overall and most done',
+'Registo':'Sign-up','Escolhe um nome de utilizador (pode ser virtual). O código pessoal é atribuído automaticamente e fica ligado a esta app, neste telemóvel.':'Choose a username (it can be made up). Your personal code is assigned automatically and stays linked to this app, on this phone.',
+'Nome de utilizador':'Username','ex.: Ana':'e.g. Ana','Agora não':'Not now',
+'Modo lúdico':'Leisure mode','Percursos fixos':'Fixed routes','(com ranking)':'(with ranking)','Gerar percurso à medida':'Generate a custom route',
+'Estou no ponto':'I am at point','Número de pontos a fazer':'Number of points to visit','Chegada':'Finish','Num ponto perto do início (ex.: carro)':'At a point near the start (e.g. car)','Num ponto qualquer':'At any point','Sem cronómetro (passeio cultural)':'No timer (cultural walk)','Gerar percurso':'Generate route',
+'Provas':'Races','Inscrição':'Sign-up','Ponto lido':'Point scanned','Rankings':'Rankings','Pontos e QR':'Points and QR',
+'Cada QR contém um endereço com o ID do ponto. O NFC grava o mesmo endereço. Usa «Simular leitura» se ainda não imprimiste nada.':'Each QR contains an address with the point ID. NFC stores the same address. Use “Simulate scan” if nothing is printed yet.',
+'Imprimir todos os QR':'Print all QR codes','Início':'Home','Percurso':'Route','Pontos':'Points','Admin':'Admin','Navegação':'Navigation',
+'Emergência 112: mantém premido 2 a 3 segundos':'Emergency 112: hold for 2 to 3 seconds','112 · manter':'112 · hold',
+'Ler QR':'Scan QR','Aponta a câmara ao QR do ponto.':'Point the camera at the point’s QR code.','Fechar':'Close','Partilhar':'Share','Email':'Email','Imprimir':'Print','Descarregar imagem':'Download image','Copiar endereço':'Copy address',
+'NFC: grava este mesmo endereço numa etiqueta e bloqueia-a (só leitura).':'NFC: write this same address to a tag and lock it (read-only).',
+'🚨 Emergência':'🚨 Emergency','Ligar 112':'Call 112','Em teste, isto abre o marcador do telemóvel. Se o link não abrir, marca 112.':'In testing, this opens the phone dialer. If the link does not open, dial 112.','Copiar posição':'Copy position','Cancelar':'Cancel',
+'Email para receber os resultados':'Email to receive the results','O teu email':'Your email','nome@exemplo.pt':'name@example.com',
+'É pedido em cada percurso e confirmado com um código. Apaga-se com os dados, 15 minutos depois de ficares online.':'It is asked on each route and confirmed with a code. It is deleted with the data, 15 minutes after you are online.',
+'Enviar código':'Send code','Enviámos um código de 6 dígitos para':'We sent a 6-digit code to','Código':'Code','Verifica também a pasta de spam.':'Also check your spam folder.','Validar':'Verify','Reenviar':'Resend','Mudar email':'Change email','Sim':'Yes','Não':'No',
+'Muito fácil':'Very easy','Fácil':'Easy','Médio':'Medium','Difícil':'Hard','Muito difícil':'Very hard',
+'Saber mais':'Learn more','Instalar':'Install','Continuar':'Continue','Ver':'View','Começar':'Start','Voltar':'Back','Guardar':'Save','Usar':'Use','Manter o que escrevi':'Keep what I typed',
+'📱 Instala esta app no telemóvel:':'📱 Install this app on your phone:','📱 Para instalar: toca em Partilhar e depois em «Adicionar ao ecrã principal».':'📱 To install: tap Share, then “Add to Home Screen”.','📱 Podes instalar esta app: menu ⋮ do browser e «Instalar app».':'📱 You can install this app: browser menu ⋮ and “Install app”.',
+'Ainda não há pontos neste telemóvel. Liga-te à internet para descarregar a lista.':'There are no points on this phone yet. Connect to the internet to download the list.',
+'Regista-te para guardares os teus resultados nos rankings.':'Sign up to save your results in the rankings.','Percurso em curso:':'Route in progress:','Tens resultados disponíveis:':'You have results available:',
+'Sem ligação (ou offline simulado). Os 15 minutos dos resultados só começam quando estiveres online.':'No connection (or simulated offline). The 15 minutes for your results only start when you are online.',
+'Usa 3 a 20 caracteres: letras, números, espaço, _ ou -.':'Use 3 to 20 characters: letters, numbers, space, _ or -.','Escolhe um nome com pelo menos 3 letras ou números.':'Choose a name with at least 3 letters or numbers.',
+'Esse nome já está em uso. Escolhe outro, por exemplo':'That name is already taken. Choose another, for example',
+'Ainda não estás registado.':'You are not signed up yet.','O código está ligado a esta app, neste telemóvel. Se apagares a app ou os dados do browser, perdes este registo e o código deixa de funcionar.':'The code is linked to this app, on this phone. If you delete the app or the browser data, you lose this registration and the code stops working.',
+'🔑 Chave guardada neste dispositivo ✔':'🔑 Key stored on this device ✔','Os meus resultados guardados':'My saved results','Ainda não guardaste nenhum resultado.':'You have not saved any result yet.','Privacidade':'Privacy',
+'Guardamos só o nome de utilizador, o código, o percurso e o tempo, e apenas se aceitares guardar no ranking. O email nunca fica guardado.':'We only keep the username, the code, the route and the time, and only if you agree to save to the ranking. The email is never stored.',
+'Apagar o meu registo e resultados':'Delete my account and results','Apagar o teu registo e todos os teus resultados dos rankings? Não dá para desfazer.':'Delete your account and all your ranking results? This cannot be undone.','Registo apagado.':'Account deleted.',
+'Precisas de ligação para validar o email. Liga-te e tenta outra vez.':'You need a connection to verify the email. Connect and try again.','Email inválido.':'Invalid email.','Querias dizer':'Did you mean',
+'Muitos pedidos para este email. Tenta daqui a uma hora.':'Too many requests for this email. Try again in an hour.','Espera uns segundos antes de reenviar.':'Wait a few seconds before resending.',
+'Modo de teste:':'Test mode:','em produção o código chega por email. Código:':'in production the code arrives by email. Code:','O código expirou. Pede outro.':'The code has expired. Request another.','Demasiadas tentativas. Pede um código novo.':'Too many attempts. Request a new code.',
+'Este percurso tem um ponto indisponível.':'This route has an unavailable point.','Fazer este':'Do this one','Não há pontos ativos suficientes.':'There are not enough active points.','Se o repetires, este percurso passa a ter ranking próprio.':'If you repeat it, this route gets its own ranking.','Gerar outro':'Generate another',
+'Percursos já feitos a partir daqui':'Routes already done from here',
+'Vais participar como':'You will take part as','Para participares numa prova precisas de estar registado e inscrito.':'To take part in a race you need to be signed up and registered.','✅ Concluída:':'✅ Completed:','Começar a prova':'Start the race',
+'Há um ponto indisponível. Fala com a organização.':'A point is unavailable. Talk to the organizers.','A prova ainda não está aberta. Quando a organização a abrir, o botão para começar aparece aqui.':'The race is not open yet. When the organizers open it, the start button appears here.',
+'Inscrições fechadas.':'Registration closed.','Inscrever-me':'Sign me up','Inscrito como':'Signed up as','Ver classificação':'View standings','Ainda não há provas.':'There are no races yet.','Não estás inscrito.':'You are not signed up.','A prova ainda não está aberta.':'The race is not open yet.','Já fizeste esta prova.':'You have already done this race.','Há um ponto indisponível.':'A point is unavailable.',
+'Este link de inscrição não é válido ou a prova já não existe.':'This sign-up link is not valid or the race no longer exists.','✅ Estás inscrito como':'✅ You are signed up as','Ir para a prova':'Go to the race','As inscrições desta prova estão fechadas.':'Registration for this race is closed.',
+'Primeiro escolhe o teu utilizador. O código pessoal é atribuído na hora e fica ligado a esta app, neste telemóvel.':'First choose your username. Your personal code is assigned instantly and stays linked to this app, on this phone.','Escolher utilizador':'Choose username',
+'Vais inscrever-te como':'You are about to sign up as','Pedimos o teu email para enviar a confirmação com o utilizador e o código. O email não fica guardado.':'We ask for your email to send the confirmation with your username and code. The email is not stored.',
+'📧 Email enviado (simulado)':'📧 Email sent (simulated)','Só se mostra aqui. O email não fica guardado.':'Shown only here. The email is not stored.','Inscrição feita.':'Signed up.','QR desconhecido:':'Unknown QR:',
+'Este ponto está temporariamente desativado':'This point is temporarily disabled','Segue para o seguinte ou fala com a organização.':'Go on to the next one or talk to the organizers.','Este ponto foi arquivado.':'This point was archived.','Este ponto já está registado.':'This point is already registered.',
+'Sem percurso em curso.':'No route in progress.','⚠️ Reportar problema':'⚠️ Report a problem','Abandonar':'Quit','Teste sem imprimir QR':'Test without printing QR','Simular leitura do ponto':'Simulate point scan','Simular leitura':'Simulate scan','Abandonar o percurso?':'Quit the route?','Sem cronómetro':'No timer',
+'✅ Guardado nos rankings':'✅ Saved in the rankings','Neste percurso':'On this route','Geral':'Overall','Nos rankings de nível e geral conta o melhor resultado de cada pessoa, comparado pelo ritmo ajustado ao desnível.':'In the level and overall rankings each person’s best result counts, compared by elevation-adjusted pace.',
+'Percurso sem cronómetro: não conta para rankings.':'Route without timer: it does not count for rankings.','Regista-te para guardares este resultado nos rankings.':'Sign up to save this result in the rankings.','A guardar no ranking…':'Saving to the ranking…',
+'Sem ligação: o resultado ficou neste telemóvel e segue sozinho quando houver rede.':'No connection: the result stays on this phone and is sent automatically when there is a network.','Não foi possível guardar.':'Could not save.',
+'Prova: o resultado foi guardado automaticamente no ranking.':'Race: the result was saved to the ranking automatically.','Resultado não guardado nos rankings.':'Result not saved in the rankings.','🏆 Guardar no ranking?':'🏆 Save to the ranking?','Fica guardado como':'It is saved as',
+'🎉 Melhoraste!':'🎉 You improved!','Guardar o novo':'Save the new one','Manter o anterior':'Keep the previous one','Sem resultados disponíveis (podem ter expirado ao fim de 15 minutos online).':'No results available (they may have expired after 15 minutes online).',
+'Percurso cultural sem cronómetro':'Cultural route without timer','Passagens':'Passages','Guardar ou partilhar':'Save or share','Link enviado (simulado) para':'Link sent (simulated) to','O link será enviado, quando ficares online, para':'The link will be sent, when you are online, to',
+'Copiar link':'Copy link','Descarregar':'Download','Último ponto':'Last point','Novo percurso':'New route','Link copiado.':'Link copied.',
+'Sem ligação: os resultados estão só neste telemóvel. Os':'No connection: the results are only on this phone. The','começam quando ficares online.':'start when you are online.','Estes dados, incluindo o email, são apagados dentro de':'This data, including the email, is deleted within',
+'Por percurso':'By route','Por nível':'By level','Mais feitos':'Most done','Lúdico':'Leisure','(gerado e repetido)':'(generated and repeated)','Não há percursos deste tipo.':'There are no routes of this type.','Ainda sem tempos. Sê o primeiro!':'No times yet. Be the first!',
+'Conta o melhor resultado de cada pessoa neste nível, comparado pelo ritmo ajustado ao desnível.':'Counts each person’s best result at this level, compared by elevation-adjusted pace.','Ainda sem resultados neste nível.':'No results at this level yet.','Ranking geral':'Overall ranking',
+'Conta o melhor resultado de cada pessoa em qualquer percurso, comparado pelo ritmo ajustado ao desnível.':'Counts each person’s best result on any route, compared by elevation-adjusted pace.','Ainda sem resultados.':'No results yet.','Percursos mais feitos':'Most done routes','Só se conta quantas vezes cada percurso foi feito. Não guarda dados de pessoas.':'Only counts how many times each route was done. It stores no personal data.','Fazer':'Do it',
+'Não foi possível gerar o QR.':'Could not generate the QR code.','Atualiza quando acabares o percurso.':'Update when you finish the route.','Atualiza quando estiveres online.':'Update when you are online.',
+'Instalar a app Orientação QR':'Install the Orientation QR app','Lê o QR para abrir e instalar a app':'Scan the QR to open and install the app','Endereço copiado.':'Address copied.','Copia manualmente o endereço.':'Copy the address manually.','Impressão indisponível aqui.':'Printing is not available here.',
+'Estás em':'You are at','Sem percurso ativo, podes começar um a partir daqui.':'With no active route, you can start one from here.','Gerar percurso a partir daqui':'Generate a route from here','⚠️ Reportar problema neste ponto':'⚠️ Report a problem at this point',
+'Posição indisponível (sem GPS ou sem permissão). Diz ao operador o último ponto que leste.':'Position unavailable (no GPS or no permission). Tell the operator the last point you scanned.','A tua posição':'Your position','Posição copiada.':'Position copied.','Copia manualmente a posição.':'Copy the position manually.',
+'Os resultados e o email foram apagados (15 minutos online).':'The results and the email were deleted (15 minutes online).','Nova versão pronta: fecha e volta a abrir a app.':'New version ready: close and reopen the app.',
+'Precisas de ligação à internet para te registares.':'You need an internet connection to sign up.','A registar…':'Signing up…',
+'Vandalizado ou partido':'Vandalized or broken','Desapareceu':'Missing','QR danificado ou ilegível':'QR damaged or unreadable','Outro problema':'Other problem',
+'Ponto':'Point','O que se passa?':'What is wrong?','Pormenor (opcional)':'Details (optional)','Foto (opcional)':'Photo (optional)','Fotografa só o ponto, sem pessoas nem matrículas. A foto é reduzida antes de seguir e só a organização a vê.':'Photograph only the point, without people or license plates. The photo is shrunk before sending and only the organizers see it.',
+'Enviar':'Send','Não foi possível ler essa foto.':'Could not read that photo.','Escolhe o ponto.':'Choose the point.','A enviar…':'Sending…','Obrigado! A organização recebeu o aviso.':'Thank you! The organizers received the notice.','Sem ligação: o aviso segue sozinho quando houver rede.':'No connection: the notice is sent automatically when there is a network.','— escolhe —':'— choose —',
+'Sabes algo sobre este ponto? Podes avisar a organização, com foto se quiseres.':'Do you know something about this point? You can notify the organizers, with a photo if you like.',
+'Esse nome já está em uso. Escolhe outro.':'That name is already taken. Choose another.','Nome inválido.':'Invalid name.','O teu registo não foi reconhecido neste servidor. Regista-te outra vez.':'Your account was not recognized on this server. Sign up again.',
+'Não estás inscrito nesta prova.':'You are not signed up for this race.','Esta prova não existe.':'This race does not exist.','As inscrições estão fechadas.':'Registration is closed.','O tempo não parece possível para este percurso, por isso não foi guardado.':'The time does not look possible for this route, so it was not saved.',
+'Tempo inválido.':'Invalid time.','Percurso inválido.':'Invalid route.','Há um ponto indisponível neste percurso.':'A point on this route is unavailable.','Já enviaste muitos alertas. Tenta daqui a uma hora.':'You have sent too many alerts. Try again in an hour.','Erro.':'Error.','Sem ligação à internet.':'No internet connection.','Erro inesperado.':'Unexpected error.',
+'Sem prova escolhida.':'No race selected.','A carregar…':'Loading…','Sem ligação. Tenta outra vez.':'No connection. Try again.','Atualizar':'Refresh','Esta prova não existe.':'This race does not exist.','Atleta':'Athlete','Tempo':'Time','Ainda ninguém terminou.':'Nobody has finished yet.',
+'Classificação por tempo oficial (inclui penalizações). Atualiza sozinha de 20 em 20 segundos.':'Standings by official time (penalties included). Updates by itself every 20 seconds.','🖨️ Imprimir resultados':'🖨️ Print results','Copiar link':'Copy link','QR do link':'Link QR','Exportar CSV':'Export CSV',
+'Projeto ARCA · Orientação por QR':'ARCA Project · Orientation by QR','Projeto ARCA':'ARCA Project',
+'Sair':'Sign out','Partida':'Start',
+'Posição':'Position','Pronto.':'Done.'
+};
+const EN_RX=[
+ [/^Nível (\d)$/,'Level $1'],
+ [/^(\d+) pontos · ([\d.]+) km · \+(\d+) m(.*)$/,(m,a,b,c,r)=>`${a} points · ${b} km · +${c} m${r.replace(' · o teu melhor:',' · your best:')}`],
+ [/^([\d.]+) km · melhor (.+?) \((.+)\)(.*)$/,(m,a,b,c,r)=>`${a} km · best ${b} (${c})${r.replace(' · o teu:',' · yours:')}`],
+ [/^([\d.]+) km · ainda sem tempos(.*)$/,(m,a,r)=>`${a} km · no times yet${r.replace(' · o teu:',' · yours:')}`],
+ [/^Este percurso já tem ranking: melhor tempo (\S+) \((.+)\)\.$/,'This route already has a ranking: best time $1 ($2).'],
+ [/^O teu melhor: (.*)$/,'Your best: $1'],[/^1\.º: (.*)$/,'1st: $1'],[/^Ainda sem tempos neste percurso$/,'No times on this route yet'],
+ [/^dorsal (.+)$/,'bib $1'],[/^(\d+) vezes · ([\d.]+) km$/,'$1 times · $2 km'],[/^· dorsal (.+)$/,'· bib $1'],
+ [/^Registo feito: (.+)$/,'Signed up: $1'],[/^Ponto errado: (.+) \(\+(\d+) s\)$/,'Wrong point: $1 (+$2 s)'],[/^Estás a (\d+) m do ponto\. Aproxima-te\.$/,'You are $1 m from the point. Get closer.'],
+ [/^✅ Ponto registado: (.+)$/,'✅ Point registered: $1'],[/^Lista de pontos atualizada \((\d+) (alterados?)\)\.$/,(m,n,w)=>`Point list updated (${n} changed).`],
+ [/^Lista de pontos atualizada · versão (\d+)$/,'Point list updated · version $1'],
+ [/^Vai ao ponto de partida: (.*)$/,'Go to the starting point: $1'],[/^Próximo: (.*)$/,'Next: $1'],
+ [/^Erros: (\d+) \(\+(\d+) s\)$/,'Errors: $1 (+$2 s)'],
+ [/^Fica guardado como$/,'It is saved as'],
+ [/^(\d+) de (\d+) inscritos já terminaram(.*)$/,(m,a,b,r)=>`${a} of ${b} signed up have finished${r.replace(' · prova a decorrer',' · race in progress')}`],
+ [/^Chegada$/,'Finish'],[/^Ponto (\d+):$/,'Point $1:'],[/^Resultados:$/,'Results:'],
+ [/^A lista de pontos neste telemóvel é a versão (\d+), mas já há a versão (\d+)\..*$/,'The point list on this phone is version $1, but version $2 is available.'],
+ [/^O teu melhor neste percurso era (.*)$/,'Your best on this route was $1'],[/^O teu melhor neste percurso continua a ser (.*)$/,'Your best on this route is still $1'],
+ [/^Estás em$/,'You are at'],[/^Resultados (.+)$/,'Results $1']
+];
+const EN_WORDS=[[/ pontos\b/g,' points'],[/\bdorsal\b/g,'bib'],[/\bvezes\b/g,'times']];
+const ORIG=new WeakMap(),TRD=new WeakMap();
+function trStr(s){
+ const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),core=m[2];if(!core)return s;
+ let r=EN[core];
+ if(r===undefined){for(const [rx,rep] of EN_RX){if(rx.test(core)){r=core.replace(rx,rep);break}}}
+ return r===undefined?s:m[1]+r+m[3];
+}
+const skipEl=el=>!el||el.closest&&el.closest('#v-admin,#motivoModal,#adminBox,script,style,[data-nt]');
+function trNode(n){
+ if(n.nodeType===3){
+  if(skipEl(n.parentElement))return;
+  const cur=n.nodeValue;if(TRD.get(n)===cur)return;
+  const t=trStr(cur);if(t!==cur){ORIG.set(n,cur);TRD.set(n,t);n.nodeValue=t}
+ }else if(n.nodeType===1){
+  if(skipEl(n))return;
+  ['placeholder','title','aria-label','alt'].forEach(a=>{if(n.hasAttribute&&n.hasAttribute(a)){const v=n.getAttribute(a),t=trStr(v);if(t!==v){if(!n.__o)n.__o={};if(!(a in n.__o))n.__o[a]=v;n.setAttribute(a,t)}}});
+  n.childNodes.forEach(trNode);
+ }
+}
+function untr(n){
+ if(n.nodeType===3){if(ORIG.has(n)){n.nodeValue=ORIG.get(n);ORIG.delete(n);TRD.delete(n)}}
+ else if(n.nodeType===1){if(n.__o){for(const a in n.__o)n.setAttribute(a,n.__o[a]);n.__o=null}n.childNodes.forEach(untr)}
+}
+let trObs=null;
+function applyLang(){
+ const en=S.settings.lang==='en';document.documentElement.lang=en?'en':'pt-PT';
+ if(trObs){trObs.disconnect();trObs=null}
+ if(en){
+  trNode(document.body);
+  trObs=new MutationObserver(ms=>{trObs.disconnect();ms.forEach(m=>{if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(trNode)});trObs.observe(document.body,{childList:true,subtree:true,characterData:true})});
+  trObs.observe(document.body,{childList:true,subtree:true,characterData:true});
+ }else untr(document.body);
+}
+$('#langSel').addEventListener('change',()=>setTimeout(applyLang,0));
+applyLang();
 
 /* ====== relógio, expiração e rede ====== */
 function syncOnline(){
