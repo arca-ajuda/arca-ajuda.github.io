@@ -1,6 +1,6 @@
 {
-  "name": "Orientação QR",
-  "short_name": "Orientação",
+  "name": "ARCA Orientação QR",
+  "short_name": "ARCA Orientação QR",
   "description": "Percursos de orientação ao ar livre com pontos QR e NFC",
   "start_url": "./",
   "scope": "./",
