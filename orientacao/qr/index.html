@@ -13460,7 +13460,7 @@ function openPointCard(id){
 const CONCELHOS=['Calheta','Câmara de Lobos','Funchal','Machico','Ponta do Sol','Porto Moniz','Porto Santo','Ribeira Brava','Santa Cruz','Santana','São Vicente'];
 const ST_LBL={ativo:'Ativo',manutencao:'Manutenção',arquivado:'Arquivado'};
 let prNums={};
-let adminUser=null,admTab='pontos',admFilter='todos',admQuery='',editId=null,adding=false,admImport=false,warnSeen='',prForm=null,prSel=[],showIns=null,lastInvite=null,csvPlan=null,csvTextKeep='';
+let adminUser=null,admTab='pontos',admFilter='todos',admQuery='',editId=null,adding=false,admImport=false,warnSeen='',prForm=null,prSel=[],prZ='',prQ='',showIns=null,lastInvite=null,csvPlan=null,csvTextKeep='';
 const MP=id=>S.master.points.find(p=>p.id===id);
 const num=v=>{v=String(v).trim().replace(',','.');return v===''?NaN:Number(v)};
 const normNfc=s=>String(s||'').replace(/[\s:\-]/g,'').toUpperCase();
@@ -13769,16 +13769,16 @@ function admProvas(){
   <div><button class="btn sm" data-pe="${r.id}">Editar</button><button class="btn sm sec" data-plink="${r.id}">Link e QR</button><button class="btn sm sec" data-pvmap="${r.id}">🗺️ Mapa</button><button class="btn sm sec" data-pres="${r.id}">Resultados</button><button class="btn sm sec" data-pins="${r.id}">Inscritos</button>
   <button class="btn sm sec" data-popen="${r.id}">${r.open?'Fechar inscrições':'Abrir inscrições'}</button><button class="btn sm sec" data-plive="${r.id}">${r.live?'Parar prova':'Abrir prova'}</button><button class="btn sm bad" data-pdel="${r.id}">Apagar</button></div>
   ${showIns===r.id?`<ul class="list" style="margin-top:.6rem">${S.inscricoes.filter(i=>i.rid===r.id).map(i=>`<li><span><b>${esc(i.code)}</b> · ${esc(i.name)}<br><small class="mut">${adminTime(i.at)}${S.results.some(e=>e.rk===r.id&&e.code===i.code)?' · já fez a prova':''}</small></span><button class="btn sm bad" data-irem="${r.id}|${i.code}">Remover</button></li>`).join('')||'<li class="mut">Ainda sem inscritos.</li>'}</ul>`:''}</div>`}).join(''):'<div class="card mut">Ainda não há provas.</div>');
- $('#btnNewPr').onclick=()=>{prForm={new:true};prSel=[];prNums={};renderPrForm()};
+ $('#btnNewPr').onclick=()=>{prZ='';prQ='';prForm={new:true};prSel=[];prNums={};renderPrForm()};
  const G=d=>diaProvas(d);
  $$('[data-dlink]').forEach(x=>x.onclick=()=>{const g=G(x.dataset.dlink);openQrText('Inscrição do dia: '+g[0].name+(g[0].year?' '+g[0].year:''),base+x.dataset.dlink,{file:'QR-dia-'+x.dataset.dlink})});
- $$('[data-dnew]').forEach(x=>x.onclick=()=>{const t=S.routes.find(r=>r.id===x.dataset.dnew);prForm={new:true,tpl:t.id};prSel=t.ids.slice();prNums=Object.assign({},t.nums||{});renderPrForm();$('#prForm').scrollIntoView({behavior:'smooth'})});
+ $$('[data-dnew]').forEach(x=>x.onclick=()=>{const t=S.routes.find(r=>r.id===x.dataset.dnew);prZ='';prQ='';prForm={new:true,tpl:t.id};prSel=t.ids.slice();prNums=Object.assign({},t.nums||{});renderPrForm();$('#prForm').scrollIntoView({behavior:'smooth'})});
  $$('[data-dopen]').forEach(x=>x.onclick=()=>{const g=G(x.dataset.dopen),v=!g.every(r=>r.open);g.forEach(r=>r.open=v);save();toast(v?'Inscrições abertas em todas as cores.':'Inscrições fechadas em todas as cores.');admProvas()});
  $$('[data-dlive]').forEach(x=>x.onclick=()=>{const g=G(x.dataset.dlive),v=!g.every(r=>r.live);g.forEach(r=>r.live=v);save();toast(v?'Dia aberto: os inscritos já podem começar.':'Dia parado.');admProvas()});
  $$('[data-dres]').forEach(x=>x.onclick=()=>{S.resSlug=x.dataset.dres;go('res')});
  $$('[data-dcopy]').forEach(x=>x.onclick=()=>{prForm={copyDia:x.dataset.dcopy};renderPrForm();$('#prForm').scrollIntoView({behavior:'smooth'})});
  const R=a=>S.routes.find(r=>r.id===a);
- $$('[data-pe]').forEach(x=>x.onclick=()=>{const r=R(x.dataset.pe);prForm={id:r.id};prSel=r.ids.slice();prNums=Object.assign({},r.nums||{});renderPrForm();$('#prForm').scrollIntoView({behavior:'smooth'})});
+ $$('[data-pe]').forEach(x=>x.onclick=()=>{const r=R(x.dataset.pe);prZ='';prQ='';prForm={id:r.id};prSel=r.ids.slice();prNums=Object.assign({},r.nums||{});renderPrForm();$('#prForm').scrollIntoView({behavior:'smooth'})});
  $$('[data-plink]').forEach(x=>x.onclick=()=>{const r=R(x.dataset.plink);openQrText('Inscrição: '+rn(r),base+r.slug)});
  $$('[data-pres]').forEach(x=>x.onclick=()=>{S.resSlug=R(x.dataset.pres).slug;go('res')});
  $$('[data-pins]').forEach(x=>x.onclick=()=>{showIns=showIns===x.dataset.pins?null:x.dataset.pins;admProvas()});
@@ -13801,7 +13801,10 @@ function prFormHtml(r,tpl){
  <label for="prDate">Data (opcional)</label><input type="date" id="prDate" value="${v.date||''}">
  <label for="prCor">Percurso (cor)</label><select id="prCor" ${lock?'disabled':''}>${r&&!v.cor?'<option value="" selected>Sem cor</option>':`<option value="" disabled ${v.cor?'':'selected'}>Escolhe a cor…</option>`}${COR_ORD.map(c=>`<option value="${c}" ${v.cor===c?'selected':''}>${CORES[c].sym} ${CORES[c].n} · ${LVN[CORES[c].lv]}${CORES[c].km?' (até '+CORES[c].km+' km)':''}</option>`).join('')}</select><p class="mut" id="prCorNote"></p>${lock?'<p class="mut"><small>A cor não se muda porque já há inscritos.</small></p>':''}
  <div class="banner" id="prLink"></div>
- <label>Pontos por ordem (toca para escolher; o 1.º é a partida e o último a chegada)</label><div class="ptsel" id="prPts"></div><p class="mut" id="prSum"></p>
+ <label>Pontos por ordem (toca para escolher; o 1.º é a partida e o último a chegada)</label>
+ <p class="mut"><small>Escolhe só os pontos desta prova, mesmo que estejam em concelhos diferentes. Usa a freguesia ou a pesquisa (por exemplo, «Ajuda») para encontrar depressa os da área que queres. Os pontos que já escolheste ficam sempre visíveis.</small></p>
+ <div class="row"><select id="prZona" aria-label="Freguesia ou concelho"></select><input type="search" id="prFind" placeholder="Procurar ponto…" autocomplete="off"></div>
+ <div class="ptsel" id="prPts"></div><p class="mut" id="prSum"></p>
  <label>Número de cada ponto nesta prova (opcional)</label><p class="mut"><small>O ID e o QR de cada ponto não mudam. Aqui escolhes o número que o atleta vê nesta prova, por exemplo 31 ou 70. Se deixares vazio, usa-se 1, 2, 3… pela ordem. A partida é S e a chegada é F.</small></p><div id="prNums"></div>
  <label class="chk"><input type="checkbox" id="prOpen" ${v.open?'checked':''}> Inscrições abertas</label>
  <label class="chk"><input type="checkbox" id="prLive" ${v.live?'checked':''}> Prova a decorrer (os inscritos podem começar)</label>
@@ -13824,7 +13827,15 @@ function renderPrForm(){
   const name=$('#prName').value.trim(),year=+$('#prYear').value,cor=$('#prCor').value,slug=prSlug(ex,name,year,cor);
   $('#prLink').innerHTML=`Link de inscrição: <b>${esc(appBase())}#i=${esc(slug||'…')}</b>${cor?`<br><small class="mut">Link do dia (o atleta escolhe a cor): ${esc(appBase())}#i=${esc(slugify(name)+'-'+year)}</small>`:''}${ex&&inscCount(ex.id)>0?'<br><small class="mut">O link não muda porque já há inscritos.</small>':'<br><small class="mut">Calculado a partir do nome e do ano, para não haver erros.</small>'}`;
   const ids=prSel.filter(id=>P(id)||MP(id));
-  $('#prPts').innerHTML=S.master.points.filter(p=>p.state==='ativo'||prSel.includes(p.id)).map(p=>{const k=prSel.indexOf(p.id);return `<button class="chip ${k>=0?'on':''}" data-sel="${p.id}">${k>=0?(k+1)+'. ':''}${esc(p.name)}</button>`}).join('');
+  {const all=S.master.points.filter(p=>p.state==='ativo'||prSel.includes(p.id));
+   const opt=(pre,lbl,f)=>{const v=[...new Set(all.map(f).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));return v.length?`<optgroup label="${lbl}">${v.map(x=>`<option value="${pre}:${esc(x)}" ${prZ===pre+':'+x?'selected':''}>${esc(x)} (${all.filter(p=>f(p)===x).length})</option>`).join('')}</optgroup>`:''};
+   $('#prZona').innerHTML=`<option value="" ${prZ?'':'selected'}>Todas as freguesias (${all.length})</option>`+opt('f','Freguesia',p=>p.freguesia)+opt('c','Concelho',p=>p.concelho);
+   const zf={f:p=>p.freguesia,c:p=>p.concelho},zk=prZ?prZ[0]:'',zv=prZ?prZ.slice(2):'',q=prQ.trim().toLowerCase();
+   const vis=all.filter(p=>prSel.includes(p.id)||((!zk||zf[zk](p)===zv)&&(!q||(p.name+' '+p.id+' '+(p.local||'')+' '+(p.freguesia||'')+' '+(p.concelho||'')).toLowerCase().includes(q))));
+   $('#prPts').innerHTML=vis.length?vis.map(p=>{const k=prSel.indexOf(p.id);return `<button class="chip ${k>=0?'on':''}" data-sel="${p.id}">${k>=0?(k+1)+'. ':''}${esc(p.name)}${p.freguesia?` <small>· ${esc(p.freguesia)}</small>`:''}</button>`}).join(''):'<p class="mut">Nenhum ponto nesta zona.</p>';
+   $('#prZona').onchange=e=>{prZ=e.target.value;upd()};
+   const fi=$('#prFind');fi.value=prQ;fi.oninput=()=>{prQ=fi.value;const pos=fi.selectionStart;upd();const g=$('#prFind');g.focus();g.setSelectionRange(pos,pos)};
+  }
   $$('#prPts [data-sel]').forEach(x=>x.onclick=()=>{const id=x.dataset.sel,k=prSel.indexOf(id);if(k>=0)prSel.splice(k,1);else prSel.push(id);upd()});
   $('#prNums').innerHTML=prSel.length>2?prSel.map((id,k)=>k===0||k===prSel.length-1?'':`<div class="row" style="align-items:center"><span style="flex:1">${esc((P(id)||MP(id)||{name:id}).name)} <small class="mut">${id}</small></span><input type="number" min="1" max="999" inputmode="numeric" style="max-width:6rem" data-num="${id}" placeholder="${k}" value="${esc(prNums[id]||'')}" aria-label="Número do ponto ${esc(id)}"></div>`).join(''):'<small class="mut">Escolhe 3 ou mais pontos para numerar os pontos do meio.</small>';
   $$('#prNums [data-num]').forEach(x=>x.oninput=()=>{const v=x.value.trim();if(v)prNums[x.dataset.num]=v;else delete prNums[x.dataset.num]});
