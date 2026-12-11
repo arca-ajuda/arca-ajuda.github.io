@@ -142,6 +142,13 @@ figure.ph{margin:0}.ph figcaption{font-size:.78rem;padding:.3rem .45rem;backgrou
 .box.wide{max-width:44rem}.svgmap.big{width:100%;height:auto;display:block;margin:.4rem 0}
 .maptab{width:100%;border-collapse:collapse;font-size:.88rem;margin:.5rem 0}.maptab th,.maptab td{text-align:left;padding:.25rem .4rem;border-bottom:1px solid var(--line)}
 @media print{#printArea.res svg.big{max-width:100%!important;width:100%}}
+
+#splash{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem}
+#splash[hidden]{display:none}
+#splashGo{background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1rem;color:#04355c;font:inherit;font-weight:600}
+#splashGo img{width:min(20rem,78vw);height:auto;max-height:62vh;object-fit:contain}
+#splash .autor{position:absolute;bottom:max(.8rem,env(safe-area-inset-bottom));left:0;right:0;margin:0;text-align:center}
+@media print{#splash{display:none!important}}
 </style>
 </head>
 <body>
@@ -158,7 +165,6 @@ figure.ph{margin:0}.ph figcaption{font-size:.78rem;padding:.3rem .45rem;backgrou
   <div id="netBanner"></div>
 
   <section class="view on" id="v-home">
-    <div class="logo-big"><img src="logo-home.png?v=17" alt="Projeto ARCA · Orientação por QR"></div>
     <div id="installBox"></div>
     <div id="homeBanner"></div>
     <div class="grid">
@@ -322,6 +328,7 @@ figure.ph{margin:0}.ph figcaption{font-size:.78rem;padding:.3rem .45rem;backgrou
 
 <div id="toast" role="status"></div>
 <div id="printArea"></div>
+<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=17" alt="Projeto ARCA · Orientação por QR"><span>Toca no logo para entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
@@ -14551,6 +14558,11 @@ function autoWarn(){
 }
 new MutationObserver(()=>autoWarn()).observe($('#v-home'),{childList:true,subtree:true});
 autoWarn();
+/* ecrã inicial: logo + autor; tocar no logo entra na app */
+(function(){const sp=document.getElementById('splash');if(!sp)return;
+ const skip=(navigator.webdriver&&!/[?&]splash\b/.test(location.search))||location.hash.length>1||sessionStorage.getItem('splashOk');
+ if(skip)return;sp.hidden=false;
+ document.getElementById('splashGo').onclick=()=>{sp.hidden=true;try{sessionStorage.setItem('splashOk','1')}catch(e){}};})();
 
 </script>
 </body>
