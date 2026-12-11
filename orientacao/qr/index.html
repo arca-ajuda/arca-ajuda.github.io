@@ -227,18 +227,19 @@ html,body{background:#fff!important;padding:0!important;margin:0!important;min-h
 #splash .autor{background:none;color:#5b6f85;font-weight:500}
 @media (max-height:600px){#splashGo .intro{font-size:.76rem;padding:0}#splashGo>span{padding:.5rem 1.3rem}}
 
-/* telemóvel: logo quase de lado a lado, texto e botão sempre visíveis */
+/* telemóvel: imagem de lado a lado (formato horizontal) */
 @media (max-width:600px){
  #splash{padding:0 0 .6rem;justify-content:flex-start}
  #splashGo{width:100%;gap:.5rem;margin:0}
- #splashGo{overflow-x:clip}
- #splashGo img{width:min(114vw,60vh);max-width:none;max-height:none;height:auto;clip-path:inset(12.5% 6.3% 8% 6.3%);margin:-13.7% -7.3vw -9.3%}
+ #splashGo img{width:100vw;max-width:none;max-height:none;height:auto;clip-path:none;margin:0;padding:0;border-radius:0}
  #splashGo .intro{padding:0 1.1rem;max-width:100%}
  #splash .autor{position:static;margin:.9rem 0 0;transform:none;width:auto;max-width:92vw}
 }
-#splashGo img{mix-blend-mode:multiply}
-
 @media (max-width:600px){#splashGo .intro{border-top:2px solid #04355c;padding-top:.7rem;width:100%}}
+
+#splashGo img{max-height:none}
+@media (min-width:601px){#splashGo img{width:min(34rem,86vw);max-height:42vh;object-fit:contain}}
+.logo-big img{width:min(17rem,82vw)!important}
 </style>
 </head>
 <body>
@@ -270,7 +271,7 @@ html,body{background:#fff!important;padding:0!important;margin:0!important;min-h
   <section class="view" id="v-res"><div id="resBox"></div></section>
 
   <section class="view" id="v-reg">
-    <div class="logo-big"><img src="logo-home.png?v=18" alt="Projeto ARCA · Orientação por QR"></div>
+    <div class="logo-big"><img src="logo-home.png?v=19" alt="Projeto ARCA · Orientação por QR"></div>
     <h2>Registo</h2>
     <div class="card">
       <p class="mut">Escolhe um nome de utilizador (pode ser virtual). O código pessoal é atribuído automaticamente e fica ligado a esta app, neste telemóvel.</p>
@@ -418,9 +419,9 @@ html,body{background:#fff!important;padding:0!important;margin:0!important;min-h
 
 <div id="toast" role="status"></div>
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
-<div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=1" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=18" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
+<div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=1" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=19" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=18" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.63</p></div>
+<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=19" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.64</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
@@ -14086,7 +14087,7 @@ async function renderRes(){
  const rows=d.resultados,best=rows.length?rows[0].tempo_ms:0;
  const r0=S.routes.find(x=>x.slug===S.resSlug),ttl=esc(d.nome)+(d.ano?' '+d.ano:'')+(r0&&r0.cor?' · '+CORES[r0.cor].n:''),gr=r0?diaProvas(diaOf(r0)).sort(byCor):[];
  const tabsH=gr.length>1?`<div class="chips" id="resTabs">${gr.map(x=>`<button class="chip ${x.slug===S.resSlug?'on':''}" data-rtab="${esc(x.slug)}">${CORES[x.cor]?CORES[x.cor].sym+' '+CORES[x.cor].n:esc(x.name)}</button>`).join('')}</div>`:'';
- const head=`<div class="logo-big"><img src="logo-home.png?v=18" alt="Projeto ARCA · Orientação por QR"></div><h2>${ttl}</h2><p class="mut">${d.data?fmtDate(d.data)+' · ':''}${rows.length} de ${d.inscritos} inscritos já terminaram${d.a_decorrer?' · prova a decorrer':''}</p>`;
+ const head=`<div class="logo-big"><img src="logo-home.png?v=19" alt="Projeto ARCA · Orientação por QR"></div><h2>${ttl}</h2><p class="mut">${d.data?fmtDate(d.data)+' · ':''}${rows.length} de ${d.inscritos} inscritos já terminaram${d.a_decorrer?' · prova a decorrer':''}</p>`;
  const tab=rows.length?`<table class="restab"><thead><tr><th>#</th><th>Atleta</th><th class="t">Tempo</th><th class="t">Chegada</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td><b>${esc(r.nome)}</b><br><small class="mut">${esc(r.codigo)}</small></td><td class="t">${fmt(r.tempo_ms)}${i?`<br><small class="mut">+${fmt(r.tempo_ms-best)}</small>`:''}</td><td class="t">${fmtClock(r.chegada)}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">Ainda ninguém terminou.</p>';
  box.innerHTML=`<div class="card">${tabsH}${head}${tab}<p class="mut"><small>Classificação por tempo oficial (inclui penalizações). Atualiza sozinha de 20 em 20 segundos.</small></p>
  <button class="btn" id="btnResPrint">🖨️ Imprimir resultados</button><button class="btn sec" id="btnResCopy">Copiar link</button><button class="btn sec" id="btnResQr">QR do link</button><button class="btn sec" id="btnResCsv">Exportar CSV</button><button class="btn sec" data-go="prova">Voltar</button></div>`;
