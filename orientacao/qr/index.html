@@ -275,6 +275,32 @@ nav.tabs button[hidden]{display:none}
 #rkTabs{flex-wrap:nowrap;gap:.3rem}
 #rkTabs .chip{flex:1 1 auto;min-width:0;padding:.4rem .35rem;font-size:clamp(.68rem,3.5vw,.92rem);white-space:nowrap;text-align:center}
 @media (min-width:600px){#rkTabs{flex-wrap:wrap}#rkTabs .chip{flex:0 0 auto;padding:.35rem .8rem;font-size:1rem}}
+
+/* Início: Passear e Provas lado a lado; «Ler ponto QR» em destaque; registo mais bonito */
+.grid.big{grid-template-columns:1fr 1fr;gap:.7rem}
+.grid.big .tile{min-height:6.2rem;padding:.9rem .85rem}
+.grid.big .tile b{font-size:1.15rem}
+.grid.big .tile span{font-size:.8rem;line-height:1.3}
+.grid.big .tile.scan{grid-column:1/-1;flex-direction:row;align-items:center;gap:.9rem;min-height:5.6rem;padding:1rem 1.1rem;background:#d9480f;border:0;color:#fff;box-shadow:0 3px 10px rgba(217,72,15,.35)}
+.grid.big .tile.scan:hover{background:#c2410c}
+.grid.big .tile.scan .scantx{display:flex;flex-direction:column;gap:.15rem;color:#fff;font-size:.85rem}
+.grid.big .tile.scan b{font-size:1.45rem;color:#fff}
+.grid.big .tile.scan .scantx span{color:#ffe8d9;font-size:.82rem}
+.scanic{width:3.4rem;height:3.4rem;flex:none;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;background:rgba(255,255,255,.18);border-radius:16px;padding:.55rem}
+@media (min-width:700px){.grid.big{grid-template-columns:1fr 1fr}.grid.big .tile{min-height:8rem}.grid.big .tile.scan{min-height:6.5rem}}
+.regcta{display:flex;align-items:center;gap:.75rem;background:linear-gradient(135deg,#eef4fc,#dfeafa);border:1px solid var(--arca);border-radius:16px;padding:.75rem .9rem;margin:0 0 1rem}
+.regcta .regic{width:2.6rem;height:2.6rem;flex:none;fill:none;stroke:var(--arca);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;background:#fff;border-radius:50%;padding:.5rem}
+.regcta .regtx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.regcta .regtx b{font-size:1rem;color:var(--arca)}.regcta .regtx span{font-size:.82rem;color:var(--mut)}
+.regcta .regbtn{margin:0;background:var(--arca);color:#fff;border-radius:999px;padding:.6rem 1.1rem;min-height:2.6rem;font-weight:800;box-shadow:0 2px 6px rgba(4,53,92,.3);white-space:nowrap}
+@media (max-width:340px){.regcta{flex-wrap:wrap}.regcta .regbtn{width:100%}}
+.userchip.reg{display:inline-flex;align-items:center;gap:.35rem;background:#fff;color:var(--arca);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.userchip.reg svg{width:1.1rem;height:1.1rem;fill:none;stroke:var(--arca);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Rankings · Por nível: os 5 botões de cor na mesma linha, com letra mais pequena */
+#rkSub.lvrow{flex-wrap:nowrap;gap:.25rem}
+#rkSub.lvrow .chip{flex:1 1 auto;min-width:0;padding:.4rem .2rem;font-size:clamp(.6rem,3vw,.85rem);white-space:nowrap;text-align:center}
+@media (min-width:600px){#rkSub.lvrow{flex-wrap:wrap}#rkSub.lvrow .chip{flex:0 0 auto;padding:.35rem .8rem;font-size:1rem}}
 </style>
 </head>
 <body>
@@ -296,7 +322,7 @@ nav.tabs button[hidden]{display:none}
     <div class="grid big">
       <button class="tile" data-go="ludico"><b>🌿 Passear</b><span>Modo lúdico: percursos fixos ou gerados à medida, sem registo</span></button>
       <button class="tile" data-go="prova"><b>🏁 Provas</b><span>Prova oficial, com inscrição prévia e resultado automático</span></button>
-      <button class="tile" id="btnScanHome"><b>📷 Ler um ponto</b><span>Câmara (QR). Com NFC, encostar ao ponto abre esta página.</span></button>
+      <button class="tile scan" id="btnScanHome"><svg class="scanic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><rect x="8" y="8" width="3" height="3" rx=".5"/><rect x="13" y="8" width="3" height="3" rx=".5"/><rect x="8" y="13" width="3" height="3" rx=".5"/><path d="M13 13h3v3h-3z"/></svg><span class="scantx"><b>Ler ponto QR</b><span>Câmara (QR). Com NFC, encostar ao ponto abre esta página.</span></span></button>
     </div>
     <h3 class="maisH">Mais</h3>
     <div class="grid mini">
@@ -305,7 +331,7 @@ nav.tabs button[hidden]{display:none}
     </div>
     <p class="mut" style="text-align:center;margin:.5rem 0 0"><button class="lnk" data-go="priv">Política de privacidade</button></p>
     <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda</p>
-    <p class="autor" style="margin-top:.1rem">v0.99.3 · última atualização: 12/12/2026</p>
+    <p class="autor" style="margin-top:.1rem">v0.99.4 · última atualização: 12/12/2026</p>
   </section>
 
   <section class="view" id="v-res"><div id="resBox"></div></section>
@@ -475,7 +501,7 @@ nav.tabs button[hidden]{display:none}
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
 <div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=2" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=22" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.99.3 · atualizada em 12/12/2026</p></div>
+<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.99.4 · atualizada em 12/12/2026</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
@@ -13017,7 +13043,7 @@ function gpsNow(){if(!navigator.geolocation)return;try{navigator.geolocation.get
 /* ====== interface base ====== */
 function toast(msg,bad){const t=$('#toast');t.textContent=msg;t.className=bad?'bad':'';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3200)}
 function askConfirm(msg,yes){$('#cfMsg').textContent=msg;$('#confirmModal').classList.add('open');$('#cfYes').onclick=()=>{$('#confirmModal').classList.remove('open');yes()};$('#cfNo').onclick=()=>$('#confirmModal').classList.remove('open')}
-function renderChip(){$('#userChip').textContent=S.user?`👤 ${S.user.code} · ${S.user.name}`:'Registar'}
+function renderChip(){const c=$('#userChip');c.classList.toggle('reg',!S.user);if(S.user)c.textContent=`👤 ${S.user.code} · ${S.user.name}`;else c.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg><span>Registar</span>'}
 function adminTabVis(){const t=$('#tabs [data-go="admin"]');if(t)t.hidden=LIVE&&!(typeof adminUser!=='undefined'&&adminUser)&&!$('#v-admin').classList.contains('on')}
 let lastV='home';
 function go(v){
@@ -13080,7 +13106,7 @@ function renderHome(){
  if(LIVE&&!S.points.length)h+=`<div class="banner warn">Ainda não há pontos neste telemóvel (ou a organização ainda não os criou). Liga-te à internet para descarregar a lista.</div>`;
  if(S.user){const mine=S.inscricoes.filter(i=>i.code===S.user.code).map(i=>S.routes.find(r=>r.id===i.rid)).filter(r=>r&&r.live&&!S.results.some(e=>e.rk===r.id&&e.code===S.user.code));
   mine.slice(0,2).forEach(r=>{h+=`<div class="banner">✅ Estás inscrito: <b>${esc(rn(r))}</b> <button class="btn sm" data-go="prova">Ir para a prova</button></div>`})}
- else h+=`<div class="banner">Passeia sem registo. <button class="btn sm" data-go="reg">Registar</button> para provas e rankings</div>`;
+ else h+=`<div class="regcta"><svg class="regic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg><div class="regtx"><b>Passeia sem registo</b><span>Regista-te para provas e rankings</span></div><button class="btn regbtn" data-go="reg">Registar</button></div>`;
  if(se&&se.status==='run')h+=`<div class="banner">Percurso em curso: <b>${esc(se.name)}</b> <button class="btn sm" data-go="run">Continuar</button></div>`;
  else if(se&&se.status==='done')h+=`<div class="banner">Tens resultados disponíveis: <b>${esc(se.name)}</b> <button class="btn sm" data-go="result">Ver</button></div>`;
  $('#homeBanner').innerHTML=h;
@@ -13557,7 +13583,7 @@ function renderRank(){
   const rows=Object.entries(S.counts).map(([k,c])=>({k,n:c.n,info:routeInfo(k)})).filter(x=>x.info).sort((a,b)=>b.n-a.n).slice(0,10);
   h=`<div class="card"><h3>Percursos mais feitos</h3><p class="mut"><small>Só se conta quantas vezes cada percurso foi feito. Não guarda dados de pessoas.</small></p><ul class="list">${rows.map((x,i)=>{const s=stats(x.info.ids);return `<li><span><b>${i+1}. ${esc(x.info.name)}</b> ${lvBadge(s.level)}<br><small class="mut">${x.n} vezes · ${s.km.toFixed(1)} km</small></span>${x.info.type==='ludico'?`<button class="btn sm" data-do="${esc(x.k)}">Fazer</button>`:'<small class="mut">prova</small>'}</li>`}).join('')}</ul></div>`;
  }
- $('#rkSub').innerHTML=sub;$('#rkBox').innerHTML=h;
+ $('#rkSub').innerHTML=sub;$('#rkSub').classList.toggle('lvrow',rkTab==='level');$('#rkBox').innerHTML=h;
  $$('#rkSub [data-k]').forEach(b=>b.onclick=()=>{rkKind=b.dataset.k;renderRank()});
  $$('#rkSub [data-l]').forEach(b=>b.onclick=()=>{rkLevel=+b.dataset.l;renderRank()});
  $$('#rkBox [data-do]').forEach(b=>b.onclick=()=>startKnown(b.dataset.do));
@@ -14777,7 +14803,7 @@ function delPontoFotos(urls){
 
 /* ====== tradução da interface (PT → EN) ======
    A área do administrador fica sempre em português. O conteúdo dos pontos tem o seu próprio texto em inglês. */
-const EN={'🗺️ Mapa do percurso':'🗺️ Route map','Precisas de ajuda para chegar? Abre o Google Maps (precisa de internet):':'Need help getting there? Open Google Maps (needs internet):','🧭 Ir ao próximo ponto no Google Maps':'🧭 Next point in Google Maps','📍 Percurso todo no Google Maps':'📍 Whole route in Google Maps','Sem internet: o Google Maps pode não abrir. Usa o mapa da app.':'No internet: Google Maps may not open. Use the app map.','O Google Maps só aceita 9 pontos intermédios: mostra os primeiros.':'Google Maps only accepts 9 intermediate stops: showing the first ones.','🗺️ Mapa':'🗺️ Map','🖨️ Imprimir mapa':'🖨️ Print map','Fechar':'Close','Nº':'No.','Ponto':'Point','Local':'Place','Alt.':'Alt.','ARCA Orientação QR':'ARCA Orientation QR',
+const EN={'Ler ponto QR':'Scan QR point','Passeia sem registo':'Browse without signing up','Regista-te para provas e rankings':'Sign up for races and rankings','🗺️ Mapa do percurso':'🗺️ Route map','Precisas de ajuda para chegar? Abre o Google Maps (precisa de internet):':'Need help getting there? Open Google Maps (needs internet):','🧭 Ir ao próximo ponto no Google Maps':'🧭 Next point in Google Maps','📍 Percurso todo no Google Maps':'📍 Whole route in Google Maps','Sem internet: o Google Maps pode não abrir. Usa o mapa da app.':'No internet: Google Maps may not open. Use the app map.','O Google Maps só aceita 9 pontos intermédios: mostra os primeiros.':'Google Maps only accepts 9 intermediate stops: showing the first ones.','🗺️ Mapa':'🗺️ Map','🖨️ Imprimir mapa':'🖨️ Print map','Fechar':'Close','Nº':'No.','Ponto':'Point','Local':'Place','Alt.':'Alt.','ARCA Orientação QR':'ARCA Orientation QR',
 'Orientação QR':'Orientation QR','Registar':'Sign up','O meu registo':'My account','Idioma do conteúdo':'Language',
 'Versão de ensaio: a app ainda está em testes.':'Trial version: the app is still being tested.',
 '🌿 Modo lúdico':'🌿 Leisure mode','Passeio e descoberta: percursos fixos ou gerados à medida':'Walks and discovery: fixed or custom-generated routes',
@@ -14940,7 +14966,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='0.99.3';
+ let shown=false;const APP_V='0.99.4';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
