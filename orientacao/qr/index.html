@@ -264,6 +264,12 @@ nav.tabs button[hidden]{display:none}
 
 .lnk{background:none;border:0;padding:.2rem .3rem;color:#0b5fa5;text-decoration:underline;font:inherit;font-size:.85rem;cursor:pointer}
 #privBox .card.priv h3{margin:1rem 0 .3rem;font-size:1.02rem}#privBox .card.priv p,#privBox .card.priv li{font-size:.92rem;line-height:1.45}#privBox .card.priv ul{padding-left:1.2rem;margin:.3rem 0}
+
+/* SOS discreto: fundo transparente avermelhado, texto vermelho escuro */
+#sos{background:rgba(198,40,40,.16);color:#7f0000;border:2px solid rgba(198,40,40,.55);box-shadow:none;width:4.4rem;height:4.4rem;-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px)}
+#sos::before{background:conic-gradient(#b71c1c calc(var(--p)*360deg),transparent 0)}
+#sos small{opacity:1;font-weight:700}
+#sos small{font-size:.5rem;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -462,7 +468,7 @@ nav.tabs button[hidden]{display:none}
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
 <div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=2" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=22" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.94</p></div>
+<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.95</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
