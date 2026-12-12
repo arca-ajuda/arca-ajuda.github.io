@@ -330,6 +330,16 @@ header.top .userchip{max-width:42vw}
 header.top .userchip.reg{padding:.22rem .6rem;font-size:.78rem;gap:.25rem;min-height:0}
 header.top .userchip.reg svg{width:.95rem;height:.95rem}
 header.top .userchip:not(.reg){padding:.25rem .6rem;font-size:.78rem}
+
+/* SOS na barra de baixo (ao lado de Pontos) + barra vermelha de progresso por baixo do cabeçalho */
+nav.tabs #sos{position:relative;right:auto;bottom:auto;z-index:auto;flex:1;min-width:0;width:auto;height:auto;min-height:3.5rem;margin:.2rem .15rem;border-radius:12px;background:#c62828;color:#fff;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;font-weight:800;font-size:1rem;padding:.2rem .1rem;line-height:1.1}
+nav.tabs #sos::before{display:none}
+nav.tabs #sos small{font-size:.56rem;font-weight:600;opacity:.95;white-space:nowrap}
+nav.tabs #sos:active{background:#a31f1f}
+#sosBar{position:absolute;left:0;right:0;top:calc(100% + 4px);height:0;overflow:hidden;background:#5d0b0b;color:#fff;z-index:30;pointer-events:none;--p:0}
+#sosBar.on{height:1.7rem}
+#sosBar i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p)*100%);background:#e53935}
+#sosBar span{position:relative;display:block;text-align:center;font-weight:800;font-size:.8rem;line-height:1.7rem;letter-spacing:.02em}
 </style>
 </head>
 <body>
@@ -339,6 +349,7 @@ header.top .userchip:not(.reg){padding:.25rem .6rem;font-size:.78rem}
     <button id="userChip" class="userchip" aria-label="O meu registo">Registar</button>
     <select class="lang" id="langSel" aria-label="Idioma do conteúdo"><option value="pt">PT</option><option value="en">EN</option></select>
   </div>
+  <div id="sosBar" aria-hidden="true"><i></i><span>SOS 112 · continua a premir…</span></div>
 </header>
 
 <main>
@@ -360,7 +371,7 @@ header.top .userchip:not(.reg){padding:.25rem .6rem;font-size:.78rem}
     </div>
     <div class="polwrap"><button class="btn sec polbtn" data-go="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Política de privacidade</button></div>
     <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda</p>
-    <p class="autor" style="margin-top:.1rem">v0.99.8 · última atualização: 12/12/2026</p>
+    <p class="autor" style="margin-top:.1rem">v0.99.9 · última atualização: 12/12/2026</p>
   </section>
 
   <section class="view" id="v-res"><div id="resBox"></div></section>
@@ -448,10 +459,10 @@ header.top .userchip:not(.reg){padding:.25rem .6rem;font-size:.78rem}
   <button data-go="run"><span class="ic">🧭</span>Percurso</button>
   <button data-go="rank"><span class="ic">🏆</span>Rankings</button>
   <button data-go="points"><span class="ic">📍</span>Pontos</button>
+  <button id="sos" aria-label="Emergência 112: mantém premido 2 a 3 segundos">SOS<small>112 · manter</small></button>
   <button data-go="admin"><span class="ic">⚙️</span>Admin</button>
 </nav>
 
-<button id="sos" aria-label="Emergência 112: mantém premido 2 a 3 segundos">SOS<small>112 · manter</small></button>
 
 <div class="modal" id="scanModal"><div class="box">
   <h3>Ler QR</h3>
@@ -530,7 +541,7 @@ header.top .userchip:not(.reg){padding:.25rem .6rem;font-size:.78rem}
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
 <div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=2" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=22" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.99.8 · atualizada em 12/12/2026</p></div>
+<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.99.9 · atualizada em 12/12/2026</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
@@ -14248,10 +14259,12 @@ $('#btnScanHome').onclick=openScanner;
 
 /* ====== SOS ====== */
 (function(){
- const b=$('#sos'),D=2500;let t0=0,raf=0,hold=false;
- const step=()=>{if(!hold)return;const p=Math.min(1,(performance.now()-t0)/D);b.style.setProperty('--p',p);if(p>=1){hold=false;b.style.setProperty('--p',0);openSos();return}raf=requestAnimationFrame(step)};
- const start=e=>{e.preventDefault();if(hold)return;ensureGps();gpsNow();hold=true;t0=performance.now();raf=requestAnimationFrame(step)};
- const stop=()=>{hold=false;cancelAnimationFrame(raf);b.style.setProperty('--p',0)};
+ const b=$('#sos'),bar=$('#sosBar'),D=2500;let t0=0,raf=0,hold=false;
+ const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+ const setP=p=>{b.style.setProperty('--p',p);if(bar){bar.style.setProperty('--p',p);bar.classList.toggle('on',p>0)}};
+ const step=()=>{if(!hold)return;const p=Math.min(1,(performance.now()-t0)/D);setP(p);if(p>=1){hold=false;setP(0);vib([350]);openSos();return}raf=requestAnimationFrame(step)};
+ const start=e=>{e.preventDefault();if(hold)return;ensureGps();gpsNow();hold=true;vib([60]);t0=performance.now();raf=requestAnimationFrame(step)};
+ const stop=()=>{hold=false;cancelAnimationFrame(raf);setP(0)};
  b.addEventListener('pointerdown',start);
  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
  b.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat)start(e)});
@@ -14936,7 +14949,7 @@ const EN_RX=[
  [/^Estás em$/,'You are at'],[/^Resultados (.+)$/,'Results $1']
 ];
 const EN_WORDS=[[/ pontos\b/g,' points'],[/\bdorsal\b/g,'bib'],[/\bvezes\b/g,'times']];
-Object.assign(EN,{
+Object.assign(EN,{'SOS 112 · continua a premir…':'SOS 112 · keep pressing…',
 '✅ Estás inscrito:':'✅ You are signed up:','. Sem percurso ativo, podes começar um a partir daqui.':'. With no active route, you can start one from here.',
 'Protótipo de teste: os dados ficam só neste dispositivo, o email e o código são simulados, e os pontos, fotos e resultados de outros atletas são exemplos.':'Test prototype: data stays only on this device, the email and the code are simulated, and the points, photos and other athletes’ results are examples.',
 'Modo lúdico: percursos fixos ou gerados à medida, sem registo':'Leisure mode: fixed or custom-generated routes, no sign-up',
@@ -15100,7 +15113,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='0.99.8';
+ let shown=false;const APP_V='0.99.9';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
