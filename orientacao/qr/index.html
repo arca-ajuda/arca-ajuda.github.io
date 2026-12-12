@@ -300,7 +300,7 @@ nav.tabs button[hidden]{display:none}
     </div>
     <p class="mut" style="text-align:center;margin:.5rem 0 0"><button class="lnk" data-go="priv">Política de privacidade</button></p>
     <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda</p>
-    <p class="autor" style="margin-top:.1rem">v0.99 · última atualização: 12/12/2026</p>
+    <p class="autor" style="margin-top:.1rem">v0.99.1 · última atualização: 12/12/2026</p>
   </section>
 
   <section class="view" id="v-res"><div id="resBox"></div></section>
@@ -470,7 +470,7 @@ nav.tabs button[hidden]{display:none}
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
 <div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=2" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=22" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.99 · atualizada em 12/12/2026</p></div>
+<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.99.1 · atualizada em 12/12/2026</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
@@ -13002,9 +13002,12 @@ function saveRanking(se){
 
 /* ====== GPS ====== */
 let lastPos=null,watchId=null;
-let gpsErr=0;
-function ensureGps(){if(watchId!==null||!navigator.geolocation)return;try{watchId=navigator.geolocation.watchPosition(p=>{gpsErr=0;lastPos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}},e=>{gpsErr=e&&e.code||0},{enableHighAccuracy:true,maximumAge:2000,timeout:30000})}catch(e){}}
-function gpsNow(){if(!navigator.geolocation)return;try{navigator.geolocation.getCurrentPosition(p=>{gpsErr=0;lastPos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}},e=>{gpsErr=e&&e.code||0},{enableHighAccuracy:true,maximumAge:0,timeout:25000})}catch(e){}}
+let gpsErr=0,savedT=0;
+function setPos(p){gpsErr=0;lastPos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()};if(Date.now()-savedT>5000){savedT=Date.now();try{localStorage.setItem('ori_lastgps',JSON.stringify(lastPos))}catch(e){}}}
+function savedPos(){try{const j=JSON.parse(localStorage.getItem('ori_lastgps')||'null');return j&&j.lat?j:null}catch(e){return null}}
+const ageTxt=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'há menos de 1 min':m<60?'há '+m+' min':'há '+Math.round(m/60)+' h'};
+function ensureGps(){if(watchId!==null||!navigator.geolocation)return;try{watchId=navigator.geolocation.watchPosition(setPos,e=>{gpsErr=e&&e.code||0},{enableHighAccuracy:true,maximumAge:2000,timeout:30000})}catch(e){}}
+function gpsNow(){if(!navigator.geolocation)return;try{navigator.geolocation.getCurrentPosition(setPos,e=>{gpsErr=e&&e.code||0},{enableHighAccuracy:true,maximumAge:0,timeout:25000})}catch(e){}}
 
 /* ====== interface base ====== */
 function toast(msg,bad){const t=$('#toast');t.textContent=msg;t.className=bad?'bad':'';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3200)}
@@ -14195,14 +14198,17 @@ $('#btnScanHome').onclick=openScanner;
  b.addEventListener('contextmenu',e=>e.preventDefault());
 })();
 function sosInfo(){
- if(!lastPos)return gpsErr===1?'Sem permissão de localização. Ativa a localização para esta app nas definições do telemóvel. Entretanto diz ao operador o último ponto que leste.':'A obter a posição GPS… aguarda alguns segundos (ao ar livre é mais rápido). Se não aparecer, diz ao operador o último ponto que leste.';
- const near=S.points.slice().sort((a,b)=>hav(lastPos,a)-hav(lastPos,b))[0];
- return `GPS: ${lastPos.lat.toFixed(5)}, ${lastPos.lng.toFixed(5)} (±${Math.round(lastPos.acc||0)} m)\nPonto mais próximo: ${near.name} (${near.id}), a ${Math.round(hav(lastPos,near))} m`;
+ const fresh=lastPos&&lastPos.t&&Date.now()-lastPos.t<45000;
+ const pos=lastPos||savedPos();
+ if(!pos)return gpsErr===1?'Sem permissão de localização. Ativa a localização para esta app nas definições do telemóvel. Entretanto diz ao operador o último ponto que leste.':'A obter a posição GPS… aguarda alguns segundos (ao ar livre é mais rápido). Se não aparecer, diz ao operador o último ponto que leste.';
+ const near=S.points.slice().sort((a,b)=>hav(pos,a)-hav(pos,b))[0];
+ const old=!fresh&&pos.t;
+ return (old?`⚠️ Sem sinal agora: esta é a última posição conhecida (${ageTxt(pos.t)}).\n`:'')+`GPS: ${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)} (±${Math.round(pos.acc||0)} m)\nPonto mais próximo: ${near.name} (${near.id}), a ${Math.round(hav(pos,near))} m`;
 }
 let sosTimer=0;
 function openSos(){ensureGps();gpsNow();const f=()=>{$('#sosPos').innerHTML='<b>A tua posição</b><br>'+esc(sosInfo()).replace(/\n/g,'<br>')};f();$('#sosModal').classList.add('open');clearInterval(sosTimer);sosTimer=setInterval(()=>{if(!$('#sosModal').classList.contains('open')){clearInterval(sosTimer);return}f()},1000)}
 $('#btnSosClose').onclick=()=>{$('#sosModal').classList.remove('open');clearInterval(sosTimer)};
-$('#btnSosShare').onclick=async()=>{const t=sosInfo()+(lastPos?`\nhttps://maps.google.com/?q=${lastPos.lat.toFixed(6)},${lastPos.lng.toFixed(6)}`:'');try{if(navigator.share)await navigator.share({title:'Emergência: a minha posição',text:t});else{await navigator.clipboard.writeText(t);toast('Posição copiada.')}}catch(e){}};
+$('#btnSosShare').onclick=async()=>{const pp=lastPos||savedPos();const t=sosInfo()+(pp?`\nhttps://maps.google.com/?q=${pp.lat.toFixed(6)},${pp.lng.toFixed(6)}`:'');try{if(navigator.share)await navigator.share({title:'Emergência: a minha posição',text:t});else{await navigator.clipboard.writeText(t);toast('Posição copiada.')}}catch(e){}};
 $('#btnSosCopy').onclick=async()=>{try{await navigator.clipboard.writeText(sosInfo());toast('Posição copiada.')}catch(e){toast('Copia manualmente a posição.')}};
 
 /* ====== ajuda do administrador ====== */
@@ -14929,7 +14935,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='0.99';
+ let shown=false;const APP_V='0.99.1';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
