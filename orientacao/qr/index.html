@@ -462,7 +462,7 @@ nav.tabs button[hidden]{display:none}
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
 <div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=2" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=22" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.92</p></div>
+<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.93</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
@@ -14916,7 +14916,25 @@ function route(){
 window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
- navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const w=r.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Nova versão pronta: fecha e volta a abrir a app.')})})}).catch(()=>{});
+ const hadCtl=!!navigator.serviceWorker.controller;
+ let shown=false;
+ const showUpdate=async()=>{
+  if(shown)return;shown=true;
+  let notas=[],v='';
+  try{const r=await fetch('versao.json?'+Date.now(),{cache:'no-store'});const j=await r.json();notas=j.notas||[];v=j.v||''}catch(e){}
+  const bar=document.createElement('div');bar.id='updBar';
+  bar.style.cssText='position:fixed;left:10px;right:10px;bottom:76px;z-index:9999;background:#0b3a7a;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:15px;line-height:1.35';
+  bar.innerHTML='<b>🔄 Nova versão'+(v?' '+v:'')+' disponível</b>'+(notas.length?'<ul style="margin:6px 0 0 18px;padding:0">'+notas.map(n=>'<li>'+n+'</li>').join('')+'</ul>':'')+'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="updGo" style="flex:1">Atualizar agora</button><button class="btn sec" id="updLater">Depois</button></div>';
+  document.body.appendChild(bar);
+  $('#updGo').onclick=()=>location.reload();
+  $('#updLater').onclick=()=>{bar.remove();shown=false};
+ };
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtl)showUpdate()});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
+  const chk=()=>{try{r.update()}catch(e){}};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
+  setInterval(chk,30*60*1000);chk();
+ }).catch(()=>{});
 }
 renderNet();
 if(S.session&&S.session.status==='done'&&S.session.syncedAt&&Date.now()>S.session.syncedAt+15*60000){S.session=null;save()}
