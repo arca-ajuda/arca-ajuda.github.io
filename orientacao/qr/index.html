@@ -270,6 +270,11 @@ nav.tabs button[hidden]{display:none}
 #sos::before{background:conic-gradient(#b71c1c calc(var(--p)*360deg),transparent 0)}
 #sos small{opacity:1;font-weight:700}
 #sos small{font-size:.5rem;white-space:nowrap}
+
+/* Rankings: os 4 separadores na mesma linha, a letra ajusta-se ao ecrã */
+#rkTabs{flex-wrap:nowrap;gap:.3rem}
+#rkTabs .chip{flex:1 1 auto;min-width:0;padding:.4rem .35rem;font-size:clamp(.68rem,3.5vw,.92rem);white-space:nowrap;text-align:center}
+@media (min-width:600px){#rkTabs{flex-wrap:wrap}#rkTabs .chip{flex:0 0 auto;padding:.35rem .8rem;font-size:1rem}}
 </style>
 </head>
 <body>
@@ -300,7 +305,7 @@ nav.tabs button[hidden]{display:none}
     </div>
     <p class="mut" style="text-align:center;margin:.5rem 0 0"><button class="lnk" data-go="priv">Política de privacidade</button></p>
     <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda</p>
-    <p class="autor" style="margin-top:.1rem">v0.99.2 · última atualização: 12/12/2026</p>
+    <p class="autor" style="margin-top:.1rem">v0.99.3 · última atualização: 12/12/2026</p>
   </section>
 
   <section class="view" id="v-res"><div id="resBox"></div></section>
@@ -470,7 +475,7 @@ nav.tabs button[hidden]{display:none}
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
 <div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=2" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=22" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.99.2 · atualizada em 12/12/2026</p></div>
+<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.99.3 · atualizada em 12/12/2026</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
@@ -14935,7 +14940,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='0.99.2';
+ let shown=false;const APP_V='0.99.3';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
