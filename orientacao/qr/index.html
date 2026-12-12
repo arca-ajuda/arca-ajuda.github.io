@@ -281,11 +281,11 @@ nav.tabs button[hidden]{display:none}
 .grid.big .tile{min-height:6.2rem;padding:.9rem .85rem}
 .grid.big .tile b{font-size:1.15rem}
 .grid.big .tile span{font-size:.8rem;line-height:1.3}
-.grid.big .tile.scan{grid-column:1/-1;flex-direction:row;align-items:center;gap:.9rem;min-height:5.6rem;padding:1rem 1.1rem;background:#d9480f;border:0;color:#fff;box-shadow:0 3px 10px rgba(217,72,15,.35)}
-.grid.big .tile.scan:hover{background:#c2410c}
+.grid.big .tile.scan{grid-column:1/-1;flex-direction:row;align-items:center;gap:.9rem;min-height:5.6rem;padding:1rem 1.1rem;background:#15803d;border:0;color:#fff;box-shadow:0 3px 10px rgba(21,128,61,.35)}
+.grid.big .tile.scan:hover{background:#166534}
 .grid.big .tile.scan .scantx{display:flex;flex-direction:column;gap:.15rem;color:#fff;font-size:.85rem}
 .grid.big .tile.scan b{font-size:1.45rem;color:#fff}
-.grid.big .tile.scan .scantx span{color:#ffe8d9;font-size:.82rem}
+.grid.big .tile.scan .scantx span{color:#dcfce7;font-size:.82rem}
 .scanic{width:3.4rem;height:3.4rem;flex:none;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;background:rgba(255,255,255,.18);border-radius:16px;padding:.55rem}
 @media (min-width:700px){.grid.big{grid-template-columns:1fr 1fr}.grid.big .tile{min-height:8rem}.grid.big .tile.scan{min-height:6.5rem}}
 .regcta{display:flex;align-items:center;gap:.75rem;background:linear-gradient(135deg,#eef4fc,#dfeafa);border:1px solid var(--arca);border-radius:16px;padding:.75rem .9rem;margin:0 0 1rem}
@@ -304,9 +304,27 @@ nav.tabs button[hidden]{display:none}
 
 /* Pontos e QR: «Reportar» ao alto, à direita, para ganhar espaço em baixo */
 #pointsList li{position:relative}
-#pointsList .pinfo{flex:1 1 100%;padding-right:6.4rem;min-width:0}
-#pointsList .repTop{position:absolute;top:.55rem;right:0;margin:0;font-size:.78rem;padding:.3rem .55rem;min-height:0}
+#pointsList .phead{flex:1 1 100%;display:flex;justify-content:space-between;align-items:flex-start;gap:.5rem}
+#pointsList .pname{min-width:0}
+#pointsList .pinfo{flex:1 1 100%;min-width:0}
+#pointsList .repTop{position:static;flex:none;margin:0;font-size:.78rem;padding:.3rem .55rem;min-height:0;white-space:nowrap}
 #pointsList .pact:empty{display:none}
+
+/* O «Registar» do topo só aparece fora do início (no início já há o cartão) */
+body.nochip #userChip.reg{display:none}
+
+.polwrap{display:flex;justify-content:center;margin:.8rem 0 .2rem}
+.polbtn{margin:0;gap:.5rem;border-radius:999px;padding:.55rem 1.2rem;min-height:2.6rem;font-weight:700}
+.polbtn svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Cabeçalho numa só linha: logo maior à esquerda; Registar e PT à direita */
+header.top{flex-wrap:nowrap;gap:.5rem;justify-content:space-between}
+header.top h1{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:.6rem;font-size:1rem;line-height:1.15}
+header.top h1 .logo-h{height:3.5rem;width:3.5rem;margin:0;flex:none}
+header.top .hright{flex:none;flex-wrap:nowrap;margin-left:auto;gap:.35rem}
+header.top .userchip{max-width:42vw}
+@media (max-width:360px){header.top h1{font-size:.88rem}header.top h1 .logo-h{height:3rem;width:3rem}header.top .userchip.reg span{display:none}header.top .userchip.reg{padding:.4rem .55rem}}
+@media (orientation:landscape) and (max-height:500px){header.top h1 .logo-h{height:2.8rem;width:2.8rem}}
 </style>
 </head>
 <body>
@@ -335,9 +353,9 @@ nav.tabs button[hidden]{display:none}
       <button class="tile" data-go="rank"><b>🏆 Rankings</b><span>Por percurso, nível, geral e mais feitos</span></button>
       <button class="tile" id="btnRepHome"><b>⚠️ Reportar problema</b><span>Ponto danificado ou desaparecido</span></button>
     </div>
-    <p class="mut" style="text-align:center;margin:.5rem 0 0"><button class="lnk" data-go="priv">Política de privacidade</button></p>
+    <div class="polwrap"><button class="btn sec polbtn" data-go="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Política de privacidade</button></div>
     <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda</p>
-    <p class="autor" style="margin-top:.1rem">v0.99.5 · última atualização: 12/12/2026</p>
+    <p class="autor" style="margin-top:.1rem">v0.99.7 · última atualização: 12/12/2026</p>
   </section>
 
   <section class="view" id="v-res"><div id="resBox"></div></section>
@@ -507,7 +525,7 @@ nav.tabs button[hidden]{display:none}
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
 <div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=2" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=22" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.99.5 · atualizada em 12/12/2026</p></div>
+<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.99.7 · atualizada em 12/12/2026</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
@@ -13057,6 +13075,7 @@ function go(v){
  $$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
  const tabOf={ludico:'home',prova:'home',insc:'home',point:'home',reg:'home',profile:'home',priv:'home',result:'run'}[v]||v;
  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===tabOf));
+ document.body.classList.toggle('nochip',v==='home'||v==='reg');
  window.scrollTo(0,0);renderChip();adminTabVis();
  ({home:renderHome,ludico:renderLudico,prova:renderProva,insc:renderInsc,run:renderRun,result:renderResult,rank:renderRank,res:renderRes,points:renderPoints,admin:renderAdmin,profile:renderProfile,reg:renderReg,priv:renderPriv}[v]||(()=>{}))();
 }
@@ -13605,7 +13624,7 @@ function renderPoints(){
  const pa=$('#btnPrintAll');if(pa)pa.parentNode.style.display=adminUser?'':'none';const pn=$('#ptsNote');if(pn)pn.textContent=adminUser?'Cada QR contém um endereço com o ID do ponto. O NFC grava o mesmo endereço. Usa «Simular leitura» se ainda não imprimiste nada.':'Lista dos pontos do percurso. Os QR para imprimir só estão disponíveis para a organização.';
  const stale=S.devVer!==S.master.ver,run=S.session&&S.session.status==='run';
  $('#listStatus').innerHTML=stale?`<div class="banner warn">A lista de pontos neste telemóvel é a versão ${S.devVer}, mas já há a versão ${S.master.ver}. ${run?'Atualiza quando acabares o percurso.':'Atualiza quando estiveres online.'}</div>`:`<p class="mut"><small>Lista de pontos atualizada · versão ${S.devVer}</small></p>`;
- $('#pointsList').innerHTML=S.points.map(p=>`<li><button class="btn sm sec repTop" data-rep="${p.id}">⚠️ Reportar</button><span class="pinfo"><b>${esc(p.name)}</b> ${poiTag(p)} <small class="mut">${p.id} · ${p.local?esc(p.local)+" · ":""}${esc(p.freguesia)}, ${esc(p.concelho)} · ${p.alt} m</small> <span class="badge ${p.state}">${ST_LBL[p.state]}</span></span><span class="pact">${adminUser?`<button class="btn sm sec" data-qr="${p.id}">QR</button>`:''}${(!LIVE||adminUser)?`<button class="btn sm" data-sim="${p.id}">Simular leitura</button>`:''}</span></li>`).join('');
+ $('#pointsList').innerHTML=S.points.map(p=>`<li><div class="phead"><span class="pname"><b>${esc(p.name)}</b> ${poiTag(p)}</span><button class="btn sm sec repTop" data-rep="${p.id}">⚠️ Reportar</button></div><span class="pinfo"><small class="mut">${p.id} · ${p.local?esc(p.local)+" · ":""}${esc(p.freguesia)}, ${esc(p.concelho)} · ${p.alt} m</small> <span class="badge ${p.state}">${ST_LBL[p.state]}</span></span><span class="pact">${adminUser?`<button class="btn sm sec" data-qr="${p.id}">QR</button>`:''}${(!LIVE||adminUser)?`<button class="btn sm" data-sim="${p.id}">Simular leitura</button>`:''}</span></li>`).join('');
  $$('[data-qr]').forEach(b=>b.onclick=()=>openQr(b.dataset.qr));
  $$('[data-sim]').forEach(b=>b.onclick=()=>handleScan(b.dataset.sim));
  $$('[data-rep]').forEach(b=>b.onclick=()=>openReport(b.dataset.rep));
@@ -14242,6 +14261,10 @@ function sosInfo(){
  const old=!fresh&&pos.t;
  return (old?`⚠️ Sem sinal agora: esta é a última posição conhecida (${ageTxt(pos.t)}).\n`:'')+`GPS: ${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)} (±${Math.round(pos.acc||0)} m)\n`+(near&&hav(pos,near)<=150?`Perto do ponto: ${near.name} (${near.id}), a ${Math.round(hav(pos,near))} m`:'Sem pontos do percurso por perto (nenhum a menos de 150 m). Podes ter saído do percurso.');
 }
+/* número e unidade ficam juntos (ex.: «40 m» nunca parte entre linhas) */
+(function(){const RX=/(\d)[ ](km|m|s|min|h)(?![\wÀ-ÿ])/g;let pend=0;
+ function fix(){pend=0;try{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode&&n.parentNode.nodeName;return p==='SCRIPT'||p==='STYLE'||p==='TEXTAREA'?2:(RX.test(n.nodeValue)?1:3)}});RX.lastIndex=0;const L=[];let n;while((n=w.nextNode()))L.push(n);L.forEach(n=>{n.nodeValue=n.nodeValue.replace(RX,'$1\u00a0$2')})}catch(e){}}
+ new MutationObserver(()=>{if(!pend){pend=1;requestAnimationFrame(fix)}}).observe(document.body,{childList:true,subtree:true,characterData:true});fix()})();
 let sosTimer=0;
 function openSos(){ensureGps();gpsNow();const f=()=>{$('#sosPos').innerHTML='<b>A tua posição</b><br>'+esc(sosInfo()).replace(/\n/g,'<br>')};f();$('#sosModal').classList.add('open');clearInterval(sosTimer);sosTimer=setInterval(()=>{if(!$('#sosModal').classList.contains('open')){clearInterval(sosTimer);return}f()},1000)}
 $('#btnSosClose').onclick=()=>{$('#sosModal').classList.remove('open');clearInterval(sosTimer)};
@@ -14908,12 +14931,112 @@ const EN_RX=[
  [/^Estás em$/,'You are at'],[/^Resultados (.+)$/,'Results $1']
 ];
 const EN_WORDS=[[/ pontos\b/g,' points'],[/\bdorsal\b/g,'bib'],[/\bvezes\b/g,'times']];
+Object.assign(EN,{
+'✅ Estás inscrito:':'✅ You are signed up:','. Sem percurso ativo, podes começar um a partir daqui.':'. With no active route, you can start one from here.',
+'Protótipo de teste: os dados ficam só neste dispositivo, o email e o código são simulados, e os pontos, fotos e resultados de outros atletas são exemplos.':'Test prototype: data stays only on this device, the email and the code are simulated, and the points, photos and other athletes’ results are examples.',
+'Modo lúdico: percursos fixos ou gerados à medida, sem registo':'Leisure mode: fixed or custom-generated routes, no sign-up',
+'Prova oficial, com inscrição prévia e resultado automático':'Official race, with prior sign-up and automatic result',
+'Mais':'More','Por percurso, nível, geral e mais feitos':'By route, level, overall and most done','Ponto danificado ou desaparecido':'Damaged or missing point',
+'política de privacidade':'privacy policy','Política de privacidade':'Privacy policy',
+'Tenho um código de percurso':'I have a route code','Se alguém do grupo gerou um percurso, escreve aqui o código que ele te mostrou.':'If someone in your group generated a route, type here the code they showed you.',
+'Fazer este percurso':'Do this route','📷 Pedir acesso à câmara novamente':'📷 Ask for camera access again','⚙️ Abrir definições da app':'⚙️ Open app settings',
+'Durante a chamada, volta a esta janela pela barra verde da chamada ou pelas apps recentes: a chamada não termina e a posição continua aqui, a atualizar. Se o link não abrir, marca 112.':'During the call, come back to this window using the green call bar or the recent apps: the call does not end and the position keeps updating here. If the link does not open, dial 112.',
+'Partilhar posição (mensagem)':'Share position (message)',
+'Código do percurso:':'Route code:','Para o grupo fazer o mesmo percurso, partilha este código. Cada pessoa escreve-o em «Tenho um código de percurso».':'For the group to do the same route, share this code. Each person types it in “I have a route code”.','Partilhar código':'Share code',
+'Código deste percurso:':'Code of this route:','(para o grupo repetir o mesmo)':'(so the group can repeat the same one)','Próximo:':'Next:',
+'S = partida · F = chegada · o número é o do ponto nesta prova. Mapa esquemático: norte para cima, com a escala em baixo. A bolinha vermelha és tu.':'S = start · F = finish · the number is the point’s number in this race. Schematic map: north up, scale at the bottom. The red dot is you.',
+'Mapa esquemático do percurso':'Schematic route map','Mapa do percurso':'Route map',
+'Entrar na app':'Enter the app','Código do percurso':'Route code','ex.: o cartão está rasgado':'e.g. the card is torn',
+'Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.':'Walk, run, explore new routes and find QR checkpoints scattered across Funchal, in an experience that combines sport, nature and technology.',
+'Uma iniciativa da':'An initiative of','que promove a':'which promotes','atividade física':'physical activity',
+', a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.':', health, well-being and togetherness, encouraging active and healthy lifestyles, in a challenge open to all ages.',
+'Cada percurso é uma aventura. Cada QR é uma nova descoberta.':'Every route is an adventure. Every QR is a new discovery.',
+'Versão 1 · 11 de dezembro de 2026 · texto em análise pela direção da ARCA.':'Version 1 · 11 December 2026 · text under review by ARCA’s board. (Courtesy translation: the Portuguese text prevails.)',
+'1. Quem é o responsável':'1. Who is responsible',
+', com sede na Rua Velha da Ajuda n.º 89, Fração LA, Edifício Vale da Ajuda, 9000-749 Funchal (NIF 510144012). Contacto para assuntos de dados pessoais:':', based at Rua Velha da Ajuda no. 89, Fração LA, Edifício Vale da Ajuda, 9000-749 Funchal (NIF 510144012). Contact for personal data matters:',
+'ou 932 341 062.':'or 932 341 062.',
+'2. O que é a app':'2. What the app is',
+'Uma app de orientação ao ar livre com códigos QR (ou etiquetas NFC), em passeio livre (modo lúdico) ou em provas oficiais. O modo lúdico usa-se':'An outdoor orienteering app with QR codes (or NFC tags), for free walks (leisure mode) or official races. Leisure mode is used',
+'sem registo':'without signing up','. O registo só é preciso para provas oficiais e para aparecer nos rankings.':'. Signing up is only needed for official races and to appear in the rankings.',
+'3. Que dados tratamos':'3. What data we process','Sem registo.':'Without sign-up.',
+'O percurso, os pontos lidos e os tempos ficam só no teu telemóvel. Não os recebemos. Há também um identificador aleatório do dispositivo, que só é enviado se fizeres um «Reportar problema».':'The route, the points scanned and the times stay only on your phone. We do not receive them. There is also a random device identifier, which is only sent if you use “Report a problem”.',
+'Com registo (provas e rankings).':'With sign-up (races and rankings).',
+'Nome de utilizador (3 a 20 caracteres), que pode ser um pseudónimo. Não pedimos o teu nome verdadeiro.':'Username (3 to 20 characters), which can be a pseudonym. We do not ask for your real name.',
+'Um código de 4 caracteres e uma chave secreta. A chave fica guardada só sob a forma de hash, nunca em claro.':'A 4-character code and a secret key. The key is stored only as a hash, never in plain text.',
+'As tuas inscrições em provas.':'Your race sign-ups.',
+'Os resultados (percurso, tempo, pontos lidos, distância, subida, nível, ritmo e data), só se aceitares guardá-los no ranking.':'Results (route, time, points scanned, distance, climb, level, pace and date), only if you agree to save them in the ranking.',
+'O teu email serve apenas para te enviar o código de verificação e a confirmação da inscrição.':'Your email is only used to send you the verification code and the sign-up confirmation.',
+'A app não o guarda na base de dados.':'The app does not store it in the database.',
+'O envio é feito por uma conta de correio da ARCA, pelo que pode ficar uma cópia na pasta de mensagens enviadas dessa conta, apagada ao fim de 1 mês (e eliminada de vez do lixo 30 dias depois).':'It is sent from an ARCA mail account, so a copy may remain in that account’s sent folder, deleted after 1 month (and permanently removed from the trash 30 days later).',
+'Quando reportas um problema num ponto:':'When you report a problem at a point:',
+'o tipo de problema, uma nota opcional (até 300 caracteres), a tua localização GPS e uma fotografia (só se as incluíres) e o identificador aleatório do dispositivo, para evitar abusos.':'the type of problem, an optional note (up to 300 characters), your GPS location and a photo (only if you include them) and the random device identifier, to prevent abuse.',
+'Equipa da ARCA:':'ARCA team:','email e função de cada administrador, para controlar o acesso.':'email and role of each administrator, to control access.',
+'Câmara e localização.':'Camera and location.',
+'A câmara serve só para ler QR e as imagens não são gravadas nem enviadas. O GPS serve para te mostrar o percurso e a distância. Só enviamos a posição se a juntares a um reporte de problema.':'The camera is only used to scan QR codes and images are neither recorded nor sent. GPS is used to show you the route and the distance. We only send the position if you attach it to a problem report.',
+'O que não fazemos.':'What we do not do.',
+'Não usamos cookies de publicidade, de análise ou de rastreio, nem ferramentas de estatísticas de terceiros. Não vendemos nem cedemos dados a terceiros para marketing.':'We do not use advertising, analytics or tracking cookies, nor third-party statistics tools. We do not sell or hand over data to third parties for marketing.',
+'4. Para que usamos os dados e com que fundamento':'4. What we use the data for and on what basis',
+'Criar e manter a tua conta, e mostrar o teu resultado nos rankings públicos:':'Creating and maintaining your account, and showing your result in the public rankings:',
+', que podes retirar a qualquer momento.':', which you can withdraw at any time.',
+'Organizar provas oficiais e enviar o código e a confirmação por email:':'Organizing official races and sending the code and confirmation by email:',
+'execução da tua participação':'performance of your participation','na prova.':'in the race.',
+'Tratar reportes de pontos danificados e manter o percurso seguro:':'Handling reports of damaged points and keeping the route safe:',
+'interesse legítimo':'legitimate interest','da ARCA.':'of ARCA.',
+'5. Quem vê os teus dados':'5. Who sees your data',
+'Público (rankings e resultados):':'Public (rankings and results):','nome de utilizador, tempo, percurso e nível. Por isso recomendamos um pseudónimo.':'username, time, route and level. That is why we recommend a pseudonym.',
+'Equipa de administração da ARCA:':'ARCA administration team:','inscrições, resultados e reportes.':'sign-ups, results and reports.',
+'Prestadores técnicos:':'Technical providers:',
+'Supabase (base de dados, em servidores na União Europeia, Irlanda); GitHub Pages e Vercel (alojamento do código da app, que podem tratar o teu endereço IP como qualquer site, com sede nos EUA e garantias contratuais habituais); Google (Gmail), para enviar os emails.':'Supabase (database, on servers in the European Union, Ireland); GitHub Pages and Vercel (hosting of the app code, which may process your IP address like any website, based in the USA with the usual contractual safeguards); Google (Gmail), to send the emails.',
+'Conta, inscrições e resultados: enquanto a conta existir. Podes apagá-la quando quiseres. Contas sem atividade durante 24 meses são apagadas.':'Account, sign-ups and results: for as long as the account exists. You can delete it whenever you like. Accounts with no activity for 24 months are deleted.',
+'Reportes de problemas: depois de resolvidos, são apagados ao fim de 1 mês, com a fotografia e a localização.':'Problem reports: once resolved, they are deleted after 1 month, together with the photo and the location.',
+'Cópias de emails enviados: apagadas ao fim de 1 mês e eliminadas de vez do lixo 30 dias depois.':'Copies of sent emails: deleted after 1 month and permanently removed from the trash 30 days later.',
+'Dados no teu telemóvel: até limpares os dados da app ou a desinstalares.':'Data on your phone: until you clear the app data or uninstall it.',
+'7. Os teus direitos':'7. Your rights',
+'Podes aceder aos teus dados, retificá-los, apagá-los, limitar o tratamento, opor-te a ele, pedir a portabilidade e retirar o consentimento a qualquer momento.':'You can access your data, correct it, delete it, restrict processing, object to it, request portability and withdraw your consent at any time.',
+'em «O meu registo», o botão «Apagar o meu registo e resultados» remove a conta, as inscrições e os resultados.':'in “My account”, the “Delete my account and results” button removes the account, the sign-ups and the results.',
+'arcadajuda@gmail.com. Respondemos no prazo máximo de um mês.':'arcadajuda@gmail.com. We reply within one month at most.',
+'Reclamações:':'Complaints:','Comissão Nacional de Proteção de Dados (CNPD), em www.cnpd.pt.':'Comissão Nacional de Proteção de Dados (CNPD), at www.cnpd.pt.',
+'8. Crianças e jovens':'8. Children and young people',
+'Em Portugal, os menores de 13 anos só podem dar consentimento com autorização dos pais ou representantes legais. Pedimos aos encarregados de educação que acompanhem a utilização por menores e que escolham um pseudónimo, sem nome verdadeiro, apelido ou escola.':'In Portugal, children under 13 can only give consent with the authorization of their parents or legal guardians. We ask parents and guardians to supervise use by minors and to choose a pseudonym, with no real name, surname or school.',
+'9. Segurança':'9. Security',
+'A comunicação com a app usa HTTPS, as chaves de acesso ficam guardadas só sob a forma de hash, o acesso à base de dados é limitado por regras de segurança e a administração exige início de sessão. Nenhum sistema é totalmente seguro: se houver uma violação de dados que te afete, informamos-te e a CNPD nos termos da lei.':'Communication with the app uses HTTPS, access keys are stored only as a hash, database access is limited by security rules and administration requires signing in. No system is completely secure: if a data breach affects you, we will inform you and the CNPD as required by law.',
+'10. Alterações':'10. Changes','Se esta política mudar, publicamos a nova versão na app, com a data.':'If this policy changes, we will publish the new version in the app, with the date.',
+'Muito fácil · até ~2,5 km':'Very easy · up to ~2.5 km','Fácil · até ~4 km':'Easy · up to ~4 km','Médio · até ~4,5 km':'Medium · up to ~4.5 km','Difícil · até ~6 km':'Hard · up to ~6 km','Muito difícil · percursos especiais':'Very hard · special routes',
+'Até ~2,5 km · Em breve: ainda sem percursos deste nível.':'Up to ~2.5 km · Coming soon: no routes at this level yet.','Até ~4,5 km · Em breve: ainda sem percursos deste nível.':'Up to ~4.5 km · Coming soon: no routes at this level yet.','Até ~6 km · Em breve: ainda sem percursos deste nível.':'Up to ~6 km · Coming soon: no routes at this level yet.','Em breve: ainda sem percursos deste nível.':'Coming soon: no routes at this level yet.',
+'(com inscrição prévia)':'(with prior sign-up)',
+'As provas são oficiais: só participa quem se inscreveu antes. A organização abre cada prova no próprio dia e o botão para começar aparece aqui.':'Races are official: only those who signed up beforehand take part. The organizers open each race on the day and the button to start appears here.',
+'Lista dos pontos do percurso. Os QR para imprimir só estão disponíveis para a organização.':'List of the route’s points. The printable QR codes are only available to the organizers.',
+'Não foi possível usar a câmara (NotFoundError). Fecha outras apps que usem a câmara e toca em «Pedir acesso à câmara novamente». Em alternativa, lê o QR com a câmara normal do telemóvel.':'Could not use the camera (NotFoundError). Close other apps that use the camera and tap “Ask for camera access again”. Alternatively, scan the QR with your phone’s normal camera.',
+'Sem permissão de localização. Ativa a localização para esta app nas definições do telemóvel. Entretanto diz ao operador o último ponto que leste.':'No location permission. Turn on location for this app in your phone settings. Meanwhile, tell the operator the last point you scanned.',
+'A obter a posição GPS… aguarda alguns segundos (ao ar livre é mais rápido). Se não aparecer, diz ao operador o último ponto que leste.':'Getting the GPS position… wait a few seconds (it is faster outdoors). If it does not appear, tell the operator the last point you scanned.',
+'Sem pontos do percurso por perto (nenhum a menos de 150 m). Podes ter saído do percurso.':'No route points nearby (none within 150 m). You may have left the route.',
+'A obter a posição…':'Getting the position…','Abre as definições do telemóvel → Apps → ARCA Orientação QR → Permissões.':'Open your phone settings → Apps → ARCA Orientação QR → Permissions.',
+'Código copiado.':'Code copied.','Código inválido ou com pontos que não existem nesta app.':'Invalid code, or it has points that do not exist in this app.','Este QR não é de um ponto da ARCA.':'This QR is not from an ARCA point.',
+'Não foi possível copiar aqui.':'Could not copy here.','Não foi possível obter a posição.':'Could not get the position.','Não há pontos para imprimir.':'There are no points to print.',
+'O link expirou ou já foi usado. Pede outro.':'The link has expired or was already used. Ask for another.','O teu registo já não existe no servidor. Regista-te outra vez.':'Your account no longer exists on the server. Sign up again.',
+'Obrigado! A organização recebeu o aviso (demonstração).':'Thank you! The organizers received the notice (demo).','Partilha indisponível aqui: texto copiado. Usa Email ou WhatsApp.':'Sharing is not available here: text copied. Use Email or WhatsApp.',
+', com o percurso e o tempo':', with the route and the time','. Ficam apenas os resultados que guardaste nos rankings.':'. Only the results you saved in the rankings remain.','📧 Link enviado (simulado) para':'📧 Link sent (simulated) to',
+'Associação Recreativa e Cultural da Ajuda':'Associação Recreativa e Cultural da Ajuda'
+});
+EN_RX.push(
+ [/^v([\d.]+) · última atualização: (.+)$/,'v$1 · last updated: $2'],
+ [/^© 2026 Paulo Gonçalves · ARCA d'Ajuda · v([\d.]+) · atualizada em (.+)$/,'© 2026 Paulo Gonçalves · ARCA d\'Ajuda · v$1 · updated on $2'],
+ [/^\(nº (\d+)\) · a cerca de (\d+) m, direção (\w+)$/,(m,a,b,c)=>`(no. ${a}) · about ${b} m away, direction ${DIR[c]||c}`],
+ [/^· a cerca de (\d+) m, direção (\w+)$/,(m,b,c)=>`· about ${b} m away, direction ${DIR[c]||c}`],
+ [/^Chegada a (\d+) m do ponto de início\.$/,'Finish is $1 m from the start point.'],
+ [/^⚠️ Sem sinal agora: esta é a última posição conhecida \((.+)\)\.$/,(m,a)=>`⚠️ No signal now: this is the last known position (${a.replace('há menos de 1 min','less than 1 min ago').replace(/^há (\d+) min$/,'$1 min ago').replace(/^há (\d+) h$/,'$1 h ago')}).`],
+ [/^Perto do ponto: (.+), a (\d+) m$/,'Near point: $1, $2 m away'],
+ [/^Um alerta pendente não foi aceite: (.*)$/,'A pending alert was not accepted: $1'],[/^Um resultado guardado no telemóvel foi recusado: (.*)$/,'A result saved on the phone was refused: $1']
+);
+const DIR={NO:'NW',SO:'SW',O:'W'};
+const EN_POST=[[/\((\d+) pontos\)/g,'($1 points)'],[/ de desnível\b/g,' of elevation gain'],[/ \+(\d+) m de desnível/g,' +$1 m of elevation gain']];
 const ORIG=new WeakMap(),TRD=new WeakMap();
 function trStr(s){
- const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),core=m[2];if(!core)return s;
+ const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(s),core=m[2].replace(/\u00a0/g,' ');if(!core)return s;
  let r=EN[core];
  if(r===undefined){for(const [rx,rep] of EN_RX){if(rx.test(core)){r=core.replace(rx,rep);break}}}
- return r===undefined?s:m[1]+r+m[3];
+ if(r===undefined){let q=core;EN_POST.forEach(([x,y])=>{q=q.replace(x,y)});return q===core?s:m[1]+q+m[3]}
+ EN_POST.forEach(([x,y])=>{r=r.replace(x,y)});return m[1]+r+m[3];
 }
 const skipEl=el=>!el||el.closest&&el.closest('#v-admin,#motivoModal,#adminBox,script,style,[data-nt]');
 function trNode(n){
@@ -14972,7 +15095,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='0.99.5';
+ let shown=false;const APP_V='0.99.7';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
