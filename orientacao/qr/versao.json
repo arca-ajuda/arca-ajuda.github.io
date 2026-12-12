@@ -1,1 +1,1 @@
-{"v":"0.99","data":"12/12/2026","notas":["SOS: a posição GPS pede-se logo ao carregar no botão e atualiza-se a cada segundo.","SOS: se faltar a permissão de localização, a app diz como ativar.","SOS: durante a chamada podes voltar à app e ler a posição, ou partilhá-la por mensagem."]}
+{"v":"0.99.1","data":"12/12/2026","notas":["SOS: sem sinal de GPS, mostra a última posição conhecida e há quanto tempo foi obtida.","A posição fica guardada no telemóvel e não é enviada para lado nenhum."]}
