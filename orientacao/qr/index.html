@@ -390,6 +390,7 @@ nav.tabs button[hidden]{display:none}
   <h3>Ler QR</h3>
   <video id="scanVideo" playsinline muted></video>
   <p class="mut" id="scanMsg">Aponta a câmara ao QR do ponto.</p>
+  <button class="btn" id="btnScanRetry" style="display:none">Tentar novamente</button>
   <button class="btn sec" id="btnScanClose">Fechar</button>
 </div></div>
 
@@ -460,7 +461,7 @@ nav.tabs button[hidden]{display:none}
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
 <div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=2" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=22" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.86</p></div>
+<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.87</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
@@ -14118,6 +14119,7 @@ function admDef(){
 /* ====== leitor de QR ====== */
 let scanStream=null,scanTimer=0;
 async function openScanner(){
+ $('#btnScanRetry').style.display='none';
  $('#scanModal').classList.add('open');$('#scanMsg').textContent='Aponta a câmara ao QR do ponto.';
  const v=$('#scanVideo');
  try{
@@ -14138,10 +14140,15 @@ async function openScanner(){
    scanTimer=setTimeout(loop,200);
   };
   loop();
- }catch(e){$('#scanMsg').textContent='Não foi possível usar a câmara ('+(e&&e.name||'erro')+'). Usa «Simular leitura» para testar.'}
+ }catch(e){
+  const bl=e&&(e.name==='NotAllowedError'||e.name==='SecurityError');
+  $('#scanMsg').innerHTML=bl?'<b>A câmara está bloqueada.</b> Para ativar: toca no ícone do cadeado (ou nos três pontos ⋮) junto ao endereço, abre «Definições do site» ou «Permissões», escolhe <b>Câmara → Permitir</b> e depois «Tentar novamente». Na app instalada: Definições do telemóvel → Apps → ARCA Orientação QR (ou o browser) → Permissões → Câmara. Em alternativa, lê o QR com a <b>câmara normal do telemóvel</b>: abre a página do ponto.':'Não foi possível usar a câmara ('+(e&&e.name||'erro')+'). Fecha outras apps que usem a câmara e toca em «Tentar novamente». Em alternativa, lê o QR com a câmara normal do telemóvel.';
+  $('#btnScanRetry').style.display='block';
+ }
 }
 function closeScanner(){clearTimeout(scanTimer);if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}$('#scanModal').classList.remove('open')}
 $('#btnScanClose').onclick=closeScanner;
+$('#btnScanRetry').onclick=()=>{closeScanner();openScanner()};
 $('#btnScanHome').onclick=openScanner;
 
 /* ====== SOS ====== */
