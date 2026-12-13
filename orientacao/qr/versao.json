@@ -1,1 +1,1 @@
-{"v":"0.99.21","data":"13/12/2026","notas":["Admin: ao criar um ponto, a latitude, longitude e altitude são preenchidas sozinhas com o GPS do telemóvel (editável se os dados vierem de outra pessoa)."]}
+{"v":"0.99.22","data":"13/12/2026","notas":["Admin: bloco «Localização GPS» logo no início do novo ponto, com concelho e freguesia sugeridos pelo mapa."]}
