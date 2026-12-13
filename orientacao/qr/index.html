@@ -351,7 +351,8 @@ nav.tabs #sos:active{background:#a31f1f}
 #sosModal .sosAct{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.4rem}
 #sosModal .sosAct .btn{width:100%;margin:0}
 #sosModal .sosAct .wide{grid-column:1/-1}
-#sosModal #btnSosCopy{grid-column:1/-1}
+#sosModal #sosPos{font-size:.95rem!important;line-height:1.4!important;overflow-wrap:anywhere;padding:.7rem .85rem}
+#sosModal #sosPos small{font-size:.8rem}
 
 /* botão do modo escuro/claro, ao lado da política de privacidade */
 .polwrap{flex-wrap:wrap;gap:.5rem}
@@ -395,7 +396,7 @@ body.onhome .hdrtema{display:inline-flex}
     </div>
     <div class="polwrap"><button class="btn sec polbtn" data-go="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Política de privacidade</button></div>
     <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda</p>
-    <p class="autor" style="margin-top:.1rem">v0.99.18 · última atualização: 13/12/2026</p>
+    <p class="autor" style="margin-top:.1rem">v0.99.20 · última atualização: 13/12/2026</p>
   </section>
 
   <section class="view" id="v-res"><div id="resBox"></div></section>
@@ -519,6 +520,7 @@ body.onhome .hdrtema{display:inline-flex}
     <button class="btn sec" id="btnSosWa">WhatsApp</button>
     <button class="btn sec" id="btnSosSms">SMS</button>
     <button class="btn sec" id="btnSosCopy">Copiar mensagem</button>
+    <button class="btn sec" id="btnSosCoord">Copiar coordenadas</button>
     <button class="btn sec wide" id="btnSosClose">Cancelar</button>
   </div>
 </div></div>
@@ -13855,7 +13857,7 @@ function renderAdmList(){
  $('#admList').innerHTML=ps.length?ps.map(p=>`<div class="pcard ${p.state}"><div><b>${esc(p.name)}</b> ${poiTag(p)} <span class="badge">${p.id}</span> <span class="badge ${p.state}">${ST_LBL[p.state]}</span></div>
  <div class="mut">📍 ${p.local?esc(p.local)+" · ":""}${esc(p.freguesia)}, ${esc(p.concelho)}</div>
  ${p.state==='manutencao'?`<div class="banner warn" style="margin:.4rem 0">⚠️ Desativado${p.motivo?': '+esc(p.motivo):''}. Fora dos percursos até ser reposto.</div>`:''}
- <div class="mut"><small>GPS ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)} · ${p.alt} m<br>NFC ${p.nfc?esc(p.nfc):'—'} · v${p.ver} · ${p.updatedAt?adminTime(p.updatedAt):'sem alterações'}</small></div>
+ <div class="mut"><small>GPS ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)} · ${p.alt} m · <a href="https://waze.com/ul?ll=${p.lat},${p.lng}&navigate=yes" target="_blank" rel="noopener">🚗 Waze</a> · <a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener">🗺️ Google Maps</a><br>NFC ${p.nfc?esc(p.nfc):'—'} · v${p.ver} · ${p.updatedAt?adminTime(p.updatedAt):'sem alterações'}</small></div>
  <div><button class="btn sm" data-ed="${p.id}">Editar</button>${pointComplete(p)?`<button class="btn sm sec" data-qr2="${p.id}">QR</button>`:`<button class="btn sm sec" disabled title="Faltam dados">QR (faltam dados)</button>`}${p.state==='ativo'?`<button class="btn sm bad" data-off="${p.id}">Desativar</button>`:`<button class="btn sm" data-st="${p.id}|ativo">${p.state==='manutencao'?'Ativar (reposto)':'Reativar'}</button>`}${p.state!=='arquivado'?`<button class="btn sm sec" data-st="${p.id}|arquivado">Arquivar</button>`:''}</div></div>`).join(''):'<div class="card mut">Nenhum ponto corresponde.</div>';
  $$('#admList [data-ed]').forEach(b=>b.onclick=()=>{editId=b.dataset.ed;adding=false;warnSeen='';renderAdmForm();$('#admForm').scrollIntoView({behavior:'smooth',block:'start'})});
  $$('#admList [data-qr2]').forEach(b=>b.onclick=()=>openQr(b.dataset.qr2));
@@ -14323,7 +14325,7 @@ function sosInfo(m){
  if(!pos)return gpsErr===1?'Sem permissão de localização. Ativa a localização para esta app nas definições do telemóvel. Entretanto diz ao operador o último ponto que leste.':'A obter a posição GPS… aguarda alguns segundos (ao ar livre é mais rápido). Se não aparecer, diz ao operador o último ponto que leste.';
  const near=S.points.slice().sort((a,b)=>hav(pos,a)-hav(pos,b))[0];
  const old=!fresh&&pos.t;
- return (old?`⚠️ Sem sinal agora: esta é a última posição conhecida (${ageTxt(pos.t)}).\n`:'')+`GPS: ${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)} (±${Math.round(pos.acc||0)} m)\n`+(near&&hav(pos,near)<=150?`Perto do ponto: ${near.name} (${near.id}), a ${Math.round(hav(pos,near))} m`:'Sem pontos do percurso por perto (nenhum a menos de 150 m). '+(m?'Posso ter saído do percurso.':'Podes ter saído do percurso.'));
+ return (old?`⚠️ Sem sinal agora: esta é a última posição conhecida (${ageTxt(pos.t)}).\n`:'')+`${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}\n(precisão do GPS: ±${Math.round(pos.acc||0)} m)\n`+(near&&hav(pos,near)<=150?`Perto do ponto: ${near.name} (${near.id}), a ${Math.round(hav(pos,near))} m`:'Sem pontos do percurso por perto (nenhum a menos de 150 m). '+(m?'Posso ter saído do percurso.':'Podes ter saído do percurso.'));
 }
 /* número e unidade ficam juntos (ex.: «40 m» nunca parte entre linhas) */
 (function(){const RX=/(\d)[ ](km|m|s|min|h)(?![\wÀ-ÿ])/g;let pend=0;
@@ -14332,10 +14334,11 @@ function sosInfo(m){
 let sosTimer=0;
 function openSos(){ensureGps();gpsNow();const f=()=>{$('#sosPos').innerHTML='<b>Mensagem de pedido de socorro</b><br>'+esc(sosTxt()).replace(/\n/g,'<br>')};f();$('#sosModal').classList.add('open');clearInterval(sosTimer);sosTimer=setInterval(()=>{if(!$('#sosModal').classList.contains('open')){clearInterval(sosTimer);return}f()},1000)}
 $('#btnSosClose').onclick=()=>{$('#sosModal').classList.remove('open');clearInterval(sosTimer)};
-const sosTxt=()=>{const pp=lastPos||savedPos();return '🆘 EMERGÊNCIA! Preciso de ajuda urgente.\nA minha posição:\n'+sosInfo(1)+(pp?`\nhttps://maps.google.com/?q=${pp.lat.toFixed(6)},${pp.lng.toFixed(6)}`:'')};
+const sosTxt=()=>{const pp=lastPos||savedPos();return '🆘 EMERGÊNCIA! Preciso de ajuda urgente.\nA minha posição:\n'+sosInfo(1)+(pp?`\nGoogle Maps: https://maps.google.com/?q=${pp.lat.toFixed(6)},${pp.lng.toFixed(6)}\nWaze: https://waze.com/ul?ll=${pp.lat.toFixed(6)},${pp.lng.toFixed(6)}&navigate=yes`:'')};
 $('#btnSosWa').onclick=()=>{location.href='https://wa.me/?text='+encodeURIComponent(sosTxt())};
 $('#btnSosSms').onclick=()=>{location.href='sms:?&body='+encodeURIComponent(sosTxt())};
 const copyTxt=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){}try{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(x);x.select();x.setSelectionRange(0,t.length);const ok=document.execCommand('copy');x.remove();return ok}catch(e){return false}};
+$('#btnSosCoord').onclick=async()=>{const pp=lastPos||savedPos();if(!pp){toast('Ainda sem posição GPS.');return}toast(await copyTxt(pp.lat.toFixed(5)+', '+pp.lng.toFixed(5))?'Coordenadas copiadas: cola no Waze ou no Google Maps.':'Copia manualmente as coordenadas.')};
 $('#btnSosCopy').onclick=async()=>{toast(await copyTxt(sosTxt())?'Mensagem copiada.':'Copia manualmente a mensagem.')};
 
 /* ====== ajuda do administrador ====== */
@@ -14916,7 +14919,7 @@ const EN={'Ler ponto QR':'Scan QR point','Passeia sem registo':'Browse without s
 'Emergência 112: mantém premido 2 a 3 segundos':'Emergency 112: hold for 2 to 3 seconds','112 · manter':'112 · hold',
 'Ler QR':'Scan QR','Aponta a câmara ao QR do ponto.':'Point the camera at the point’s QR code.','Fechar':'Close','Partilhar':'Share','Email':'Email','Imprimir':'Print','Descarregar imagem':'Download image','Copiar endereço':'Copy address',
 'NFC: grava este mesmo endereço numa etiqueta e bloqueia-a (só leitura).':'NFC: write this same address to a tag and lock it (read-only).',
-'🚨 Emergência':'🚨 Emergency','Ligar 112':'Call 112','Copiar mensagem':'Copy message','Mensagem de pedido de socorro':'Emergency help message','Em teste, isto abre o marcador do telemóvel. Se o link não abrir, marca 112.':'In testing, this opens the phone dialer. If the link does not open, dial 112.','Copiar posição':'Copy position','Cancelar':'Cancel',
+'🚨 Emergência':'🚨 Emergency','Ligar 112':'Call 112','Copiar mensagem':'Copy message','Copiar coordenadas':'Copy coordinates','Mensagem de pedido de socorro':'Emergency help message','Em teste, isto abre o marcador do telemóvel. Se o link não abrir, marca 112.':'In testing, this opens the phone dialer. If the link does not open, dial 112.','Copiar posição':'Copy position','Cancelar':'Cancel',
 'Email para receber os resultados':'Email to receive the results','O teu email':'Your email','nome@exemplo.pt':'name@example.com',
 'É pedido em cada percurso e confirmado com um código. Apaga-se com os dados, 15 minutos depois de ficares online.':'It is asked on each route and confirmed with a code. It is deleted with the data, 15 minutes after you are online.',
 'Enviar código':'Send code','Enviámos um código de 6 dígitos para':'We sent a 6-digit code to','Código':'Code','Verifica também a pasta de spam.':'Also check your spam folder.','Validar':'Verify','Reenviar':'Resend','Mudar email':'Change email','Sim':'Yes','Não':'No',
@@ -15213,7 +15216,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='0.99.18';
+ let shown=false;const APP_V='0.99.20';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
