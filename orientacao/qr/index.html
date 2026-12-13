@@ -500,6 +500,15 @@ html[data-tema=dark] body::after{background:#14284a}
 #btnAdm svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .card.parc .ad{margin:-.2rem 0 .6rem;border-radius:12px;overflow:hidden}.card.parc h3{margin:.2rem 0 .3rem}.card.parc p{margin:0 0 .6rem}
 nav.tabs button{min-width:0}
+
+/* SOS: 3 botões numa linha, Partilhar abre as cópias, Cancelar sempre visível */
+#sosModal .sosAct{grid-template-columns:repeat(3,1fr);position:sticky;bottom:-1rem;margin:.5rem -1rem -1rem;padding:.6rem 1rem 1rem;background:var(--card);border-top:1px solid rgba(0,0,0,.08)}
+#sosModal .sosAct .btn{padding:.6rem .3rem;font-size:.95rem}
+#sosModal .sosMore{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+#sosModal .sosMore[hidden]{display:none}
+#sosModal .box>p.mut{margin:.4rem 0}#sosModal .box>p.mut small{font-size:.78rem;line-height:1.35}
+#sosModal .sosWarn{font-size:.88rem;line-height:1.4;margin:.4rem 0}
+#sosModal .big{font-size:1.4rem;padding:.7rem;margin:.5rem 0}
 </style>
 </head>
 <body>
@@ -618,7 +627,7 @@ nav.tabs button{min-width:0}
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.39</b> · 13/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.40</b> · 13/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -665,8 +674,11 @@ nav.tabs button{min-width:0}
   <div class="sosAct">
     <button class="btn sec" id="btnSosWa">WhatsApp</button>
     <button class="btn sec" id="btnSosSms">SMS</button>
-    <button class="btn sec" id="btnSosCopy">Copiar mensagem</button>
-    <button class="btn sec" id="btnSosCoord">Copiar coordenadas</button>
+    <button class="btn sec" id="btnSosShare" aria-expanded="false">Partilhar ▾</button>
+    <div class="sosMore" id="sosMore" hidden>
+     <button class="btn sec" id="btnSosCopy">Copiar mensagem</button>
+     <button class="btn sec" id="btnSosCoord">Copiar coordenadas</button>
+    </div>
     <button class="btn sec wide" id="btnSosClose">Cancelar</button>
   </div>
 </div></div>
@@ -14546,7 +14558,8 @@ function sosInfo(m){
  new MutationObserver(()=>{if(!pend){pend=1;requestAnimationFrame(fix)}}).observe(document.body,{childList:true,subtree:true,characterData:true});fix()})();
 let sosTimer=0;
 function openSos(){ensureGps(1);gpsNow(1);const f=()=>{$('#sosPos').innerHTML='<b>Mensagem de pedido de socorro</b><br>'+esc(sosTxt()).replace(/\n/g,'<br>')};f();$('#sosModal').classList.add('open');clearInterval(sosTimer);sosTimer=setInterval(()=>{if(!$('#sosModal').classList.contains('open')){clearInterval(sosTimer);return}f()},1000)}
-$('#btnSosClose').onclick=()=>{$('#sosModal').classList.remove('open');clearInterval(sosTimer)};
+$('#btnSosClose').onclick=()=>{$('#sosModal').classList.remove('open');clearInterval(sosTimer);$('#sosMore').hidden=true;$('#btnSosShare').setAttribute('aria-expanded','false')};
+$('#btnSosShare').onclick=()=>{const m=$('#sosMore');m.hidden=!m.hidden;$('#btnSosShare').setAttribute('aria-expanded',String(!m.hidden))};
 const sosTxt=()=>{const pp=lastPos||savedPos();return '🆘 EMERGÊNCIA! Preciso de ajuda urgente.\nA minha posição:\n'+sosInfo(1)+(pp?`\nGoogle Maps: https://maps.google.com/?q=${pp.lat.toFixed(6)},${pp.lng.toFixed(6)}\nWaze: https://waze.com/ul?ll=${pp.lat.toFixed(6)},${pp.lng.toFixed(6)}&navigate=yes`:'')};
 $('#btnSosWa').onclick=()=>{location.href='https://wa.me/?text='+encodeURIComponent(sosTxt())};
 $('#btnSosSms').onclick=()=>{location.href='sms:?&body='+encodeURIComponent(sosTxt())};
@@ -15431,7 +15444,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.39';
+ let shown=false;const APP_V='1.40';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
