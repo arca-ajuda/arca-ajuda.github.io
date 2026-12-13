@@ -346,6 +346,7 @@ nav.tabs #sos:active{background:#a31f1f}
 #sosModal .sosAct{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.4rem}
 #sosModal .sosAct .btn{width:100%;margin:0}
 #sosModal .sosAct .wide{grid-column:1/-1}
+#sosModal #btnSosCopy{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -377,7 +378,7 @@ nav.tabs #sos:active{background:#a31f1f}
     </div>
     <div class="polwrap"><button class="btn sec polbtn" data-go="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Política de privacidade</button></div>
     <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda</p>
-    <p class="autor" style="margin-top:.1rem">v0.99.12 · última atualização: 13/12/2026</p>
+    <p class="autor" style="margin-top:.1rem">v0.99.13 · última atualização: 13/12/2026</p>
   </section>
 
   <section class="view" id="v-res"><div id="resBox"></div></section>
@@ -500,7 +501,6 @@ nav.tabs #sos:active{background:#a31f1f}
   <div class="sosAct">
     <button class="btn sec" id="btnSosWa">WhatsApp</button>
     <button class="btn sec" id="btnSosSms">SMS</button>
-    <button class="btn sec" id="btnSosShare">Outras apps</button>
     <button class="btn sec" id="btnSosCopy">Copiar posição</button>
     <button class="btn sec wide" id="btnSosClose">Cancelar</button>
   </div>
@@ -551,7 +551,7 @@ nav.tabs #sos:active{background:#a31f1f}
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
 <div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=2" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=22" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.99.12 · atualizada em 13/12/2026</p></div>
+<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.99.13 · atualizada em 13/12/2026</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
@@ -14303,7 +14303,6 @@ const sosTxt=()=>{const pp=lastPos||savedPos();return 'EMERGÊNCIA. '+sosInfo()+
 $('#btnSosWa').onclick=()=>{location.href='https://wa.me/?text='+encodeURIComponent(sosTxt())};
 $('#btnSosSms').onclick=()=>{location.href='sms:?&body='+encodeURIComponent(sosTxt())};
 const copyTxt=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){}try{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(x);x.select();x.setSelectionRange(0,t.length);const ok=document.execCommand('copy');x.remove();return ok}catch(e){return false}};
-$('#btnSosShare').onclick=async()=>{const t=sosTxt();try{const C=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;if(C){await C.share({title:'Emergência: a minha posição',text:t,dialogTitle:'Partilhar posição'});return}if(navigator.share){await navigator.share({title:'Emergência: a minha posição',text:t});return}}catch(e){if(e&&(e.name==='AbortError'||/cancel/i.test(String(e.message||''))))return}toast(await copyTxt(t)?'Posição copiada. Cola-a numa mensagem ou noutra app.':'Não foi possível partilhar. Usa WhatsApp ou SMS.')};
 $('#btnSosCopy').onclick=async()=>{toast(await copyTxt(sosInfo())?'Posição copiada.':'Copia manualmente a posição.')};
 
 /* ====== ajuda do administrador ====== */
@@ -15181,7 +15180,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='0.99.12';
+ let shown=false;const APP_V='0.99.13';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
