@@ -340,6 +340,12 @@ nav.tabs #sos:active{background:#a31f1f}
 #sosBar.on{height:1.7rem}
 #sosBar i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p)*100%);background:#e53935}
 #sosBar span{position:relative;display:block;text-align:center;font-weight:800;font-size:.8rem;line-height:1.7rem;letter-spacing:.02em}
+
+#sosModal .sosShare{display:flex;gap:.5rem}
+#sosModal .sosShare .btn{flex:1}
+#sosModal .sosAct{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-top:.4rem}
+#sosModal .sosAct .btn{width:100%;margin:0}
+#sosModal .sosAct .wide{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -371,7 +377,7 @@ nav.tabs #sos:active{background:#a31f1f}
     </div>
     <div class="polwrap"><button class="btn sec polbtn" data-go="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Política de privacidade</button></div>
     <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda</p>
-    <p class="autor" style="margin-top:.1rem">v0.99.9 · última atualização: 12/12/2026</p>
+    <p class="autor" style="margin-top:.1rem">v0.99.10 · última atualização: 13/12/2026</p>
   </section>
 
   <section class="view" id="v-res"><div id="resBox"></div></section>
@@ -491,9 +497,13 @@ nav.tabs #sos:active{background:#a31f1f}
   <a class="big" id="sosCall" href="tel:112">Ligar 112</a>
   <div class="card" id="sosPos" style="font-size:1.12rem;line-height:1.45"></div>
   <p class="mut"><small>Durante a chamada, volta a esta janela pela barra verde da chamada ou pelas apps recentes: a chamada não termina e a posição continua aqui, a atualizar. Se o link não abrir, marca 112.</small></p>
-  <button class="btn sec" id="btnSosCopy">Copiar posição</button>
-  <button class="btn sec" id="btnSosShare">Partilhar posição (mensagem)</button>
-  <button class="btn sec" id="btnSosClose">Cancelar</button>
+  <div class="sosAct">
+    <button class="btn sec" id="btnSosWa">WhatsApp</button>
+    <button class="btn sec" id="btnSosSms">SMS</button>
+    <button class="btn sec" id="btnSosShare">Outras apps</button>
+    <button class="btn sec" id="btnSosCopy">Copiar posição</button>
+    <button class="btn sec wide" id="btnSosClose">Cancelar</button>
+  </div>
 </div></div>
 
 <div class="modal" id="emailModal"><div class="box">
@@ -541,7 +551,7 @@ nav.tabs #sos:active{background:#a31f1f}
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
 <div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=2" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=22" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.99.9 · atualizada em 12/12/2026</p></div>
+<div id="splash" hidden><button id="splashGo" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></button><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.99.10 · atualizada em 12/12/2026</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
@@ -14286,6 +14296,9 @@ function sosInfo(){
 let sosTimer=0;
 function openSos(){ensureGps();gpsNow();const f=()=>{$('#sosPos').innerHTML='<b>A tua posição</b><br>'+esc(sosInfo()).replace(/\n/g,'<br>')};f();$('#sosModal').classList.add('open');clearInterval(sosTimer);sosTimer=setInterval(()=>{if(!$('#sosModal').classList.contains('open')){clearInterval(sosTimer);return}f()},1000)}
 $('#btnSosClose').onclick=()=>{$('#sosModal').classList.remove('open');clearInterval(sosTimer)};
+const sosTxt=()=>{const pp=lastPos||savedPos();return 'EMERGÊNCIA. '+sosInfo()+(pp?`\nhttps://maps.google.com/?q=${pp.lat.toFixed(6)},${pp.lng.toFixed(6)}`:'')};
+$('#btnSosWa').onclick=()=>{location.href='https://wa.me/?text='+encodeURIComponent(sosTxt())};
+$('#btnSosSms').onclick=()=>{location.href='sms:?&body='+encodeURIComponent(sosTxt())};
 $('#btnSosShare').onclick=async()=>{const pp=lastPos||savedPos();const t=sosInfo()+(pp?`\nhttps://maps.google.com/?q=${pp.lat.toFixed(6)},${pp.lng.toFixed(6)}`:'');try{if(navigator.share)await navigator.share({title:'Emergência: a minha posição',text:t});else{await navigator.clipboard.writeText(t);toast('Posição copiada.')}}catch(e){}};
 $('#btnSosCopy').onclick=async()=>{try{await navigator.clipboard.writeText(sosInfo());toast('Posição copiada.')}catch(e){toast('Copia manualmente a posição.')}};
 
@@ -14949,7 +14962,7 @@ const EN_RX=[
  [/^Estás em$/,'You are at'],[/^Resultados (.+)$/,'Results $1']
 ];
 const EN_WORDS=[[/ pontos\b/g,' points'],[/\bdorsal\b/g,'bib'],[/\bvezes\b/g,'times']];
-Object.assign(EN,{'SOS 112 · continua a premir…':'SOS 112 · keep pressing…',
+Object.assign(EN,{'Outras apps':'Other apps','SOS 112 · continua a premir…':'SOS 112 · keep pressing…',
 '✅ Estás inscrito:':'✅ You are signed up:','. Sem percurso ativo, podes começar um a partir daqui.':'. With no active route, you can start one from here.',
 'Protótipo de teste: os dados ficam só neste dispositivo, o email e o código são simulados, e os pontos, fotos e resultados de outros atletas são exemplos.':'Test prototype: data stays only on this device, the email and the code are simulated, and the points, photos and other athletes’ results are examples.',
 'Modo lúdico: percursos fixos ou gerados à medida, sem registo':'Leisure mode: fixed or custom-generated routes, no sign-up',
@@ -15113,7 +15126,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='0.99.9';
+ let shown=false;const APP_V='0.99.10';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
