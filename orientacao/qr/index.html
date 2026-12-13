@@ -496,7 +496,7 @@ html[data-tema=dark] body::after{background:#14284a}
 #splash .autor{background:none;color:#04355c;opacity:.85}
 
 /* parceiros e engrenagem do Admin */
-#btnAdm{display:none}body.onhome #btnAdm{display:inline-flex}
+#btnAdm{display:none}body.onhome.admon #btnAdm{display:inline-flex}
 #btnAdm svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .card.parc .ad{margin:-.2rem 0 .6rem;border-radius:12px;overflow:hidden}.card.parc h3{margin:.2rem 0 .3rem}.card.parc p{margin:0 0 .6rem}
 nav.tabs button{min-width:0}
@@ -529,6 +529,8 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 #printArea:not(.res) .pq svg{width:5.4cm!important;height:5.4cm!important;flex:none;display:block;margin:0 auto}
 #printArea:not(.res) .pq>br{display:none}
 #printArea:not(.res) .pq>small{display:block;text-align:center;line-height:1.25}
+
+#apoiosParc{margin:1.2rem 0 .5rem;padding-top:.9rem;border-top:1px solid var(--line,rgba(0,0,0,.25))}
 </style>
 </head>
 <body>
@@ -583,7 +585,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
     </div>
   </section>
 
-  <section class="view" id="v-parc"><h2>Parceiros</h2><p class="mut">Entidades que apoiam o Projeto ARCA e tornam possível levar o desporto, a natureza e o convívio a mais pessoas.</p><div class="apoios" id="apoiosParc" hidden></div><div id="parcList"></div></section>
+  <section class="view" id="v-parc"><h2>Parceiros</h2><p class="mut">Entidades que apoiam o Projeto ARCA e tornam possível levar o desporto, a natureza e o convívio a mais pessoas.</p><div id="parcList"></div><div class="apoios" id="apoiosParc" hidden></div></section>
 
   <section class="view" id="v-priv"><div id="privBox"></div></section>
 
@@ -647,7 +649,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.43</b> · 13/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.44</b> · 13/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15467,7 +15469,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.43';
+ let shown=false;const APP_V='1.44';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -15783,6 +15785,11 @@ async function adPaint(){
 
 loadAds();loadCfg();
 {const g=document.getElementById('btnAdm');if(g)g.onclick=()=>go('admin')}
+/* botão de administração: aparece (ou desaparece) com 5 toques seguidos no logo da ARCA */
+{try{if(localStorage.getItem('admBtn')==='1')document.body.classList.add('admon')}catch(e){}
+ let n=0,t=0;const lg=document.querySelector('header.top .logo-h');
+ if(lg)lg.addEventListener('click',()=>{const now=Date.now();n=(now-t<1500)?n+1:1;t=now;
+  if(n>=5){n=0;const on=!document.body.classList.contains('admon');document.body.classList.toggle('admon',on);try{localStorage.setItem('admBtn',on?'1':'0')}catch(e){}}})}
 new MutationObserver(()=>autoWarn()).observe($('#v-home'),{childList:true,subtree:true});
 autoWarn();
 /* ecrã inicial: logo + autor; tocar no logo entra na app */
