@@ -387,8 +387,8 @@ body.onhome .hdrtema{display:inline-flex}
 @media (min-width:700px){.grid.mini3 .tile span{font-size:.8rem}}
 .ads{display:flex;flex-direction:column;gap:.35rem;margin:.1rem 0 .5rem}
 .ads[hidden]{display:none}
-.ad{position:relative;display:block;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--card);aspect-ratio:6/1;width:100%}
-.ad img{display:block;width:100%;height:100%;object-fit:cover}
+.ad{position:relative;display:block;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--card);width:fit-content;max-width:100%;margin:0 auto}
+.ad img{display:block;width:auto;height:auto;max-width:100%;max-height:84px}
 .ad .adtag{position:absolute;right:4px;top:3px;font-size:.58rem;line-height:1;padding:2px 5px;border-radius:5px;background:rgba(0,0,0,.55);color:#fff;letter-spacing:.03em;text-transform:uppercase}
 @media (max-height:760px){.ads .ad:nth-child(n+2){display:none}}
 .ads.inlist{margin:.6rem 0}
@@ -402,8 +402,10 @@ body.onhome main{padding-top:.5rem}
 @media (max-height:860px){#installBox{display:none}#v-home .regcta .regtx span{display:none}#v-home .regcta{padding:.4rem .7rem!important}.grid.mini3 .tile b{font-size:.82rem}#v-home .autor{font-size:.64rem;line-height:1.25}}
 @media (max-height:760px){#v-home .grid.big .tile{padding:.55rem .8rem}#v-home .grid.big .tile.scan{padding:.5rem .8rem}}
 @media (min-width:700px) and (min-height:700px){#v-home .grid.big{grid-template-columns:1fr 1fr}}
-.ad{max-height:84px}
-@media (min-width:700px){.ad{max-height:72px}}
+.ad img{max-height:84px}
+@media (min-width:700px){.ad img{max-height:72px}}
+#splashGo .ad img{width:auto;max-width:100%;padding:0;background:none;border-radius:0;max-height:220px}
+#pointsList li.adli .ad img{max-height:120px}
 .sosWarn{margin:.2rem 0 .6rem;padding:.55rem .7rem;border-radius:10px;background:#fff7ed;border:1px solid #fdba74;color:#7c2d12;font-size:.88rem;line-height:1.35}
 
 #splashGo{text-align:center}
@@ -458,7 +460,7 @@ body.onhome main{padding-top:.5rem}
       <button class="tile" id="btnRepHome"><b>⚠️ Reportar</b><span>Ponto com problema</span></button>
     </div>
     <div class="polwrap"><button class="btn sec polbtn" data-go="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Política de privacidade</button></div>
-    <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.100.8 · última atualização: 13/12/2026</p>
+    <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.100.10 · última atualização: 13/12/2026</p>
   </section>
 
   <section class="view" id="v-mapa">
@@ -638,7 +640,7 @@ body.onhome main{padding-top:.5rem}
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
 <div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=2" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=22" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" hidden><div id="splashGo" role="button" tabindex="0" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div id="adsSplash" class="ads" hidden></div><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></div><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.100.8 · atualizada em 13/12/2026</p></div>
+<div id="splash" hidden><div id="splashGo" role="button" tabindex="0" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div id="adsSplash" class="ads" hidden></div><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></div><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.100.10 · atualizada em 13/12/2026</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
@@ -13204,7 +13206,7 @@ function go(v){
  const tabOf={ludico:'home',prova:'home',insc:'home',point:'home',reg:'home',profile:'home',priv:'home',result:'run',mapa:'home'}[v]||v;
  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go===tabOf));
  document.body.classList.toggle('nochip',v==='home'||v==='reg');document.body.classList.toggle('onhome',v==='home');
- window.scrollTo(0,0);renderChip();adminTabVis();
+ window.scrollTo(0,0);renderChip();adminTabVis();fitSoon();
  ({home:renderHome,ludico:renderLudico,prova:renderProva,insc:renderInsc,run:renderRun,result:renderResult,rank:renderRank,res:renderRes,points:renderPoints,admin:renderAdmin,profile:renderProfile,reg:renderReg,priv:renderPriv,mapa:renderMapa}[v]||(()=>{}))();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
@@ -15349,7 +15351,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='0.100.8';
+ let shown=false;const APP_V='0.100.10';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -15422,8 +15424,22 @@ async function loadAds(){
  if(LIVE){try{ADS=await sb('/rest/v1/anuncios?select=id,local,nome,imagem,link,ordem,tipo,criado_em&order=ordem.asc')||[]}catch(e){}}
  renderAds();
 }
+function fitAd(box,fits,cap){const im=box&&!box.hidden&&box.querySelector('img');if(!im)return;
+ const set=v=>{im.style.maxHeight=v+'px'};let lo=28,hi=cap||220;set(hi);let ok=false;try{ok=fits()}catch(e){}
+ if(ok)return;
+ for(let i=0;i<8&&hi-lo>2;i++){const m=Math.floor((lo+hi)/2);set(m);let f=false;try{f=fits()}catch(e){}if(f)lo=m;else hi=m}
+ set(lo)}
+function fitAds(){
+ const h=$('#v-home'),sp=$('#splash');
+ if(h&&h.classList.contains('on'))fitAd($('#adsHome'),()=>document.documentElement.scrollHeight<=innerHeight);
+ if(sp&&!sp.hidden){const fits=()=>{const g=$('#splashGo').getBoundingClientRect();return sp.scrollHeight<=sp.clientHeight&&g.bottom<=sp.clientHeight-50&&g.top>=6},lg=$('#splashGo>img');
+  if(lg)lg.style.maxHeight='';fitAd($('#adsSplash'),fits);
+  if(lg&&$('#adsSplash')&&!$('#adsSplash').hidden&&!fits()){let hh=Math.round(lg.getBoundingClientRect().height);for(;hh>90&&!fits();hh-=8)lg.style.maxHeight=hh+'px'}}
+}
+function fitSoon(){requestAnimationFrame(()=>requestAnimationFrame(fitAds))}
+addEventListener('resize',fitSoon);addEventListener('orientationchange',fitSoon);
 function adHtml(a){
- const img=`<img loading="lazy" alt="${esc(a.nome||'Publicidade')}" src="${esc(adSrc(a))}" onerror="this.closest('.ad').style.display='none'"><span class="adtag">${a.tipo==='arca'?'ARCA':'Publicidade'}</span>`;
+ const img=`<img loading="lazy" alt="${esc(a.nome||'Publicidade')}" src="${esc(adSrc(a))}" onload="fitSoon()" onerror="this.closest('.ad').style.display='none'"><span class="adtag">${a.tipo==='arca'?'ARCA':'Publicidade'}</span>`;
  return a.link?`<a class="ad" data-ad="${esc(a.id)}" href="${esc(a.link)}" target="_blank" rel="noopener sponsored">${img}</a>`:`<div class="ad" data-ad="${esc(a.id)}">${img}</div>`;
 }
 function adSeen(root){
@@ -15437,7 +15453,7 @@ function renderAds(){
  box.hidden=!h.length;box.innerHTML=h.map(adHtml).join('');
  const sb_=$('#adsSplash');if(sb_){const e=adsData().filter(a=>a.local==='entrada').sort(adCmp).slice(0,1);sb_.hidden=!e.length;sb_.innerHTML=e.map(adHtml).join('');adSeen(sb_)}
  if($('#v-points').classList.contains('on'))renderPoints();
- adSeen(box);
+ adSeen(box);fitSoon();
 }
 document.addEventListener('click',e=>{const a=e.target.closest('a.ad[data-ad]');if(a&&LIVE)rpc('anuncio_evento',{p_id:a.dataset.ad,p_tipo:'clique'}).catch(()=>{})});
 function adsInList(){return adsData().filter(a=>a.local==='pontos').sort(adCmp).slice(0,2)}
@@ -15557,7 +15573,7 @@ async function admPub(){
  <label for="adLocal">Onde aparece</label><select id="adLocal"><option value="entrada">Ecrã de entrada (ao abrir a app, por baixo do logo)</option><option value="inicio">Página inicial (por baixo do registo)</option><option value="pontos">Lista de pontos</option></select>
  <label for="adTipo">Tipo</label><select id="adTipo"><option value="arca">Informação ou prova da ARCA (etiqueta «ARCA»)</option><option value="publicidade">Publicidade (etiqueta «Publicidade»)</option></select>
  <label for="adNome">Título (prova, informação ou anunciante)</label><input id="adNome" maxlength="80" placeholder="ex.: Restaurante O Cantinho">
- <label for="adImg">Imagem (JPG/PNG, formato largo 6:1, ex.: 1200×200 px)</label><input type="file" id="adImg" accept="image/*"><small class="mut">📐 Medidas: 1200×200 px (6:1) · JPG, PNG ou WebP · máx. 500 KB</small>
+ <label for="adImg">Imagem (JPG/PNG; ideal 6:1, ex.: 1200×200 px; outras proporções não são cortadas)</label><input type="file" id="adImg" accept="image/*"><small class="mut">📐 Ideal: 1200×200 px (6:1) · outras proporções também servem, sem cortar · máx. 500 KB</small>
  <label for="adLink">Endereço ao tocar (opcional, começa por https://)</label><input id="adLink" inputmode="url" placeholder="https://…">
  <div class="row"><div><label for="adOrd">Ordem (1 primeiro)</label><input type="number" id="adOrd" min="1" max="9" value="1"></div><div><label for="adIni">Começa em (opcional)</label><input type="date" id="adIni"></div><div><label for="adFim">Termina em (opcional)</label><input type="date" id="adFim"></div></div>
  <button class="btn" id="btnAdAdd">➕ Colocar anúncio</button> <button class="btn sec" id="btnAdCancel" hidden>Cancelar edição</button></div></div><div class="card"><h3>Anúncios colocados</h3><div id="adList" class="mut">A carregar…</div></div>`;
@@ -15590,7 +15606,7 @@ async function adPaint(){
  try{L=await adsAll()}catch(e){el.textContent='Não foi possível carregar.';return}
  adHas=L.length>0;if(!adHas)adNewOpen=false;adFormVis();
  if(!L.length){el.textContent='Ainda não há anúncios.';return}
- el.className='';el.innerHTML='<ul class="list">'+L.map(a=>`<li style="align-items:flex-start;flex-wrap:wrap"><span style="flex:1 1 100%;cursor:pointer" data-ae="${a.id}" title="Tocar para editar"><img src="${esc(adSrc(a))}" alt="" style="width:100%;max-height:70px;object-fit:cover;border-radius:8px"></span><small class="mut" style="flex:1 1 100%">📐 Medidas: 1200×200 px (6:1) · JPG, PNG ou WebP · máx. 500 KB · toca na imagem para editar</small><span style="flex:1"><b>${esc(a.nome||'(sem nome)')}</b> <span class="badge ${a.ativo?'ativo':'arquivado'}">${a.ativo?'ligado':'desligado'}</span> <span class="badge">${a.tipo==='arca'?'ARCA':'Publicidade'}</span><br><small class="mut">${{entrada:'Ecrã de entrada',inicio:'Página inicial',pontos:'Lista de pontos'}[a.local]} · ordem ${a.ordem}${a.inicio?' · de '+a.inicio:''}${a.fim?' · até '+a.fim:''}<br>👁️ ${a.vistas||0} vistas · 👆 ${a.cliques||0} toques</small></span><span><button class="btn sm" data-ae="${a.id}">Editar</button> <button class="btn sm sec" data-at2="${a.id}">${a.ativo?'Desligar':'Ligar'}</button> <button class="btn sm bad" data-ad2="${a.id}">Remover</button></span></li>`).join('')+'</ul>';
+ el.className='';el.innerHTML='<ul class="list">'+L.map(a=>`<li style="align-items:flex-start;flex-wrap:wrap"><span style="flex:1 1 100%;cursor:pointer" data-ae="${a.id}" title="Tocar para editar"><img src="${esc(adSrc(a))}" alt="" style="width:100%;max-height:70px;object-fit:cover;border-radius:8px"></span><small class="mut" style="flex:1 1 100%">📐 Ideal: 1200×200 px (6:1) · outras proporções também servem, sem cortar · máx. 500 KB · toca na imagem para editar</small><span style="flex:1"><b>${esc(a.nome||'(sem nome)')}</b> <span class="badge ${a.ativo?'ativo':'arquivado'}">${a.ativo?'ligado':'desligado'}</span> <span class="badge">${a.tipo==='arca'?'ARCA':'Publicidade'}</span><br><small class="mut">${{entrada:'Ecrã de entrada',inicio:'Página inicial',pontos:'Lista de pontos'}[a.local]} · ordem ${a.ordem}${a.inicio?' · de '+a.inicio:''}${a.fim?' · até '+a.fim:''}<br>👁️ ${a.vistas||0} vistas · 👆 ${a.cliques||0} toques</small></span><span><button class="btn sm" data-ae="${a.id}">Editar</button> <button class="btn sm sec" data-at2="${a.id}">${a.ativo?'Desligar':'Ligar'}</button> <button class="btn sm bad" data-ad2="${a.id}">Remover</button></span></li>`).join('')+'</ul>';
  const re=fn=>async()=>{try{await fn();adPaint()}catch(e){toast(errPt(e),true)}};
  el.querySelectorAll('[data-ae]').forEach(x=>x.onclick=()=>{const a=L.find(y=>String(y.id)===x.dataset.ae);if(a)adEditSet(a)});
  el.querySelectorAll('[data-at2]').forEach(x=>x.onclick=re(()=>{const a=L.find(y=>String(y.id)===x.dataset.at2);return adsSet(a,{ativo:!a.ativo})}));
