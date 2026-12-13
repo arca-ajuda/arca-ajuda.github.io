@@ -470,6 +470,21 @@ body.kb #adsBar{display:none!important}
 
 
 header.top h1 .ttl{display:flex;flex-direction:column;min-width:0;line-height:1.15}header.top h1 .hautor{display:block;font-size:.58rem;font-weight:400;opacity:.7;margin:.12rem 0 0;padding:0;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em;text-align:left}
+
+/* ---- entrada: hierarquia mais limpa (vertical) ---- */
+@media not ((orientation:landscape) and (max-height:560px)){
+ #splashGo .intro{border-top:0!important;padding:.15rem 1.4rem 0!important;max-width:27rem;color:#33506b;font-weight:400;font-size:clamp(.8rem,2.2vh,.95rem);line-height:1.5}
+ #splashGo .intro p{margin:0 0 .55rem}
+ #splashGo .intro .t1{font-size:1.18rem;font-weight:800;line-height:1.25;color:#04355c;margin:.1rem 0 .6rem}
+ #splashGo .intro p:nth-child(3){font-size:.88em;color:#5b6f85}
+ #splashGo .intro strong{color:#04355c;font-weight:700}
+ #splashGo .intro .t2{font-style:normal;font-weight:700;font-size:.92em;color:#04355c;border-top:0;margin:.7rem 0 0;padding-top:.75rem;position:relative}
+ #splashGo .intro .t2::before{content:'';position:absolute;top:0;left:50%;width:2.6rem;height:3px;margin-left:-1.3rem;border-radius:3px;background:#7ac143}
+ #splashGo>span{margin-top:.5rem;padding:.8rem 1rem;border-radius:14px}
+ #splash>.ads{margin:.8rem 0 .2rem}
+}
+
+#splash.compact2 #splashGo .intro p:nth-child(2){display:none}
 </style>
 </head>
 <body>
@@ -585,7 +600,7 @@ header.top h1 .ttl{display:flex;flex-direction:column;min-width:0;line-height:1.
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.34</b> · 13/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.35</b> · 13/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15398,7 +15413,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.34';
+ let shown=false;const APP_V='1.35';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -15489,10 +15504,12 @@ function fitAds(){
   if(lg)lg.style.maxHeight='';
   /* o logo nunca mexe (ecrã todo); o banner ocupa a largura toda e só encolhe, sem distorcer, se não couber sem scroll */
   if(im){const ad=im.closest('.ad'),cw=sp.clientWidth,hn=cw*(im.naturalHeight||1)/(im.naturalWidth||1),pc=Math.max(25,Math.min(100,Math.floor(220/hn*100)));ad.style.width=pc+'%';
-   sp.classList.remove('compact');
+   sp.classList.remove('compact','compact2');
    if(!fits()){fitAd(box,fits,pc);
     /* ecrã curto: se o banner ficou muito estreito, esconde o 3.º parágrafo do texto para dar espaço (o logo não mexe) */
-    if(parseFloat(ad.style.width)<Math.min(99,pc-1)){sp.classList.add('compact');ad.style.width=pc+'%';if(!fits())fitAd(box,fits,pc)}}}}
+    if(parseFloat(ad.style.width)<Math.min(99,pc-1)){sp.classList.add('compact');ad.style.width=pc+'%';if(!fits())fitAd(box,fits,pc);
+     /* ainda estreito: esconde também o 2.º parágrafo */
+     if(parseFloat(ad.style.width)<Math.min(99,pc-1)){sp.classList.add('compact2');ad.style.width=pc+'%';if(!fits())fitAd(box,fits,pc)}}}}}
 }
 function fitSoon(){requestAnimationFrame(()=>requestAnimationFrame(fitAds))}
 addEventListener('resize',fitSoon);addEventListener('orientationchange',fitSoon);
