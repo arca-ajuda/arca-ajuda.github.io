@@ -395,7 +395,7 @@ body.onhome .hdrtema{display:inline-flex}
     </div>
     <div class="polwrap"><button class="btn sec polbtn" data-go="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Política de privacidade</button></div>
     <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda</p>
-    <p class="autor" style="margin-top:.1rem">v0.99.15 · última atualização: 13/12/2026</p>
+    <p class="autor" style="margin-top:.1rem">v0.99.16 · última atualização: 13/12/2026</p>
   </section>
 
   <section class="view" id="v-res"><div id="resBox"></div></section>
@@ -13053,7 +13053,7 @@ const temaEscuro=()=>{const t=temaGet();return t?t==='dark':temaSys()};
 function applyTema(){
  const t=temaGet(),h=document.documentElement;if(t)h.setAttribute('data-tema',t);else h.removeAttribute('data-tema');
  const d=temaEscuro(),b=document.getElementById('btnTema');
- if(b){const m=b.querySelector('.ic-moon'),s=b.querySelector('.ic-sun'),x=document.getElementById('temaTxt');if(m)m.hidden=d;if(s)s.hidden=!d;if(x)x.textContent=d?'Modo claro':'Modo escuro';b.setAttribute('aria-pressed',d?'true':'false');b.setAttribute('aria-label',d?'Modo claro':'Modo escuro');b.title=d?'Modo claro':'Modo escuro'}
+ if(b){const m=b.querySelector('.ic-moon'),s=b.querySelector('.ic-sun'),x=document.getElementById('temaTxt');if(m)m.toggleAttribute('hidden',d);if(s)s.toggleAttribute('hidden',!d);if(x)x.textContent=d?'Modo claro':'Modo escuro';b.setAttribute('aria-pressed',d?'true':'false');b.setAttribute('aria-label',d?'Modo claro':'Modo escuro');b.title=d?'Modo claro':'Modo escuro'}
  const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.setAttribute('content',d?'#0e1626':'#1b5aa6');
 }
 applyTema();
@@ -15212,7 +15212,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='0.99.15';
+ let shown=false;const APP_V='0.99.16';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
