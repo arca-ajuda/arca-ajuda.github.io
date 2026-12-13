@@ -383,7 +383,7 @@ body.onhome .hdrtema{display:inline-flex}
 #v-home .polbtn{min-height:2.2rem;padding:.35rem 1rem;font-size:.9rem}
 #v-home .autor{margin:.2rem 0 0;font-size:.7rem}
 #installBox:empty{display:none}
-@media (max-height:900px){.grid.mini3 .tile span{display:none}.grid.mini3 .tile{padding:.5rem .6rem;min-height:0}.grid.mini3 .tile b{white-space:nowrap}}
+@media (max-height:900px){#v-home .grid.big .tile:not(.scan){padding:.6rem .9rem!important;min-height:0!important;gap:.1rem}#v-home .grid.big .tile:not(.scan) b{line-height:1.15}}
 @media (max-height:700px){.grid.mini3 .tile span{display:none}}
 @media (min-width:700px){.grid.mini3 .tile span{font-size:.8rem}}
 .ads{display:flex;flex-direction:column;gap:.35rem;margin:.1rem 0 .5rem}
@@ -485,6 +485,11 @@ header.top h1 .ttl{display:flex;flex-direction:column;min-width:0;line-height:1.
 }
 
 #splash.compact2 #splashGo .intro p:nth-child(2){display:none}
+
+/* página inicial: fundo azul suave em baixo */
+body:has(#v-home.on)::after{background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 38%,#c9ddf4 66%,#6ea6e0 100%);opacity:.95}
+html[data-tema=dark] body:has(#v-home.on)::after{background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 40%,#16305a 72%,#1f4a8a 100%)}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) body:has(#v-home.on)::after{background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 40%,#16305a 72%,#1f4a8a 100%)}}
 </style>
 </head>
 <body>
@@ -600,7 +605,7 @@ header.top h1 .ttl{display:flex;flex-direction:column;min-width:0;line-height:1.
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.35</b> · 13/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.36</b> · 13/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15413,7 +15418,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.35';
+ let shown=false;const APP_V='1.36';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
