@@ -387,8 +387,8 @@ body.onhome .hdrtema{display:inline-flex}
 @media (min-width:700px){.grid.mini3 .tile span{font-size:.8rem}}
 .ads{display:flex;flex-direction:column;gap:.35rem;margin:.1rem 0 .5rem}
 .ads[hidden]{display:none}
-.ad{position:relative;display:block;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--card);width:fit-content;max-width:100%;margin:0 auto}
-.ad img{display:block;width:auto;height:auto;max-width:100%;max-height:84px}
+.ad{position:relative;display:block;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--card);width:100%;max-width:100%;margin:0 auto}
+.ad img{display:block;width:100%;height:auto;max-width:100%;max-height:none}
 .ad .adtag{display:block;text-align:right;font-size:.55rem;line-height:1;padding:2px 6px 3px;background:var(--card);color:var(--mut,#64748b);letter-spacing:.04em;text-transform:uppercase}
 @media (max-height:760px){.ads .ad:nth-child(n+2){display:none}}
 .ads.inlist{margin:.6rem 0}
@@ -402,15 +402,16 @@ body.onhome main{padding-top:.5rem}
 @media (max-height:860px){#installBox{display:none}#v-home .regcta .regtx span{display:none}#v-home .regcta{padding:.4rem .7rem!important}.grid.mini3 .tile b{font-size:.82rem}#v-home .autor{font-size:.64rem;line-height:1.25}}
 @media (max-height:760px){#v-home .grid.big .tile{padding:.55rem .8rem}#v-home .grid.big .tile.scan{padding:.5rem .8rem}}
 @media (min-width:700px) and (min-height:700px){#v-home .grid.big{grid-template-columns:1fr 1fr}}
-.ad img{max-height:84px}
-@media (min-width:700px){.ad img{max-height:72px}}
-#splashGo .ad img{width:auto;max-width:100%;padding:0;background:none;border-radius:0;max-height:150px}
-#pointsList li.adli .ad img{max-height:90px}
+
+
+#splashGo .ad{border:0;border-radius:0;background:none}
+#splashGo .ad img{width:100%;max-width:100%;height:auto;max-height:none;margin:0;padding:0;background:none;border-radius:0;clip-path:none}
+
 .sosWarn{margin:.2rem 0 .6rem;padding:.55rem .7rem;border-radius:10px;background:#fff7ed;border:1px solid #fdba74;color:#7c2d12;font-size:.88rem;line-height:1.35}
 
-#splashGo{text-align:center}
-#splashGo .ads{width:min(24rem,86vw);margin:0}
-#splashGo .ad{border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#splashGo{text-align:center;width:100%}
+#splashGo .ads{width:100%;max-width:none;margin:0}
+#splashGo .ad{border-radius:0;box-shadow:none}
 /* início: botões maiores (1 só anúncio) */
 @media (min-height:760px){
  #v-home .grid.big{gap:.65rem}
@@ -430,6 +431,12 @@ body.onhome main{padding-top:.5rem}
 }
 
 body:has(#v-home.on){padding-bottom:calc(var(--navh,4.6rem) + 2px)!important}
+
+/* entrada: botão Entrar de lado a lado e banner por baixo */
+#splashGo>span{display:block;box-sizing:border-box;width:calc(100% - 2.2rem);max-width:26rem;margin:.3rem auto 0;padding:.85rem 1rem;border-radius:16px;font-size:1.15rem;font-weight:800;letter-spacing:.03em;text-align:center;color:#fff;background:linear-gradient(135deg,#0b3a7a,#1b6fd0);box-shadow:0 6px 16px rgba(4,53,92,.3)}
+#splashGo>span::after{content:' →';font-weight:700}
+#splashGo>span:active{transform:scale(.98)}
+#splashGo .ads{margin:.5rem 0 0}
 </style>
 </head>
 <body>
@@ -546,7 +553,7 @@ body:has(#v-home.on){padding-bottom:calc(var(--navh,4.6rem) + 2px)!important}
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.14</b> · 13/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.18</b> · 13/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -643,7 +650,7 @@ body:has(#v-home.on){padding-bottom:calc(var(--navh,4.6rem) + 2px)!important}
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
 <div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=2" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=22" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" hidden><div id="splashGo" role="button" tabindex="0" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div id="adsSplash" class="ads" hidden></div><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></div><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v1.13 · atualizada em 13/12/2026</p></div>
+<div id="splash" hidden><div id="splashGo" role="button" tabindex="0" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span><div id="adsSplash" class="ads" hidden></div></div><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v1.13 · atualizada em 13/12/2026</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
@@ -14792,7 +14799,7 @@ function shrinkPhoto(file,mx){
   im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'))};im.src=url;
  });
 }
-function dataUrlBlob(u){const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:'image/jpeg'})}
+function dataUrlBlob(u){const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:(u.match(/^data:([^;,]+)/)||[0,'image/jpeg'])[1]})}
 const newUuid=()=>crypto.randomUUID?crypto.randomUUID():(()=>{const h=rnd(16).map(x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-4'+h.slice(13,16)+'-a'+h.slice(17,20)+'-'+h.slice(20,32)})();
 async function doAlerta(it){
  let path='';
@@ -15356,7 +15363,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.14';
+ let shown=false;const APP_V='1.18';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -15429,17 +15436,21 @@ async function loadAds(){
  if(LIVE){try{ADS=await sb('/rest/v1/anuncios?select=id,local,nome,imagem,link,ordem,tipo,criado_em&order=ordem.asc')||[]}catch(e){}}
  renderAds();
 }
-function fitAd(box,fits,cap){const im=box&&!box.hidden&&box.querySelector('img');if(!im)return;
- const set=v=>{im.style.maxHeight=v+'px'};let lo=28,hi=cap||220;set(hi);let ok=false;try{ok=fits()}catch(e){}
+function fitAd(box,fits,cap){const im=box&&!box.hidden&&box.querySelector('img');if(!im)return;const ad=im.closest('.ad')||im;
+ /* largura sempre a máxima; só encolhe (mantendo a proporção) se a altura não couber sem scroll */
+ const set=v=>{ad.style.width=v+'%'};let lo=25,hi=cap||100;set(hi);let ok=false;try{ok=fits()}catch(e){}
  if(ok)return;
- for(let i=0;i<8&&hi-lo>2;i++){const m=Math.floor((lo+hi)/2);set(m);let f=false;try{f=fits()}catch(e){}if(f)lo=m;else hi=m}
+ for(let i=0;i<8&&hi-lo>1;i++){const m=Math.floor((lo+hi)/2);set(m);let f=false;try{f=fits()}catch(e){}if(f)lo=m;else hi=m}
  set(lo)}
 function fitAds(){
  const h=$('#v-home'),sp=$('#splash');
  if(h&&h.classList.contains('on')){const nv=document.querySelector('nav.tabs'),nh=nv?nv.offsetHeight:72;document.body.style.setProperty('--navh',nh+'px');fitAd($('#adsHome'),()=>h.getBoundingClientRect().bottom<=innerHeight-nh-6)}
- if(sp&&!sp.hidden){const fits=()=>{const g=$('#splashGo').getBoundingClientRect();return sp.scrollHeight<=sp.clientHeight&&g.bottom<=sp.clientHeight-50&&g.top>=6},lg=$('#splashGo>img');
-  if(lg)lg.style.maxHeight='';fitAd($('#adsSplash'),fits,150);
-  if(lg&&$('#adsSplash')&&!$('#adsSplash').hidden&&!fits()){let hh=Math.round(lg.getBoundingClientRect().height);for(;hh>90&&!fits();hh-=8)lg.style.maxHeight=hh+'px'}}
+ if(sp&&!sp.hidden){const fits=()=>{const g=$('#splashGo').getBoundingClientRect();return sp.scrollHeight<=sp.clientHeight&&g.bottom<=sp.clientHeight-50&&g.top>=6},lg=$('#splashGo>img'),box=$('#adsSplash'),im=box&&!box.hidden&&box.querySelector('img');
+  if(lg)lg.style.maxHeight='';
+  /* prioridade: banner de lado a lado (até 200 px de altura); encolhe primeiro o logo (mín. 80 px) e só depois o banner */
+  if(im){const ad=im.closest('.ad'),cw=sp.clientWidth,hn=cw*(im.naturalHeight||1)/(im.naturalWidth||1),pc=Math.max(25,Math.min(100,Math.floor(220/hn*100)));ad.style.width=pc+'%';
+   if(!fits()&&lg){let hh=Math.round(lg.getBoundingClientRect().height);for(;hh>130&&!fits();hh-=8)lg.style.maxHeight=hh+'px'}
+   if(!fits())fitAd(box,fits,pc)}}
 }
 function fitSoon(){requestAnimationFrame(()=>requestAnimationFrame(fitAds))}
 addEventListener('resize',fitSoon);addEventListener('orientationchange',fitSoon);
@@ -15544,8 +15555,15 @@ async function mapasPaint(){
 
 /* --- Admin: publicidade --- */
 async function adsAll(){if(LIVE)return (await sb('/rest/v1/anuncios?select=*&order=local.asc,ordem.asc',{user:true}))||[];S.demo=S.demo||{};return S.demo.ads||(S.demo.ads=DEMO_ADS0.map(x=>({...x})))}
+const AD_MED={entrada:'Entrada: largura 1280 px (ocupa o ecrã todo); altura 400–600 px (máx. ≈220 px no ecrã)',inicio:'Início: largura 1280 px (ocupa a largura toda); altura 200–250 px (encolhe se não couber sem scroll)',pontos:'Pontos: largura 1280 px (ocupa a largura toda); altura 200–300 px'};
+const adMed=l=>'📐 '+(AD_MED[l]||AD_MED.inicio)+' · GIF animado até 900 KB · JPG/PNG até ~500 KB · a largura é sempre a máxima, a altura varia';
+const adExt=d=>/^data:image\/gif/.test(d||'')?'gif':'jpg';
+const adCT=d=>adExt(d)==='gif'?'image/gif':'image/jpeg';
+async function adPrep(f){
+ if(f.type==='image/gif'){if(f.size<=900000)return await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});toast('GIF acima de 900 KB: ficou sem movimento. Reduz o ficheiro para manter a animação.',true)}
+ return await shrinkPhoto(f,1200)}
 async function adsAdd(o,dataUrl){
- if(LIVE){const name=newUuid()+'.jpg';await sb('/storage/v1/object/anuncios/'+name,{method:'POST',user:true,body:dataUrlBlob(dataUrl),headers:{'Content-Type':'image/jpeg'}});
+ if(LIVE){const name=newUuid()+'.'+adExt(dataUrl);await sb('/storage/v1/object/anuncios/'+name,{method:'POST',user:true,body:dataUrlBlob(dataUrl),headers:{'Content-Type':adCT(dataUrl)}});
   try{await sb('/rest/v1/anuncios',{method:'POST',user:true,body:{...o,imagem:name},headers:{Prefer:'return=minimal'}})}catch(e){try{await sb('/storage/v1/object/anuncios/'+name,{method:'DELETE',user:true})}catch(x){}throw e}}
  else{S.demo=S.demo||{};(S.demo.ads=S.demo.ads||DEMO_ADS0.map(x=>({...x}))).push({...o,id:'d'+Date.now(),ts:Date.now(),imagem:dataUrl,ativo:o.ativo!==false,vistas:0,cliques:0,demo:true});save()}
  await loadAds();
@@ -15554,7 +15572,7 @@ let adEdit=null,adNewOpen=false,adHas=false;
 function adFormVis(){const f=$('#adForm');if(!f)return;f.hidden=adHas&&!adEdit&&!adNewOpen;const n=$('#btnAdNew');if(n)n.hidden=!f.hidden}
 async function adsUpd(a,patch,dataUrl){
  if(LIVE){let name=null;
-  if(dataUrl){name=newUuid()+'.jpg';await sb('/storage/v1/object/anuncios/'+name,{method:'POST',user:true,body:dataUrlBlob(dataUrl),headers:{'Content-Type':'image/jpeg'}});patch={...patch,imagem:name}}
+  if(dataUrl){name=newUuid()+'.'+adExt(dataUrl);await sb('/storage/v1/object/anuncios/'+name,{method:'POST',user:true,body:dataUrlBlob(dataUrl),headers:{'Content-Type':adCT(dataUrl)}});patch={...patch,imagem:name}}
   try{await sb('/rest/v1/anuncios?id=eq.'+a.id,{method:'PATCH',user:true,body:patch,headers:{Prefer:'return=minimal'}})}catch(e){if(name){try{await sb('/storage/v1/object/anuncios/'+name,{method:'DELETE',user:true})}catch(x){}}throw e}
   if(name&&a.imagem&&!/^(https?:|data:)/.test(a.imagem)){try{await sb('/storage/v1/object/anuncios/'+a.imagem,{method:'DELETE',user:true})}catch(x){}}}
  else{const t=S.demo.ads.find(x=>x.id===a.id);Object.assign(t,patch);if(dataUrl){t.imagem=dataUrl;t.demo=true}save()}
@@ -15562,7 +15580,7 @@ async function adsUpd(a,patch,dataUrl){
 }
 function adEditSet(a){
  adEdit=a;const on=!!a;if(on)adNewOpen=false;adFormVis();
- if(a){$('#adLocal').value=a.local;$('#adTipo').value=a.tipo||'publicidade';$('#adNome').value=a.nome||'';$('#adLink').value=a.link||'';$('#adOrd').value=a.ordem||1;$('#adIni').value=a.inicio||'';$('#adFim').value=a.fim||'';$('#adImg').value=''}
+ if(a){$('#adLocal').value=a.local;{const e=$('#adMed');if(e)e.textContent=adMed(a.local)}$('#adTipo').value=a.tipo||'publicidade';$('#adNome').value=a.nome||'';$('#adLink').value=a.link||'';$('#adOrd').value=a.ordem||1;$('#adIni').value=a.inicio||'';$('#adFim').value=a.fim||'';$('#adImg').value=''}
  $('#adEditInfo').hidden=!on;if(on)$('#adEditInfo').innerHTML='✏️ A editar: <b>'+esc(a.nome||'(sem nome)')+'</b>. Só escolhas uma imagem nova se a quiseres trocar.';
  $('#btnAdCancel').hidden=!on;$('#btnAdAdd').textContent=on?'💾 Guardar alterações':'➕ Colocar anúncio';
  if(on)$('#adEditInfo').scrollIntoView({block:'center',behavior:'smooth'});
@@ -15578,7 +15596,7 @@ async function admPub(){
  <label for="adLocal">Onde aparece</label><select id="adLocal"><option value="entrada">Ecrã de entrada (ao abrir a app, por baixo do logo)</option><option value="inicio">Página inicial (por baixo do registo)</option><option value="pontos">Lista de pontos</option></select>
  <label for="adTipo">Tipo</label><select id="adTipo"><option value="arca">Informação ou prova da ARCA (etiqueta «ARCA»)</option><option value="publicidade">Publicidade (etiqueta «Publicidade»)</option></select>
  <label for="adNome">Título (prova, informação ou anunciante)</label><input id="adNome" maxlength="80" placeholder="ex.: Restaurante O Cantinho">
- <label for="adImg">Imagem (JPG/PNG; ideal 6:1, ex.: 1200×200 px; outras proporções não são cortadas)</label><input type="file" id="adImg" accept="image/*"><small class="mut">📐 Ideal: 1200×200 px (6:1) · outras proporções também servem, sem cortar · máx. 500 KB</small>
+ <label for="adImg">Imagem (JPG, PNG ou GIF animado; nunca é cortada)</label><input type="file" id="adImg" accept="image/*"><small class="mut"><span id="adMed">${adMed('entrada')}</span></small>
  <label for="adLink">Endereço ao tocar (opcional, começa por https://)</label><input id="adLink" inputmode="url" placeholder="https://…">
  <div class="row"><div><label for="adOrd">Ordem (1 primeiro)</label><input type="number" id="adOrd" min="1" max="9" value="1"></div><div><label for="adIni">Começa em (opcional)</label><input type="date" id="adIni"></div><div><label for="adFim">Termina em (opcional)</label><input type="date" id="adFim"></div></div>
  <button class="btn" id="btnAdAdd">➕ Colocar anúncio</button> <button class="btn sec" id="btnAdCancel" hidden>Cancelar edição</button></div></div><div class="card"><h3>Anúncios colocados</h3><div id="adList" class="mut">A carregar…</div></div>`;
@@ -15588,13 +15606,13 @@ async function admPub(){
   if(link&&!/^https:\/\/[^\s]{4,300}$/.test(link)){toast('O endereço tem de começar por https://',true);return}
   if(ini&&fim&&fim<ini){toast('A data de fim é anterior à de início.',true);return}
   if(adEdit){const btn=$('#btnAdAdd');btn.disabled=true;
-   try{const d=f?await shrinkPhoto(f,1200):null;await adsUpd(adEdit,{local:$('#adLocal').value,tipo:$('#adTipo').value,nome:$('#adNome').value.trim(),link,ordem:Math.max(1,Math.min(9,+$('#adOrd').value||1)),inicio:ini||null,fim:fim||null},d);
+   try{const d=f?await adPrep(f):null;await adsUpd(adEdit,{local:$('#adLocal').value,tipo:$('#adTipo').value,nome:$('#adNome').value.trim(),link,ordem:Math.max(1,Math.min(9,+$('#adOrd').value||1)),inicio:ini||null,fim:fim||null},d);
     toast('Alterações guardadas.');adNewOpen=false;adEditSet(null);$('#adImg').value='';$('#adNome').value='';$('#adLink').value='';$('#adIni').value='';$('#adFim').value='';$('#adOrd').value=1;adPaint()}catch(e){toast(e.net?'Sem internet.':errPt(e),true)}
    btn.disabled=false;return}
   const btn=$('#btnAdAdd'),loc=$('#adLocal').value,cap={entrada:1,inicio:1,pontos:2}[loc]||1;
   const doAdd=async(off)=>{btn.disabled=true;
    try{for(const x of off)await adsSet(x,{ativo:false});
-    const d=await shrinkPhoto(f,1200);await adsAdd({local:loc,tipo:$('#adTipo').value,nome:$('#adNome').value.trim(),link,ordem:Math.max(1,Math.min(9,+$('#adOrd').value||1)),inicio:ini||null,fim:fim||null,ativo:true},d);
+    const d=await adPrep(f);await adsAdd({local:loc,tipo:$('#adTipo').value,nome:$('#adNome').value.trim(),link,ordem:Math.max(1,Math.min(9,+$('#adOrd').value||1)),inicio:ini||null,fim:fim||null,ativo:true},d);
     adNewOpen=false;toast('Anúncio colocado.');$('#adImg').value='';$('#adNome').value='';$('#adLink').value='';adPaint()}catch(e){toast(e.net?'Sem internet.':errPt(e),true)}
    btn.disabled=false};
   let on=[];try{on=(await adsAll()).filter(x=>x.local===loc&&x.ativo).sort(adCmp)}catch(e){}
@@ -15602,6 +15620,7 @@ async function admPub(){
    askConfirm('Neste local só cabe'+(cap>1?'m '+cap+' anúncios':' 1 anúncio')+' e já há '+on.length+' ligado'+(on.length>1?'s':'')+'. Desligar o'+(off.length>1?'s mais antigos':' mais antigo')+' e colocar este?',()=>doAdd(off))}
   else doAdd([]);
  };
+$('#adLocal').onchange=()=>{const e=$('#adMed');if(e)e.textContent=adMed($('#adLocal').value)};
 $('#btnAdNew').onclick=()=>{adNewOpen=true;adFormVis();$('#adLocal').scrollIntoView({block:'center',behavior:'smooth'})};
 $('#btnAdCancel').onclick=()=>{adNewOpen=false;adEditSet(null);adFormVis();$('#adImg').value='';$('#adNome').value='';$('#adLink').value='';$('#adIni').value='';$('#adFim').value='';$('#adOrd').value=1};
  adPaint();
@@ -15611,7 +15630,7 @@ async function adPaint(){
  try{L=await adsAll()}catch(e){el.textContent='Não foi possível carregar.';return}
  adHas=L.length>0;if(!adHas)adNewOpen=false;adFormVis();
  if(!L.length){el.textContent='Ainda não há anúncios.';return}
- el.className='';el.innerHTML='<ul class="list">'+L.map(a=>`<li style="align-items:flex-start;flex-wrap:wrap"><span style="flex:1 1 100%;cursor:pointer" data-ae="${a.id}" title="Tocar para editar"><img src="${esc(adSrc(a))}" alt="" style="width:100%;max-height:70px;object-fit:cover;border-radius:8px"></span><small class="mut" style="flex:1 1 100%">📐 Ideal: 1200×200 px (6:1) · outras proporções também servem, sem cortar · máx. 500 KB · toca na imagem para editar</small><span style="flex:1"><b>${esc(a.nome||'(sem nome)')}</b> <span class="badge ${a.ativo?'ativo':'arquivado'}">${a.ativo?'ligado':'desligado'}</span> <span class="badge">${a.tipo==='arca'?'ARCA':'Publicidade'}</span><br><small class="mut">${{entrada:'Ecrã de entrada',inicio:'Página inicial',pontos:'Lista de pontos'}[a.local]} · ordem ${a.ordem}${a.inicio?' · de '+a.inicio:''}${a.fim?' · até '+a.fim:''}<br>👁️ ${a.vistas||0} vistas · 👆 ${a.cliques||0} toques</small></span><span><button class="btn sm" data-ae="${a.id}">Editar</button> <button class="btn sm sec" data-at2="${a.id}">${a.ativo?'Desligar':'Ligar'}</button> <button class="btn sm bad" data-ad2="${a.id}">Remover</button></span></li>`).join('')+'</ul>';
+ el.className='';el.innerHTML='<ul class="list">'+L.map(a=>`<li style="align-items:flex-start;flex-wrap:wrap"><span style="flex:1 1 100%;cursor:pointer" data-ae="${a.id}" title="Tocar para editar"><img src="${esc(adSrc(a))}" alt="" style="width:100%;max-height:70px;object-fit:cover;border-radius:8px"></span><small class="mut" style="flex:1 1 100%">${adMed(a.local)} · toca na imagem para editar</small><span style="flex:1"><b>${esc(a.nome||'(sem nome)')}</b> <span class="badge ${a.ativo?'ativo':'arquivado'}">${a.ativo?'ligado':'desligado'}</span> <span class="badge">${a.tipo==='arca'?'ARCA':'Publicidade'}</span><br><small class="mut">${{entrada:'Ecrã de entrada',inicio:'Página inicial',pontos:'Lista de pontos'}[a.local]} · ordem ${a.ordem}${a.inicio?' · de '+a.inicio:''}${a.fim?' · até '+a.fim:''}<br>👁️ ${a.vistas||0} vistas · 👆 ${a.cliques||0} toques</small></span><span><button class="btn sm" data-ae="${a.id}">Editar</button> <button class="btn sm sec" data-at2="${a.id}">${a.ativo?'Desligar':'Ligar'}</button> <button class="btn sm bad" data-ad2="${a.id}">Remover</button></span></li>`).join('')+'</ul>';
  const re=fn=>async()=>{try{await fn();adPaint()}catch(e){toast(errPt(e),true)}};
  el.querySelectorAll('[data-ae]').forEach(x=>x.onclick=()=>{const a=L.find(y=>String(y.id)===x.dataset.ae);if(a)adEditSet(a)});
  el.querySelectorAll('[data-at2]').forEach(x=>x.onclick=re(()=>{const a=L.find(y=>String(y.id)===x.dataset.at2);return adsSet(a,{ativo:!a.ativo})}));
