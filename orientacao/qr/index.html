@@ -298,7 +298,7 @@ nav.tabs button[hidden]{display:none}
 .regcta .regtx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
 .regcta .regtx b{font-size:1rem;color:var(--arca)}.regcta .regtx span{font-size:.82rem;color:var(--mut)}
 .regcta .regbtn{margin:0;background:var(--arca);color:#fff;border-radius:999px;padding:.6rem 1.1rem;min-height:2.6rem;font-weight:800;box-shadow:0 2px 6px rgba(4,53,92,.3);white-space:nowrap}
-@media (max-width:340px){.regcta{flex-wrap:wrap}.regcta .regbtn{width:100%}}
+@media (max-width:340px){#v-home .regcta .regic{display:none}#v-home .regcta .regbtn{padding:.4rem .8rem;min-height:2.2rem}}
 .userchip.reg{display:inline-flex;align-items:center;gap:.35rem;background:#fff;color:var(--arca);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .userchip.reg svg{width:1.1rem;height:1.1rem;fill:none;stroke:var(--arca);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
@@ -466,11 +466,14 @@ body.kb #adsBar{display:none!important}
 
 .grid.big .tile.scan.nfc{background:#1d4ed8;box-shadow:0 3px 10px rgba(29,78,216,.35)}.grid.big .tile.scan.nfc:hover{background:#1e40af}.grid.big .tile.scan.nfc .scantx span{color:#dbeafe}
 .grid.big .tile.scan.nfc.off{background:#64748b;box-shadow:none}.grid.big .tile.scan.nfc.off .scantx span{color:#e2e8f0}
+
+
+header.top h1 .ttl{display:flex;flex-direction:column;min-width:0;line-height:1.15}header.top h1 .hautor{display:block;font-size:.58rem;font-weight:400;opacity:.7;margin:.12rem 0 0;padding:0;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em;text-align:left}
 </style>
 </head>
 <body>
 <header class="top">
-  <h1><img src="logo-head.png?v=27" class="logo-h" alt="Projeto ARCA"> ARCA Orientação QR</h1>
+  <h1><img src="logo-head.png?v=27" class="logo-h" alt="Projeto ARCA"> <span class="ttl">ARCA Orientação QR<small class="autor hautor">v1.0 · © Paulo Gonçalves</small></span></h1>
   <div class="hright">
     <button id="userChip" class="userchip" aria-label="O meu registo">Registar</button>
     <button class="hdrtema" aria-label="Modo escuro" id="btnTema" type="button"><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span id="temaTxt" class="sr">Modo escuro</span></button>
@@ -497,7 +500,6 @@ body.kb #adsBar{display:none!important}
       <button class="tile" id="btnRepHome"><b>⚠️ Reportar</b><span>Ponto com problema</span></button>
     </div>
     <div class="polwrap"><button class="btn sec polbtn" data-go="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Política de privacidade</button></div>
-    <p class="autor">v1.0 · © 2026 Paulo Gonçalves · ARCA d'Ajuda</p>
   </section>
 
   <section class="view" id="v-mapa">
@@ -581,7 +583,7 @@ body.kb #adsBar{display:none!important}
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.30</b> · 13/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.31</b> · 13/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15394,7 +15396,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.30';
+ let shown=false;const APP_V='1.31';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
