@@ -647,7 +647,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.42</b> · 13/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.43</b> · 13/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15467,7 +15467,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.42';
+ let shown=false;const APP_V='1.43';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -15574,7 +15574,7 @@ function apoiosHtml(L){return L.map(a=>{const im=`<img alt="${esc(a.nome||'Apoio
 function apoFit(root){root.querySelectorAll('.apr .apo,.pqa>img').forEach(el=>{const im=el.tagName==='IMG'?el:el.querySelector('img');if(!im)return;const f=()=>{if(im.naturalWidth&&im.naturalHeight)el.style.flexGrow=(im.naturalWidth/im.naturalHeight).toFixed(2)};if(im.complete)f();else im.addEventListener('load',f)})}
 function renderApoios(){
  const L=apoiosOf();
- ['apoiosSplash','apoiosParc','apoiosPoint'].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.hidden=!L.length;el.innerHTML=L.length?'<small>Apoios oficiais</small><div class="apr">'+apoiosHtml(L)+'</div>':''});
+ ['apoiosSplash','apoiosParc','apoiosPoint'].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.hidden=!L.length;el.innerHTML=L.length?'<small>Apoios institucionais</small><div class="apr">'+apoiosHtml(L)+'</div>':''});
   ['apoiosSplash','apoiosParc','apoiosPoint'].forEach(id=>{const el=document.getElementById(id);if(el)apoFit(el)});
  fitSoon();
 }
@@ -15696,7 +15696,7 @@ async function mapasPaint(){
 
 /* --- Admin: publicidade --- */
 async function adsAll(){if(LIVE)return (await sb('/rest/v1/anuncios?select=*&order=local.asc,ordem.asc',{user:true}))||[];S.demo=S.demo||{};return S.demo.ads||(S.demo.ads=DEMO_ADS0.map(x=>({...x})))}
-const AD_MED={oficiais:'Apoios oficiais: logótipo pequeno, horizontal, fundo branco ou transparente, ex.: 600×200 px (proporção 3:1); aparecem todos com a mesma altura, até 8',parceiros:'Parceiros: logótipo ou banner com largura 1200 px (altura livre, ex.: 1200×400); aparece num cartão da página Parceiros',entrada:'Entrada: largura 1600 px (ocupa o ecrã todo) e altura 480 px (proporção 10:3, curta); fica junto ao rodapé',paginas:'Todas as páginas: largura 1280 px e altura 160 px (proporção 8:1); barra fixa de lado a lado por cima do menu; não aparece no Percurso'};
+const AD_MED={oficiais:'Apoios institucionais: logótipo pequeno, horizontal, fundo branco ou transparente, ex.: 600×200 px (proporção 3:1); aparecem todos com a mesma altura, até 8',parceiros:'Parceiros: logótipo ou banner com largura 1200 px (altura livre, ex.: 1200×400); aparece num cartão da página Parceiros',entrada:'Entrada: largura 1600 px (ocupa o ecrã todo) e altura 480 px (proporção 10:3, curta); fica junto ao rodapé',paginas:'Todas as páginas: largura 1280 px e altura 160 px (proporção 8:1); barra fixa de lado a lado por cima do menu; não aparece no Percurso'};
 const adMed=l=>'📐 '+(AD_MED[l]||AD_MED.paginas)+' · GIF animado até 900 KB · JPG/PNG até ~500 KB · a largura é sempre a máxima, a altura varia';
 const adExt=d=>/^data:image\/gif/.test(d||'')?'gif':'jpg';
 const adCT=d=>adExt(d)==='gif'?'image/gif':'image/jpeg';
@@ -15736,7 +15736,7 @@ async function admPub(){
  <button class="btn" id="btnAdNew" hidden>➕ Novo anúncio</button>
  <div id="adForm">
  <div class="banner" id="adEditInfo" hidden></div>
- <label for="adLocal">Onde aparece</label><select id="adLocal"><option value="entrada">Ecrã de entrada (ao abrir a app, junto ao rodapé)</option><option value="paginas">Todas as páginas (barra fixa por cima do menu; não aparece no Percurso)</option><option value="parceiros">Página «Parceiros» (um cartão por parceiro)</option><option value="oficiais">Apoios oficiais (logótipos pequenos: entrada, Parceiros, ponto e QR impresso)</option></select>
+ <label for="adLocal">Onde aparece</label><select id="adLocal"><option value="entrada">Ecrã de entrada (ao abrir a app, junto ao rodapé)</option><option value="paginas">Todas as páginas (barra fixa por cima do menu; não aparece no Percurso)</option><option value="parceiros">Página «Parceiros» (um cartão por parceiro)</option><option value="oficiais">Apoios institucionais (logótipos pequenos: entrada, Parceiros, ponto e QR impresso)</option></select>
  <label for="adTipo">Tipo</label><select id="adTipo"><option value="arca">Informação ou prova da ARCA (etiqueta «ARCA»)</option><option value="publicidade">Publicidade (etiqueta «Publicidade»)</option></select>
  <label for="adNome">Título (prova, informação ou anunciante)</label><input id="adNome" maxlength="80" placeholder="ex.: Restaurante O Cantinho">
  <label for="adImg">Imagem (JPG, PNG ou GIF animado; nunca é cortada)</label><input type="file" id="adImg" accept="image/*"><small class="mut"><span id="adMed">${adMed('entrada')}</span></small>
@@ -15774,7 +15774,7 @@ async function adPaint(){
  try{L=await adsAll()}catch(e){el.textContent='Não foi possível carregar.';return}
  adHas=L.length>0;if(!adHas)adNewOpen=false;adBusy=new Set(L.filter(x=>x.ativo&&(x.local==='entrada'||x.local==='paginas')).map(x=>x.local));adLocOpts();adFormVis();
  if(!L.length){el.textContent='Ainda não há anúncios.';return}
- el.className='';el.innerHTML='<ul class="list">'+L.map(a=>`<li style="align-items:flex-start;flex-wrap:wrap"><span style="flex:1 1 100%;cursor:pointer" data-ae="${a.id}" title="Tocar para editar"><img src="${esc(adSrc(a))}" alt="" style="width:100%;max-height:70px;object-fit:cover;border-radius:8px"></span><small class="mut" style="flex:1 1 100%">${adMed(a.local)} · toca na imagem para editar</small><span style="flex:1"><b>${esc(a.nome||'(sem nome)')}</b> <span class="badge ${a.ativo?'ativo':'arquivado'}">${a.ativo?'ligado':'desligado'}</span> <span class="badge">${a.tipo==='arca'?'ARCA':'Publicidade'}</span><br><small class="mut">${{entrada:'Ecrã de entrada',paginas:'Todas as páginas',inicio:'Página inicial',pontos:'Lista de pontos',ranking:'Ranking',parceiros:'Página Parceiros',oficiais:'Apoios oficiais'}[a.local]} · ordem ${a.ordem}${a.inicio?' · de '+a.inicio:''}${a.fim?' · até '+a.fim:''}<br>👁️ ${a.vistas||0} vistas · 👆 ${a.cliques||0} toques</small></span><span><button class="btn sm" data-ae="${a.id}">Editar</button> <button class="btn sm sec" data-at2="${a.id}">${a.ativo?'Desligar':'Ligar'}</button> <button class="btn sm bad" data-ad2="${a.id}">Remover</button></span></li>`).join('')+'</ul>';
+ el.className='';el.innerHTML='<ul class="list">'+L.map(a=>`<li style="align-items:flex-start;flex-wrap:wrap"><span style="flex:1 1 100%;cursor:pointer" data-ae="${a.id}" title="Tocar para editar"><img src="${esc(adSrc(a))}" alt="" style="width:100%;max-height:70px;object-fit:cover;border-radius:8px"></span><small class="mut" style="flex:1 1 100%">${adMed(a.local)} · toca na imagem para editar</small><span style="flex:1"><b>${esc(a.nome||'(sem nome)')}</b> <span class="badge ${a.ativo?'ativo':'arquivado'}">${a.ativo?'ligado':'desligado'}</span> <span class="badge">${a.tipo==='arca'?'ARCA':'Publicidade'}</span><br><small class="mut">${{entrada:'Ecrã de entrada',paginas:'Todas as páginas',inicio:'Página inicial',pontos:'Lista de pontos',ranking:'Ranking',parceiros:'Página Parceiros',oficiais:'Apoios institucionais'}[a.local]} · ordem ${a.ordem}${a.inicio?' · de '+a.inicio:''}${a.fim?' · até '+a.fim:''}<br>👁️ ${a.vistas||0} vistas · 👆 ${a.cliques||0} toques</small></span><span><button class="btn sm" data-ae="${a.id}">Editar</button> <button class="btn sm sec" data-at2="${a.id}">${a.ativo?'Desligar':'Ligar'}</button> <button class="btn sm bad" data-ad2="${a.id}">Remover</button></span></li>`).join('')+'</ul>';
  const re=fn=>async()=>{try{await fn();adPaint()}catch(e){toast(errPt(e),true)}};
  el.querySelectorAll('[data-ae]').forEach(x=>x.onclick=()=>{const a=L.find(y=>String(y.id)===x.dataset.ae);if(a)adEditSet(a)});
  el.querySelectorAll('[data-at2]').forEach(x=>x.onclick=re(()=>{const a=L.find(y=>String(y.id)===x.dataset.at2);return adsSet(a,{ativo:!a.ativo})}));
