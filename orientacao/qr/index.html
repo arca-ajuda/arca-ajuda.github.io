@@ -487,9 +487,13 @@ header.top h1 .ttl{display:flex;flex-direction:column;min-width:0;line-height:1.
 #splash.compact2 #splashGo .intro p:nth-child(2){display:none}
 
 /* página inicial: fundo azul suave em baixo */
-body:has(#v-home.on)::after{background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 38%,#c9ddf4 66%,#6ea6e0 100%);opacity:.95}
-html[data-tema=dark] body:has(#v-home.on)::after{background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 40%,#16305a 72%,#1f4a8a 100%)}
-@media (prefers-color-scheme:dark){:root:not([data-tema=light]) body:has(#v-home.on)::after{background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 40%,#16305a 72%,#1f4a8a 100%)}}
+body::after{background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 38%,#c9ddf4 66%,#6ea6e0 100%);opacity:.95}
+html[data-tema=dark] body::after{background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 40%,#16305a 72%,#1f4a8a 100%)}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) body::after{background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 40%,#16305a 72%,#1f4a8a 100%)}}
+
+/* entrada: fundo branco em cima (logo) e azul suave em baixo */
+#splash{background:linear-gradient(180deg,#fff 0%,#fff 38%,#e3effb 62%,#a9cbef 100%)!important}
+#splash .autor{background:none;color:#04355c;opacity:.85}
 </style>
 </head>
 <body>
@@ -605,7 +609,7 @@ html[data-tema=dark] body:has(#v-home.on)::after{background:linear-gradient(180d
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.36</b> · 13/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.37</b> · 13/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15418,7 +15422,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.36';
+ let shown=false;const APP_V='1.37';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
