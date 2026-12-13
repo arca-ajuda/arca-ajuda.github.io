@@ -430,7 +430,7 @@ body.onhome main{padding-top:.5rem}
  #v-home .regcta{padding:.8rem 1rem!important}#v-home .ads{margin:.1rem 0 .8rem}#v-home .polwrap{margin:.8rem 0 .2rem}
 }
 
-body:has(#v-home.on){padding-bottom:calc(var(--navh,4.6rem) + 2px)!important}
+body:has(#v-home.on){padding-bottom:calc(var(--navh,4.6rem) + var(--barh,0px) + 2px)!important}
 
 /* entrada: botão Entrar de lado a lado e banner por baixo */
 #splashGo>span{display:block;box-sizing:border-box;width:calc(100% - 2.2rem);max-width:26rem;margin:.3rem auto 0;padding:.85rem 1rem;border-radius:16px;font-size:1.15rem;font-weight:800;letter-spacing:.03em;text-align:center;color:#fff;background:linear-gradient(135deg,#0b3a7a,#1b6fd0);box-shadow:0 6px 16px rgba(4,53,92,.3)}
@@ -453,6 +453,16 @@ body:has(#v-home.on){padding-bottom:calc(var(--navh,4.6rem) + 2px)!important}
 
 #splash>.ads{width:100%;max-width:none;margin:.5rem 0 .3rem;flex:none}
 #splash>.ads[hidden]{display:none}
+
+/* barra de publicidade fixa por cima do menu */
+#adsBar{position:fixed;left:0;right:0;bottom:var(--navh,4.6rem);z-index:39;margin:0;background:var(--card);border-top:1px solid var(--line)}
+#adsBar[hidden]{display:none}
+#adsBar .ad{border:0;border-radius:0;margin:0;width:100%;background:none}
+#adsBar .ad img{width:100%;height:auto;max-height:64px;object-fit:contain}
+#adsBar .adtag{position:absolute;right:3px;bottom:1px;padding:1px 4px;font-size:.5rem;background:rgba(255,255,255,.75);border-radius:4px}
+body.hasbar:not(:has(#v-home.on)){padding-bottom:calc(9rem + var(--barh,0px))!important}
+body.kb #adsBar{display:none!important}
+@media (min-width:900px){#adsBar{left:50%;right:auto;transform:translateX(-50%);width:min(40rem,100%)}}
 </style>
 </head>
 <body>
@@ -473,7 +483,6 @@ body:has(#v-home.on){padding-bottom:calc(var(--navh,4.6rem) + 2px)!important}
   <section class="view on" id="v-home">
     <div id="installBox"></div>
     <div id="homeBanner"></div>
-    <div id="adsHome" class="ads" hidden></div>
     <div class="grid big">
       <button class="tile" data-go="ludico"><b>🌿 Passear</b><span>Percursos fixos ou à tua medida. Grátis</span></button>
       <button class="tile" data-go="prova"><b>🏁 Provas</b><span>Com inscrição e resultado automático</span></button>
@@ -569,11 +578,12 @@ body:has(#v-home.on){padding-bottom:calc(var(--navh,4.6rem) + 2px)!important}
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.24</b> · 13/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.25</b> · 13/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
 
+<div id="adsBar" class="ads" hidden></div>
 <nav class="tabs" id="tabs" aria-label="Navegação">
   <button data-go="home" class="on"><span class="ic">🏠</span>Início</button>
   <button data-go="run"><span class="ic">🧭</span>Percurso</button>
@@ -15379,7 +15389,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.24';
+ let shown=false;const APP_V='1.25';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -15441,8 +15451,8 @@ function autoWarn(){
 const AD_URL=SB_URL+'/storage/v1/object/public/anuncios/';
 const svgAd=(t,a,b)=>'data:image/svg+xml;utf8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 200"><defs><linearGradient id="g"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="1200" height="200" fill="url(#g)"/><text x="600" y="118" font-family="Arial" font-size="54" font-weight="700" fill="#fff" text-anchor="middle">${t}</text></svg>`);
 const DEMO_ADS0=[{id:'d1',local:'entrada',tipo:'arca',nome:'Exemplo 1',imagem:svgAd('Trail da Ajuda · Inscrições abertas','#1d4ed8','#0ea5e9'),link:'',ordem:1,ativo:true,vistas:128,cliques:9,demo:true},
- {id:'d2',local:'inicio',nome:'Exemplo 2',imagem:svgAd('Apoia quem apoia a ARCA','#b45309','#f59e0b'),link:'',ordem:2,ativo:true,vistas:96,cliques:4,demo:true},
- {id:'d3',local:'pontos',nome:'Exemplo 3',imagem:svgAd('Publicidade nos pontos','#4338ca','#818cf8'),link:'',ordem:1,ativo:true,vistas:61,cliques:2,demo:true}];
+ {id:'d2',local:'paginas',nome:'Exemplo 2',imagem:svgAd('Apoia quem apoia a ARCA','#b45309','#f59e0b'),link:'',ordem:2,ativo:true,vistas:96,cliques:4,demo:true},
+ {id:'d3',local:'paginas',nome:'Exemplo 3',imagem:svgAd('Publicidade nos pontos','#4338ca','#818cf8'),link:'',ordem:2,ativo:false,vistas:61,cliques:2,demo:true}];
 let ADS=[];
 const fmtCode=c=>String(c||'').replace(/^(.{4})(.{4})$/,'$1-$2');
 const adCmp=(a,b)=>(a.ordem-b.ordem)||(new Date(b.criado_em||b.ts||0)-new Date(a.criado_em||a.ts||0));
@@ -15460,7 +15470,7 @@ function fitAd(box,fits,cap){const im=box&&!box.hidden&&box.querySelector('img')
  set(lo)}
 function fitAds(){
  const h=$('#v-home'),sp=$('#splash');
- if(h&&h.classList.contains('on')){const nv=document.querySelector('nav.tabs'),nh=nv?nv.offsetHeight:72;document.body.style.setProperty('--navh',nh+'px');fitAd($('#adsHome'),()=>h.getBoundingClientRect().bottom<=innerHeight-nh-6)}
+ barUpdate();
  if(sp&&!sp.hidden){const fits=()=>{const g=$('#splashGo').getBoundingClientRect();return sp.scrollHeight<=sp.clientHeight&&g.top>=0},lg=$('#splashGo>img'),box=$('#adsSplash'),im=box&&!box.hidden&&box.querySelector('img');
   if(lg)lg.style.maxHeight='';
   /* o logo nunca mexe (ecrã todo); o banner ocupa a largura toda e só encolhe, sem distorcer, se não couber sem scroll */
@@ -15482,16 +15492,23 @@ function adSeen(root){
   if(seen||el.offsetParent===null)return;try{sessionStorage.setItem(k,'1')}catch(e){}rpc('anuncio_evento',{p_id:id,p_tipo:'vista'}).catch(()=>{})})
 }
 function renderAds(){
- const box=$('#adsHome');if(!box)return;
- const h=adsData().filter(a=>a.local==='inicio').sort(adCmp).slice(0,1);
- box.hidden=!h.length;box.innerHTML=h.map(adHtml).join('');
  const sb_=$('#adsSplash');if(sb_){const e=adsData().filter(a=>a.local==='entrada').sort(adCmp).slice(0,1);sb_.hidden=!e.length;sb_.innerHTML=e.map(adHtml).join('');adSeen(sb_)}
- if($('#v-points').classList.contains('on'))renderPoints();
- if($('#v-rank')&&$('#v-rank').classList.contains('on')&&!LIVE)renderRank();
- adSeen(box);fitSoon();
+ barUpdate();fitSoon();
 }
+/* barra fixa de publicidade por cima do menu: todas as páginas, menos Percurso (e Admin) */
+function barUpdate(){
+ const bx=$('#adsBar');if(!bx)return;
+ const nv=document.querySelector('nav.tabs'),nh=nv?nv.offsetHeight:72;document.body.style.setProperty('--navh',nh+'px');
+ const v=document.querySelector('.view.on'),id=v?v.id:'',a=adsData().filter(x=>x.local==='paginas').sort(adCmp)[0];
+ if(a){if(bx.dataset.id!==a.id){bx.innerHTML=adHtml(a);bx.dataset.id=a.id;adSeen(bx)}}else{bx.innerHTML='';bx.dataset.id=''}
+ const show=!!a&&id!=='v-run'&&id!=='v-admin';
+ bx.hidden=!show;document.body.classList.toggle('hasbar',show);
+ document.body.style.setProperty('--barh',show?bx.offsetHeight+'px':'0px');
+}
+document.addEventListener('focusin',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))document.body.classList.add('kb')});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))document.body.classList.remove('kb')},150));
 document.addEventListener('click',e=>{const a=e.target.closest('a.ad[data-ad]');if(a&&LIVE)rpc('anuncio_evento',{p_id:a.dataset.ad,p_tipo:'clique'}).catch(()=>{})});
-function adsInList(){return adsData().filter(a=>a.local==='pontos').sort(adCmp).slice(0,2)}
+function adsInList(){return []}
 
 /* --- mapa físico (utilizador) --- */
 function stopGps(){try{if(watchId!==null&&navigator.geolocation)navigator.geolocation.clearWatch(watchId)}catch(e){}watchId=null;lastPos=null}
@@ -15574,8 +15591,8 @@ async function mapasPaint(){
 
 /* --- Admin: publicidade --- */
 async function adsAll(){if(LIVE)return (await sb('/rest/v1/anuncios?select=*&order=local.asc,ordem.asc',{user:true}))||[];S.demo=S.demo||{};return S.demo.ads||(S.demo.ads=DEMO_ADS0.map(x=>({...x})))}
-const AD_MED={entrada:'Entrada: largura 1600 px (ocupa o ecrã todo) e altura 480 px (proporção 10:3, curta); fica junto ao rodapé',inicio:'Início: largura 1280 px (ocupa a largura toda); altura 200–250 px (encolhe se não couber sem scroll)',ranking:'Ranking: largura 1280 px (ocupa a largura toda); altura 200–250 px; aparece por cima das tabelas',pontos:'Pontos: largura 1280 px (ocupa a largura toda); altura 200–300 px'};
-const adMed=l=>'📐 '+(AD_MED[l]||AD_MED.inicio)+' · GIF animado até 900 KB · JPG/PNG até ~500 KB · a largura é sempre a máxima, a altura varia';
+const AD_MED={entrada:'Entrada: largura 1600 px (ocupa o ecrã todo) e altura 480 px (proporção 10:3, curta); fica junto ao rodapé',paginas:'Todas as páginas: largura 1280 px e altura 160 px (proporção 8:1); barra fixa de lado a lado por cima do menu; não aparece no Percurso'};
+const adMed=l=>'📐 '+(AD_MED[l]||AD_MED.paginas)+' · GIF animado até 900 KB · JPG/PNG até ~500 KB · a largura é sempre a máxima, a altura varia';
 const adExt=d=>/^data:image\/gif/.test(d||'')?'gif':'jpg';
 const adCT=d=>adExt(d)==='gif'?'image/gif':'image/jpeg';
 async function adPrep(f){
@@ -15612,7 +15629,7 @@ async function admPub(){
  <button class="btn" id="btnAdNew" hidden>➕ Novo anúncio</button>
  <div id="adForm">
  <div class="banner" id="adEditInfo" hidden></div>
- <label for="adLocal">Onde aparece</label><select id="adLocal"><option value="entrada">Ecrã de entrada (ao abrir a app, por baixo do logo)</option><option value="inicio">Página inicial (por baixo do registo)</option><option value="pontos">Lista de pontos</option><option value="ranking">Ranking (por cima das tabelas)</option></select>
+ <label for="adLocal">Onde aparece</label><select id="adLocal"><option value="entrada">Ecrã de entrada (ao abrir a app, junto ao rodapé)</option><option value="paginas">Todas as páginas (barra fixa por cima do menu; não aparece no Percurso)</option></select>
  <label for="adTipo">Tipo</label><select id="adTipo"><option value="arca">Informação ou prova da ARCA (etiqueta «ARCA»)</option><option value="publicidade">Publicidade (etiqueta «Publicidade»)</option></select>
  <label for="adNome">Título (prova, informação ou anunciante)</label><input id="adNome" maxlength="80" placeholder="ex.: Restaurante O Cantinho">
  <label for="adImg">Imagem (JPG, PNG ou GIF animado; nunca é cortada)</label><input type="file" id="adImg" accept="image/*"><small class="mut"><span id="adMed">${adMed('entrada')}</span></small>
@@ -15628,7 +15645,7 @@ async function admPub(){
    try{const d=f?await adPrep(f):null;await adsUpd(adEdit,{local:$('#adLocal').value,tipo:$('#adTipo').value,nome:$('#adNome').value.trim(),link,ordem:Math.max(1,Math.min(9,+$('#adOrd').value||1)),inicio:ini||null,fim:fim||null},d);
     toast('Alterações guardadas.');adNewOpen=false;adEditSet(null);$('#adImg').value='';$('#adNome').value='';$('#adLink').value='';$('#adIni').value='';$('#adFim').value='';$('#adOrd').value=1;adPaint()}catch(e){toast(e.net?'Sem internet.':errPt(e),true)}
    btn.disabled=false;return}
-  const btn=$('#btnAdAdd'),loc=$('#adLocal').value,cap={entrada:1,inicio:1,pontos:2,ranking:1}[loc]||1;
+  const btn=$('#btnAdAdd'),loc=$('#adLocal').value,cap={entrada:1,paginas:1}[loc]||1;
   const doAdd=async(off)=>{btn.disabled=true;
    try{for(const x of off)await adsSet(x,{ativo:false});
     const d=await adPrep(f);await adsAdd({local:loc,tipo:$('#adTipo').value,nome:$('#adNome').value.trim(),link,ordem:Math.max(1,Math.min(9,+$('#adOrd').value||1)),inicio:ini||null,fim:fim||null,ativo:true},d);
@@ -15649,7 +15666,7 @@ async function adPaint(){
  try{L=await adsAll()}catch(e){el.textContent='Não foi possível carregar.';return}
  adHas=L.length>0;if(!adHas)adNewOpen=false;adFormVis();
  if(!L.length){el.textContent='Ainda não há anúncios.';return}
- el.className='';el.innerHTML='<ul class="list">'+L.map(a=>`<li style="align-items:flex-start;flex-wrap:wrap"><span style="flex:1 1 100%;cursor:pointer" data-ae="${a.id}" title="Tocar para editar"><img src="${esc(adSrc(a))}" alt="" style="width:100%;max-height:70px;object-fit:cover;border-radius:8px"></span><small class="mut" style="flex:1 1 100%">${adMed(a.local)} · toca na imagem para editar</small><span style="flex:1"><b>${esc(a.nome||'(sem nome)')}</b> <span class="badge ${a.ativo?'ativo':'arquivado'}">${a.ativo?'ligado':'desligado'}</span> <span class="badge">${a.tipo==='arca'?'ARCA':'Publicidade'}</span><br><small class="mut">${{entrada:'Ecrã de entrada',inicio:'Página inicial',pontos:'Lista de pontos',ranking:'Ranking'}[a.local]} · ordem ${a.ordem}${a.inicio?' · de '+a.inicio:''}${a.fim?' · até '+a.fim:''}<br>👁️ ${a.vistas||0} vistas · 👆 ${a.cliques||0} toques</small></span><span><button class="btn sm" data-ae="${a.id}">Editar</button> <button class="btn sm sec" data-at2="${a.id}">${a.ativo?'Desligar':'Ligar'}</button> <button class="btn sm bad" data-ad2="${a.id}">Remover</button></span></li>`).join('')+'</ul>';
+ el.className='';el.innerHTML='<ul class="list">'+L.map(a=>`<li style="align-items:flex-start;flex-wrap:wrap"><span style="flex:1 1 100%;cursor:pointer" data-ae="${a.id}" title="Tocar para editar"><img src="${esc(adSrc(a))}" alt="" style="width:100%;max-height:70px;object-fit:cover;border-radius:8px"></span><small class="mut" style="flex:1 1 100%">${adMed(a.local)} · toca na imagem para editar</small><span style="flex:1"><b>${esc(a.nome||'(sem nome)')}</b> <span class="badge ${a.ativo?'ativo':'arquivado'}">${a.ativo?'ligado':'desligado'}</span> <span class="badge">${a.tipo==='arca'?'ARCA':'Publicidade'}</span><br><small class="mut">${{entrada:'Ecrã de entrada',paginas:'Todas as páginas',inicio:'Página inicial',pontos:'Lista de pontos',ranking:'Ranking'}[a.local]} · ordem ${a.ordem}${a.inicio?' · de '+a.inicio:''}${a.fim?' · até '+a.fim:''}<br>👁️ ${a.vistas||0} vistas · 👆 ${a.cliques||0} toques</small></span><span><button class="btn sm" data-ae="${a.id}">Editar</button> <button class="btn sm sec" data-at2="${a.id}">${a.ativo?'Desligar':'Ligar'}</button> <button class="btn sm bad" data-ad2="${a.id}">Remover</button></span></li>`).join('')+'</ul>';
  const re=fn=>async()=>{try{await fn();adPaint()}catch(e){toast(errPt(e),true)}};
  el.querySelectorAll('[data-ae]').forEach(x=>x.onclick=()=>{const a=L.find(y=>String(y.id)===x.dataset.ae);if(a)adEditSet(a)});
  el.querySelectorAll('[data-at2]').forEach(x=>x.onclick=re(()=>{const a=L.find(y=>String(y.id)===x.dataset.at2);return adsSet(a,{ativo:!a.ativo})}));
