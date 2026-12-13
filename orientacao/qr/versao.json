@@ -1,1 +1,1 @@
-{"v":"0.99.20","data":"13/12/2026","notas":["SOS: coordenadas limpas numa linha própria e novo botão «Copiar coordenadas» (colam direto no Waze e no Google Maps)."]}
+{"v":"0.99.21","data":"13/12/2026","notas":["Admin: ao criar um ponto, a latitude, longitude e altitude são preenchidas sozinhas com o GPS do telemóvel (editável se os dados vierem de outra pessoa)."]}
