@@ -396,7 +396,7 @@ body.onhome .hdrtema{display:inline-flex}
     </div>
     <div class="polwrap"><button class="btn sec polbtn" data-go="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Política de privacidade</button></div>
     <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda</p>
-    <p class="autor" style="margin-top:.1rem">v0.99.24 · última atualização: 13/12/2026</p>
+    <p class="autor" style="margin-top:.1rem">v0.99.25 · última atualização: 13/12/2026</p>
   </section>
 
   <section class="view" id="v-res"><div id="resBox"></div></section>
@@ -13792,7 +13792,7 @@ function validatePoint(d,id){
 }
 function newPoint(d,now,by,txt){
  const p={id:nextPointId(),name:d.name,local:d.local||'',concelho:d.concelho,freguesia:d.freguesia,lat:d.lat,lng:d.lng,alt:d.alt,nfc:d.nfc,state:d.state||'ativo',ver:1,photos:d.photos&&d.photos.length?d.photos:['📍'],color:'#e5e7eb',
-  content:{pt:{title:d.name,text:d.textPt||'Texto por preencher.'},en:{title:d.nameEn||d.name,text:d.textEn||'Text to be filled in.',local:d.localEn||''},caps:capsFor(d)},updatedAt:now,hist:[{t:now,by,txt}]};
+  content:{pt:{title:d.name,text:d.textPt||'Texto por preencher.'},en:{title:d.nameEn||d.name,text:d.textEn||'Text to be filled in.',local:d.localEn||'',auto:!!d.autoEn},caps:capsFor(d)},updatedAt:now,hist:[{t:now,by,txt}]};
  S.master.points.push(p);return p;
 }
 const FIELD_LBL={name:'nome',local:'local',concelho:'concelho',freguesia:'freguesia',lat:'latitude',lng:'longitude',alt:'altitude',nfc:'NFC',state:'estado'};
@@ -13917,9 +13917,10 @@ function pointFormHtml(p){
  <label for="edNfc">Código do cartão ou selo NFC (opcional)</label><input type="text" id="edNfc" maxlength="40" value="${esc(v.nfc)}" placeholder="ex.: 04A3B2C1D2E380" autocapitalize="characters" autocomplete="off">
  ${n?'':`<label for="edState">Estado</label><select id="edState">${['ativo','manutencao','arquivado'].map(s=>`<option value="${s}" ${v.state===s?'selected':''}>${ST_LBL[s]}</option>`).join('')}</select>`}
  <label for="edPt">Texto (PT)</label><textarea id="edPt">${esc(v.content.pt.text)}</textarea>
- <label for="edLocalEn">Local (EN): onde está o ponto, em inglês</label><input type="text" id="edLocalEn" maxlength="100" value="${esc(v.content.en.local||'')}" placeholder="e.g. next to the marker, at the chapel door">
- <label for="edEnT">Título (EN)</label><input type="text" id="edEnT" value="${esc(v.content.en.title||'')}">
- <label for="edEn">Texto (EN)</label><textarea id="edEn">${esc(v.content.en.text)}</textarea>
+ <p class="mut"><small>🌐 <b>Inglês automático:</b> escreve só em português. Ao guardar, a app traduz o título, o local e o texto para inglês. Os campos abaixo são opcionais: preenche-os só se quiseres corrigir a tradução.</small></p>
+ <label for="edLocalEn">Local (EN), opcional</label><input type="text" id="edLocalEn" maxlength="100" value="${esc(v.content.en.local||'')}" placeholder="e.g. next to the marker, at the chapel door">
+ <label for="edEnT">Título (EN), opcional</label><input type="text" id="edEnT" value="${esc(v.content.en.title||'')}">
+ <label for="edEn">Texto (EN), opcional</label><textarea id="edEn">${esc(v.content.en.text)}</textarea>
  <label>Fotos do ponto de interesse (até 5, cada uma com descrição)</label>
  <p class="mut"><small>Mostram-se ao turista, por baixo do nome do ponto, cada uma com a sua descrição em português e em inglês. Com fotos ou texto, o ponto fica marcado com ${POI}.</small></p>
  <div id="edPhotos" class="photos"></div>
@@ -13989,13 +13990,40 @@ function readPointForm(){
   photos:fPh.slice(),lat:r6(num($('#edLat').value)),lng:r6(num($('#edLng').value)),alt:num($('#edAlt').value||0),nfc:normNfc($('#edNfc').value),
   state:$('#edState')?$('#edState').value:'ativo',textPt:$('#edPt').value.trim(),nameEn:$('#edEnT').value.trim(),localEn:$('#edLocalEn')?$('#edLocalEn').value.trim().replace(/\s+/g,' '):'',textEn:$('#edEn').value.trim()};
 }
-function savePointForm(){
+const EN_PH='Text to be filled in.';
+const trEn=async t=>{
+ t=String(t||'').trim();if(!t)return '';
+ const parts=[];let cur='';
+ t.split(/(?<=[.!?…])\s+|\n+/).forEach(s=>{if((cur+' '+s).trim().length>420&&cur){parts.push(cur.trim());cur=s}else cur=(cur+' '+s).trim()});if(cur)parts.push(cur.trim());
+ const out=[];
+ for(const q of parts){
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
+  const r=await fetch('https://api.mymemory.translated.net/get?langpair=pt|en&q='+encodeURIComponent(q),{signal:ctl.signal});clearTimeout(to);
+  const j=await r.json();const x=j&&j.responseData&&j.responseData.translatedText;
+  if(!r.ok||!x||Number(j.responseStatus)!==200||/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(x))throw new Error('trad');
+  const ta=document.createElement('textarea');ta.innerHTML=x;out.push(ta.value)
+ }
+ return out.join(' ')
+};
+async function fillEn(d,old,msg){
+ const need=(en,pt,oldEn,oldPt)=>pt&&(!en||en===EN_PH||(old&&old.content.en.auto&&en===oldEn&&pt!==oldPt));
+ const o=old?old.content:null;
+ const jobs=[['nameEn',d.name,d.nameEn,o&&o.en.title,o&&o.pt.title],['localEn',d.local,d.localEn,o&&o.en.local,old&&old.local],['textEn',d.textPt,d.textEn,o&&o.en.text,o&&o.pt.text]].filter(j=>need(j[2],j[1],j[3],j[4]));
+ if(!jobs.length){d.autoEn=!!(old&&old.content.en.auto);return}
+ msg.innerHTML='<div class="banner">🌐 A traduzir para inglês…</div>';
+ let fail=false;
+ for(const j of jobs){try{d[j[0]]=await trEn(j[1])}catch(e){fail=true;if(j[0]==='textEn')d.textEn=''}}
+ d.autoEn=true;
+ if(fail)toast('Não consegui traduzir tudo para inglês agora. Guardei o que foi possível; podes preencher o inglês à mão.',true)
+}
+async function savePointForm(){
  const d=readPointForm(),id=adding?null:editId,msg=$('#edMsg');
  const {er,wa}=validatePoint(d,id);
  if(er.length){msg.innerHTML='<div class="banner warn">'+er.map(esc).join('<br>')+'</div>';return}
  const key=JSON.stringify(wa);
  if(wa.length&&warnSeen!==key){warnSeen=key;msg.innerHTML=`<div class="banner warn">${wa.map(esc).join('<br>')}<br><b>Carrega outra vez em Guardar para confirmar.</b></div>`;return}
  warnSeen='';
+ await fillEn(d,adding?null:MP(id),msg);
  const now=Date.now(),by=adminUser.email;
  if(adding){const p=newPoint(d,now,by,'Criado');masterChanged(`Ponto ${p.id} criado.`);openQr(p.id,'✅ Ponto criado. O QR foi gerado com os dados que escreveste. Partilha, envia ou imprime.');return}
  const p=MP(id),ch=[];
@@ -14006,6 +14034,7 @@ function savePointForm(){
  if(p.content.en.text!==te){p.content.en.text=te;ch.push('texto EN')}
  if(p.content.pt.title!==d.name){p.content.pt.title=d.name}
  if(p.content.en.title!==tn){p.content.en.title=tn;ch.push('título EN')}
+ if(!!p.content.en.auto!==!!d.autoEn)p.content.en.auto=!!d.autoEn;
  if((p.content.en.local||'')!==(d.localEn||'')){p.content.en.local=d.localEn||'';ch.push('local EN')}
  const np=d.photos.length?d.photos:['📍'];if(JSON.stringify(np)!==JSON.stringify(p.photos)){p.photos=np;ch.push('fotos ('+d.photos.length+')')}
  const nc=capsFor(d);if(JSON.stringify(nc)!==JSON.stringify(p.content.caps||[])){p.content.caps=nc;ch.push('descrições das fotos')}
@@ -15245,7 +15274,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='0.99.24';
+ let shown=false;const APP_V='0.99.25';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
