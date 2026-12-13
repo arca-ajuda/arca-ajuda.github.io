@@ -1,1 +1,1 @@
-{"v":"0.99.25","data":"13/12/2026","notas":["Pontos: escreves só em português e a app traduz sozinha para inglês ao guardar (podes corrigir a tradução)."]}
+{"v":"0.99.26","data":"13/12/2026","notas":["Pontos: guardar passa a esperar pela tradução para inglês sem criar pontos duplicados."]}
