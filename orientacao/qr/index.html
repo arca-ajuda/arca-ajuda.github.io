@@ -396,7 +396,7 @@ body.onhome .hdrtema{display:inline-flex}
     </div>
     <div class="polwrap"><button class="btn sec polbtn" data-go="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Política de privacidade</button></div>
     <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda</p>
-    <p class="autor" style="margin-top:.1rem">v0.99.22 · última atualização: 13/12/2026</p>
+    <p class="autor" style="margin-top:.1rem">v0.99.23 · última atualização: 13/12/2026</p>
   </section>
 
   <section class="view" id="v-res"><div id="resBox"></div></section>
@@ -15243,7 +15243,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='0.99.22';
+ let shown=false;const APP_V='0.99.23';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -15254,15 +15254,23 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   bar.style.cssText='position:fixed;left:10px;right:10px;bottom:76px;z-index:9999;background:#0b3a7a;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:15px;line-height:1.35';
   bar.innerHTML='<b>🔄 Nova versão'+(v?' '+v:'')+' disponível</b>'+(dt?'<div style="opacity:.8;font-size:13px">Atualização de '+dt+'</div>':'')+(notas.length?'<ul style="margin:6px 0 0 18px;padding:0">'+notas.map(n=>'<li>'+n+'</li>').join('')+'</ul>':'')+'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="updGo" style="flex:1">Atualizar agora</button><button class="btn sec" id="updLater">Depois</button></div>';
   document.body.appendChild(bar);
-  $('#updGo').onclick=hardReload;
-  $('#updLater').onclick=()=>{bar.remove();shown=false};
+  $('#updGo').onclick=()=>{try{localStorage.setItem('updClick',JSON.stringify({v:v,t:Date.now()}))}catch(e){}hardReload()};
+  $('#updLater').onclick=()=>{try{localStorage.setItem('updLater',JSON.stringify({v:v,t:Date.now()}))}catch(e){}bar.remove();shown=false};
  };
  const checkVer=async()=>{
   try{const r=await fetch('versao.json?'+Date.now(),{cache:'no-store'});const j=await r.json();
    if(!j||!j.v||cmpv(j.v,APP_V)<=0)return;
+   const rd=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+   const ck=rd('updClick'),lt=rd('updLater');
+   /* já atualizou há pouco e a cache do servidor ainda serve a versão antiga: não voltar a pedir (evita o ciclo) */
+   if(ck&&ck.v===j.v&&Date.now()-ck.t<10*60*1000)return;
+   /* «Mais tarde»: não insiste durante 1 hora */
+   if(lt&&lt.v===j.v&&Date.now()-lt.t<60*60*1000)return;
+   /* nunca interrompe quem está no Admin */
+   if(document.querySelector('#v-admin.on'))return;
    let tried=null;try{tried=JSON.parse(sessionStorage.getItem('updTry')||'null')}catch(e){}
    const fresh=!(tried&&tried.v===j.v&&Date.now()-tried.t<15*60*1000);
-   if(fresh&&performance.now()<25000&&safe()){try{sessionStorage.setItem('updTry',JSON.stringify({v:j.v,t:Date.now()}))}catch(e){}hardReload();return}
+   if(fresh&&performance.now()<25000&&safe()){try{sessionStorage.setItem('updTry',JSON.stringify({v:j.v,t:Date.now()}));localStorage.setItem('updClick',JSON.stringify({v:j.v,t:Date.now()}))}catch(e){}hardReload();return}
    showUpdate(j);
   }catch(e){}
  };
