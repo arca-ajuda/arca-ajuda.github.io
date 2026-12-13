@@ -396,7 +396,7 @@ body.onhome .hdrtema{display:inline-flex}
     </div>
     <div class="polwrap"><button class="btn sec polbtn" data-go="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Política de privacidade</button></div>
     <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda</p>
-    <p class="autor" style="margin-top:.1rem">v0.99.23 · última atualização: 13/12/2026</p>
+    <p class="autor" style="margin-top:.1rem">v0.99.24 · última atualização: 13/12/2026</p>
   </section>
 
   <section class="view" id="v-res"><div id="resBox"></div></section>
@@ -13956,9 +13956,11 @@ function renderAdmForm(){
    if(!r.ok)return;const j=await r.json(),ad=j.address||{};
    const conc=ad.municipality||ad.county||ad.city||ad.town||'';
    const freg=ad.suburb||ad.village||ad.neighbourhood||ad.city_district||ad.quarter||'';
+   const SMART=['Ajuda','Amparo','Areeiro','Casa Branca','Igreja','Lombada','Nazaré','Pico de São Martinho','Pico do Funcho','Pilar','Piornais','Poço Barral','Quebradas','Vargem','Virtudes','Vitória'];
+   const fr0=freg&&/funchal/i.test(conc)&&SMART.some(x=>x.toLowerCase()===freg.toLowerCase())?'São Martinho':freg;
    const c=$('#edConc'),f=$('#edFreg');let did=[];
    if(c&&!c.value.trim()&&conc){c.value=conc.replace(/^(Município|Concelho) d[eao]s? /i,'');did.push('concelho')}
-   if(f&&!f.value.trim()&&freg){f.value=freg.replace(/^Freguesia d[eao]s? /i,'');did.push('freguesia')}
+   if(f&&!f.value.trim()&&fr0){f.value=fr0.replace(/^Freguesia d[eao]s? /i,'');did.push('freguesia')}
    if(did.length){const e=$('#gpsSt');if(e)e.innerHTML+='<br>📌 '+did.join(' e ')+' sugerido(s) pelo mapa: confirma.'}
   }catch(e){}
  };
@@ -15243,7 +15245,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='0.99.23';
+ let shown=false;const APP_V='0.99.24';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
