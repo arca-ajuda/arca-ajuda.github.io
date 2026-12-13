@@ -578,7 +578,7 @@ body.kb #adsBar{display:none!important}
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.25</b> · 13/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.26</b> · 13/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -13918,7 +13918,7 @@ function renderAdmin(){
   $('#btnLogin').onclick=()=>{const e=$('#lgEmail').value.trim().toLowerCase(),a=S.admins.find(x=>x.email===e)||((e==='admin'||e==='@admin')&&$('#lgPass').value==='123'?S.admins[0]:null);if(a&&($('#lgPass').value==='teste1234'||$('#lgPass').value==='123')){adminUser=a;renderAdmin()}else toast('Email ou palavra-passe errados.',true)};
   return;
  }
- const tabs=LIVE?[['pontos','Pontos'],['provas','Provas'+(inscNewTotal()?' (+'+inscNewTotal()+')':'')],['alertas','Alertas'+(ALN?' ('+ALN+')':'')],['mapas','Mapas físicos'],['pub','Publicidade'],['equipa','Equipa'],['def','Definições'],['ajuda','Ajuda']]:[['pontos','Pontos'],['provas','Provas'+(inscNewTotal()?' (+'+inscNewTotal()+')':'')],['alertas','Alertas'+(demoAlN()?' ('+demoAlN()+')':'')],['mapas','Mapas físicos'],['pub','Publicidade'],['equipa','Equipa'],['def','Definições'],['ajuda','Ajuda']];
+ const tabs=LIVE?[['pontos','Pontos'],['provas','Provas'+(inscNewTotal()?' (+'+inscNewTotal()+')':'')],['alertas','Alertas'+(ALN?' ('+ALN+')':'')],['mapas','Mapas físicos'],['pub','Banners'],['equipa','Equipa'],['def','Definições'],['ajuda','Ajuda']]:[['pontos','Pontos'],['provas','Provas'+(inscNewTotal()?' (+'+inscNewTotal()+')':'')],['alertas','Alertas'+(demoAlN()?' ('+demoAlN()+')':'')],['mapas','Mapas físicos'],['pub','Banners'],['equipa','Equipa'],['def','Definições'],['ajuda','Ajuda']];
  box.innerHTML=`<div class="row" style="justify-content:space-between"><span class="mut">👤 ${esc(adminUser.email)} · ${adminUser.role==='dono'?'dono':'administrador'}</span>${LIVE?'<button class="btn sm sec" id="btnPw">Palavra-passe</button> ':''}<button class="btn sm sec" id="btnLogout">Sair</button></div>
  <div class="chips">${tabs.map(([k,l])=>`<button class="chip ${k===admTab?'on':''}" data-at="${k}">${l}</button>`).join('')}</div><div id="admBody"></div>`;
  $('#btnLogout').onclick=()=>{if(LIVE)liveLogout();adminUser=null;renderAdmin()};
@@ -15389,7 +15389,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.25';
+ let shown=false;const APP_V='1.26';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
