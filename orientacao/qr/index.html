@@ -395,7 +395,7 @@ body.onhome .hdrtema{display:inline-flex}
     </div>
     <div class="polwrap"><button class="btn sec polbtn" data-go="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Política de privacidade</button></div>
     <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda</p>
-    <p class="autor" style="margin-top:.1rem">v0.99.16 · última atualização: 13/12/2026</p>
+    <p class="autor" style="margin-top:.1rem">v0.99.17 · última atualização: 13/12/2026</p>
   </section>
 
   <section class="view" id="v-res"><div id="resBox"></div></section>
@@ -518,7 +518,7 @@ body.onhome .hdrtema{display:inline-flex}
   <div class="sosAct">
     <button class="btn sec" id="btnSosWa">WhatsApp</button>
     <button class="btn sec" id="btnSosSms">SMS</button>
-    <button class="btn sec" id="btnSosCopy">Copiar posição</button>
+    <button class="btn sec" id="btnSosCopy">Copiar mensagem</button>
     <button class="btn sec wide" id="btnSosClose">Cancelar</button>
   </div>
 </div></div>
@@ -14329,13 +14329,13 @@ function sosInfo(){
  function fix(){pend=0;try{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentNode&&n.parentNode.nodeName;return p==='SCRIPT'||p==='STYLE'||p==='TEXTAREA'?2:(RX.test(n.nodeValue)?1:3)}});RX.lastIndex=0;const L=[];let n;while((n=w.nextNode()))L.push(n);L.forEach(n=>{n.nodeValue=n.nodeValue.replace(RX,'$1\u00a0$2')})}catch(e){}}
  new MutationObserver(()=>{if(!pend){pend=1;requestAnimationFrame(fix)}}).observe(document.body,{childList:true,subtree:true,characterData:true});fix()})();
 let sosTimer=0;
-function openSos(){ensureGps();gpsNow();const f=()=>{$('#sosPos').innerHTML='<b>A tua posição</b><br>'+esc(sosInfo()).replace(/\n/g,'<br>')};f();$('#sosModal').classList.add('open');clearInterval(sosTimer);sosTimer=setInterval(()=>{if(!$('#sosModal').classList.contains('open')){clearInterval(sosTimer);return}f()},1000)}
+function openSos(){ensureGps();gpsNow();const f=()=>{$('#sosPos').innerHTML='<b>Mensagem de pedido de socorro</b><br>'+esc(sosTxt()).replace(/\n/g,'<br>')};f();$('#sosModal').classList.add('open');clearInterval(sosTimer);sosTimer=setInterval(()=>{if(!$('#sosModal').classList.contains('open')){clearInterval(sosTimer);return}f()},1000)}
 $('#btnSosClose').onclick=()=>{$('#sosModal').classList.remove('open');clearInterval(sosTimer)};
-const sosTxt=()=>{const pp=lastPos||savedPos();return 'EMERGÊNCIA. '+sosInfo()+(pp?`\nhttps://maps.google.com/?q=${pp.lat.toFixed(6)},${pp.lng.toFixed(6)}`:'')};
+const sosTxt=()=>{const pp=lastPos||savedPos();return '🆘 EMERGÊNCIA! Preciso de ajuda urgente.\nA minha posição:\n'+sosInfo()+(pp?`\nhttps://maps.google.com/?q=${pp.lat.toFixed(6)},${pp.lng.toFixed(6)}`:'')};
 $('#btnSosWa').onclick=()=>{location.href='https://wa.me/?text='+encodeURIComponent(sosTxt())};
 $('#btnSosSms').onclick=()=>{location.href='sms:?&body='+encodeURIComponent(sosTxt())};
 const copyTxt=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){}try{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(x);x.select();x.setSelectionRange(0,t.length);const ok=document.execCommand('copy');x.remove();return ok}catch(e){return false}};
-$('#btnSosCopy').onclick=async()=>{toast(await copyTxt(sosInfo())?'Posição copiada.':'Copia manualmente a posição.')};
+$('#btnSosCopy').onclick=async()=>{toast(await copyTxt(sosTxt())?'Mensagem copiada.':'Copia manualmente a mensagem.')};
 
 /* ====== ajuda do administrador ====== */
 function admAjuda(){
@@ -14915,7 +14915,7 @@ const EN={'Ler ponto QR':'Scan QR point','Passeia sem registo':'Browse without s
 'Emergência 112: mantém premido 2 a 3 segundos':'Emergency 112: hold for 2 to 3 seconds','112 · manter':'112 · hold',
 'Ler QR':'Scan QR','Aponta a câmara ao QR do ponto.':'Point the camera at the point’s QR code.','Fechar':'Close','Partilhar':'Share','Email':'Email','Imprimir':'Print','Descarregar imagem':'Download image','Copiar endereço':'Copy address',
 'NFC: grava este mesmo endereço numa etiqueta e bloqueia-a (só leitura).':'NFC: write this same address to a tag and lock it (read-only).',
-'🚨 Emergência':'🚨 Emergency','Ligar 112':'Call 112','Em teste, isto abre o marcador do telemóvel. Se o link não abrir, marca 112.':'In testing, this opens the phone dialer. If the link does not open, dial 112.','Copiar posição':'Copy position','Cancelar':'Cancel',
+'🚨 Emergência':'🚨 Emergency','Ligar 112':'Call 112','Copiar mensagem':'Copy message','Mensagem de pedido de socorro':'Emergency help message','Em teste, isto abre o marcador do telemóvel. Se o link não abrir, marca 112.':'In testing, this opens the phone dialer. If the link does not open, dial 112.','Copiar posição':'Copy position','Cancelar':'Cancel',
 'Email para receber os resultados':'Email to receive the results','O teu email':'Your email','nome@exemplo.pt':'name@example.com',
 'É pedido em cada percurso e confirmado com um código. Apaga-se com os dados, 15 minutos depois de ficares online.':'It is asked on each route and confirmed with a code. It is deleted with the data, 15 minutes after you are online.',
 'Enviar código':'Send code','Enviámos um código de 6 dígitos para':'We sent a 6-digit code to','Código':'Code','Verifica também a pasta de spam.':'Also check your spam folder.','Validar':'Verify','Reenviar':'Resend','Mudar email':'Change email','Sim':'Yes','Não':'No',
@@ -15212,7 +15212,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='0.99.16';
+ let shown=false;const APP_V='0.99.17';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
