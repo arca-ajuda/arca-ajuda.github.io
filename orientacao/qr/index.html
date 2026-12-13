@@ -509,6 +509,18 @@ nav.tabs button{min-width:0}
 #sosModal .box>p.mut{margin:.4rem 0}#sosModal .box>p.mut small{font-size:.78rem;line-height:1.35}
 #sosModal .sosWarn{font-size:.88rem;line-height:1.4;margin:.4rem 0}
 #sosModal .big{font-size:1.4rem;padding:.7rem;margin:.5rem 0}
+
+/* apoios oficiais */
+.apoios{margin:.6rem 0;text-align:center}.apoios[hidden]{display:none}
+.apoios>small{display:block;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#5b6f85);margin-bottom:.3rem}
+.apoios .apr{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.4rem .7rem}
+.apoios .apo{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:8px;padding:.2rem .45rem;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.apoios .apo img{height:2rem;width:auto;max-width:6rem;object-fit:contain;display:block}
+#splash .apoios{margin:.5rem 0 0;padding:0 1rem}#splash .apoios .apo img{height:1.7rem}
+@media (max-height:700px){#splash .apoios>small{display:none}#splash .apoios .apo img{height:1.4rem}}
+#printArea:not(.res) .pq .pqa{display:flex;align-items:center;justify-content:center;gap:.15cm;width:100%;margin:.1cm 0;height:.8cm}
+#printArea:not(.res) .pq .pqa img{height:.7cm;object-fit:contain;flex:none}
+@media print{.apoios{display:none}}
 </style>
 </head>
 <body>
@@ -563,7 +575,7 @@ nav.tabs button{min-width:0}
     </div>
   </section>
 
-  <section class="view" id="v-parc"><h2>Parceiros</h2><p class="mut">Entidades que apoiam o Projeto ARCA e tornam possível levar o desporto, a natureza e o convívio a mais pessoas.</p><div id="parcList"></div></section>
+  <section class="view" id="v-parc"><h2>Parceiros</h2><p class="mut">Entidades que apoiam o Projeto ARCA e tornam possível levar o desporto, a natureza e o convívio a mais pessoas.</p><div class="apoios" id="apoiosParc" hidden></div><div id="parcList"></div></section>
 
   <section class="view" id="v-priv"><div id="privBox"></div></section>
 
@@ -603,7 +615,7 @@ nav.tabs button{min-width:0}
 
   <section class="view" id="v-point">
     <h2>Ponto lido</h2>
-    <div id="pointCard"></div>
+    <div id="pointCard"></div><div class="apoios" id="apoiosPoint" hidden></div>
   </section>
 
   <section class="view" id="v-run"><div id="runBox"></div></section>
@@ -627,7 +639,7 @@ nav.tabs button{min-width:0}
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.40</b> · 13/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.41</b> · 13/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -728,7 +740,7 @@ nav.tabs button{min-width:0}
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
 <div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=2" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=22" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" hidden><div id="splashGo" role="button" tabindex="0" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></div><div id="adsSplash" class="ads" hidden></div><p class="autor">v1.0 · © 2026 Paulo Gonçalves · ARCA d'Ajuda</p></div>
+<div id="splash" hidden><div id="splashGo" role="button" tabindex="0" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></div><div id="adsSplash" class="ads" hidden></div><div class="apoios" id="apoiosSplash" hidden></div><p class="autor">v1.0 · © 2026 Paulo Gonçalves · ARCA d'Ajuda</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
@@ -13879,8 +13891,9 @@ $('#btnQrShare').onclick=async()=>{
 $('#btnQrMail').onclick=()=>{location.href='mailto:?subject='+encodeURIComponent('QR: '+qrCur.title)+'&body='+encodeURIComponent(qrCur.lines.join('\n')+'\n\n'+qrCur.url+'\n\n(Para imprimir, abre este endereço na app Orientação QR, Admin, Pontos, QR.)')};
 $('#btnQrWa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(qrCur.lines.join('\n')+'\n'+qrCur.url),'_blank','noopener')};
 $('#btnQrPrint').onclick=()=>printCards([{lines:qrCur.lines,url:qrCur.url}]);
+function pqApoios(){const L=apoiosOf();return L.length?'<div class="pqa">'+L.map(a=>`<img alt="" style="width:min(1.7cm,calc(${(100/L.length).toFixed(1)}% - .15cm))" src="${esc(adSrc(a))}">`).join('')+'</div>':''}
 function printCards(items){
- $('#printArea').innerHTML=items.map(i=>`<div class="pq"><b>${esc(i.lines[0])}</b><br>${qrSvg(i.url)}<br><small>${esc(i.lines.slice(1).join(' · '))}</small><br><small>Lê o QR com a app Orientação · NFC: encostar aqui</small><div class="pqr"><img src="logo-arca.png?v=2" alt=""><span><b>ARCA d'Ajuda</b> · Projeto ARCA<br>Orientação por QR</span><i class="pqc">© Paulo Gonçalves 2026</i></div></div>`).join('');
+ $('#printArea').innerHTML=items.map(i=>`<div class="pq"><b>${esc(i.lines[0])}</b><br>${qrSvg(i.url)}<br><small>${esc(i.lines.slice(1).join(' · '))}</small><br><small>Lê o QR com a app Orientação · NFC: encostar aqui</small>${pqApoios()}<div class="pqr"><img src="logo-arca.png?v=2" alt=""><span><b>ARCA d'Ajuda</b> · Projeto ARCA<br>Orientação por QR</span><i class="pqc">© Paulo Gonçalves 2026</i></div></div>`).join('');
  try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}
 }
 $('#btnPrintAll').onclick=()=>{const ps=S.points.filter(p=>p.state!=='arquivado'&&pointComplete(p));if(!ps.length){toast('Não há pontos com os dados completos.',true);return}printCards(ps.map(p=>({lines:pointCaption(p),url:pointUrl(p.id)})))};
@@ -15444,7 +15457,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.40';
+ let shown=false;const APP_V='1.41';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -15534,6 +15547,8 @@ function fitAds(){
  if(sp&&!sp.hidden){const fits=()=>{const g=$('#splashGo').getBoundingClientRect();return sp.scrollHeight<=sp.clientHeight&&g.top>=0},lg=$('#splashGo>img'),box=$('#adsSplash'),im=box&&!box.hidden&&box.querySelector('img');
   if(lg)lg.style.maxHeight='';
   /* o logo nunca mexe (ecrã todo); o banner ocupa a largura toda e só encolhe, sem distorcer, se não couber sem scroll */
+  sp.classList.remove('compact','compact2');
+  if(!im&&!fits()){sp.classList.add('compact');if(!fits())sp.classList.add('compact2')}
   if(im){const ad=im.closest('.ad'),cw=sp.clientWidth,hn=cw*(im.naturalHeight||1)/(im.naturalWidth||1),pc=Math.max(25,Math.min(100,Math.floor(220/hn*100)));ad.style.width=pc+'%';
    sp.classList.remove('compact','compact2');
    if(!fits()){fitAd(box,fits,pc);
@@ -15544,6 +15559,13 @@ function fitAds(){
 }
 function fitSoon(){requestAnimationFrame(()=>requestAnimationFrame(fitAds))}
 addEventListener('resize',fitSoon);addEventListener('orientationchange',fitSoon);
+function apoiosOf(){return adsData().filter(a=>a.local==='oficiais').sort(adCmp).slice(0,8)}
+function apoiosHtml(L){return L.map(a=>{const im=`<img alt="${esc(a.nome||'Apoio oficial')}" src="${esc(adSrc(a))}" onerror="this.parentNode.style.display='none'">`;return a.link?`<a class="apo" data-ad="${esc(a.id)}" href="${esc(a.link)}" target="_blank" rel="noopener">${im}</a>`:`<span class="apo">${im}</span>`}).join('')}
+function renderApoios(){
+ const L=apoiosOf();
+ ['apoiosSplash','apoiosParc','apoiosPoint'].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.hidden=!L.length;el.innerHTML=L.length?'<small>Apoios oficiais</small><div class="apr">'+apoiosHtml(L)+'</div>':''});
+ fitSoon();
+}
 function renderParc(){
  const el=$('#parcList');if(!el)return;
  const L=adsData().filter(a=>a.local==='parceiros').sort(adCmp);
@@ -15562,6 +15584,7 @@ function adSeen(root){
 }
 function renderAds(){
  try{renderParc()}catch(e){}
+ try{renderApoios()}catch(e){}
  const sb_=$('#adsSplash');if(sb_){const e=adsData().filter(a=>a.local==='entrada').sort(adCmp).slice(0,1);sb_.hidden=!e.length;sb_.innerHTML=e.map(adHtml).join('');adSeen(sb_)}
  barUpdate();fitSoon();
 }
@@ -15577,7 +15600,7 @@ function barUpdate(){
 }
 document.addEventListener('focusin',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))document.body.classList.add('kb')});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))document.body.classList.remove('kb')},150));
-document.addEventListener('click',e=>{const a=e.target.closest('a.ad[data-ad]');if(a&&LIVE)rpc('anuncio_evento',{p_id:a.dataset.ad,p_tipo:'clique'}).catch(()=>{})});
+document.addEventListener('click',e=>{const a=e.target.closest('a.ad[data-ad],a.apo[data-ad]');if(a&&LIVE)rpc('anuncio_evento',{p_id:a.dataset.ad,p_tipo:'clique'}).catch(()=>{})});
 function adsInList(){return []}
 
 /* --- mapa físico (utilizador) --- */
@@ -15661,7 +15684,7 @@ async function mapasPaint(){
 
 /* --- Admin: publicidade --- */
 async function adsAll(){if(LIVE)return (await sb('/rest/v1/anuncios?select=*&order=local.asc,ordem.asc',{user:true}))||[];S.demo=S.demo||{};return S.demo.ads||(S.demo.ads=DEMO_ADS0.map(x=>({...x})))}
-const AD_MED={parceiros:'Parceiros: logótipo ou banner com largura 1200 px (altura livre, ex.: 1200×400); aparece num cartão da página Parceiros',entrada:'Entrada: largura 1600 px (ocupa o ecrã todo) e altura 480 px (proporção 10:3, curta); fica junto ao rodapé',paginas:'Todas as páginas: largura 1280 px e altura 160 px (proporção 8:1); barra fixa de lado a lado por cima do menu; não aparece no Percurso'};
+const AD_MED={oficiais:'Apoios oficiais: logótipo pequeno, horizontal, fundo branco ou transparente, ex.: 600×200 px (proporção 3:1); aparecem todos com a mesma altura, até 8',parceiros:'Parceiros: logótipo ou banner com largura 1200 px (altura livre, ex.: 1200×400); aparece num cartão da página Parceiros',entrada:'Entrada: largura 1600 px (ocupa o ecrã todo) e altura 480 px (proporção 10:3, curta); fica junto ao rodapé',paginas:'Todas as páginas: largura 1280 px e altura 160 px (proporção 8:1); barra fixa de lado a lado por cima do menu; não aparece no Percurso'};
 const adMed=l=>'📐 '+(AD_MED[l]||AD_MED.paginas)+' · GIF animado até 900 KB · JPG/PNG até ~500 KB · a largura é sempre a máxima, a altura varia';
 const adExt=d=>/^data:image\/gif/.test(d||'')?'gif':'jpg';
 const adCT=d=>adExt(d)==='gif'?'image/gif':'image/jpeg';
@@ -15701,7 +15724,7 @@ async function admPub(){
  <button class="btn" id="btnAdNew" hidden>➕ Novo anúncio</button>
  <div id="adForm">
  <div class="banner" id="adEditInfo" hidden></div>
- <label for="adLocal">Onde aparece</label><select id="adLocal"><option value="entrada">Ecrã de entrada (ao abrir a app, junto ao rodapé)</option><option value="paginas">Todas as páginas (barra fixa por cima do menu; não aparece no Percurso)</option><option value="parceiros">Página «Parceiros» (um cartão por parceiro)</option></select>
+ <label for="adLocal">Onde aparece</label><select id="adLocal"><option value="entrada">Ecrã de entrada (ao abrir a app, junto ao rodapé)</option><option value="paginas">Todas as páginas (barra fixa por cima do menu; não aparece no Percurso)</option><option value="parceiros">Página «Parceiros» (um cartão por parceiro)</option><option value="oficiais">Apoios oficiais (logótipos pequenos: entrada, Parceiros, ponto e QR impresso)</option></select>
  <label for="adTipo">Tipo</label><select id="adTipo"><option value="arca">Informação ou prova da ARCA (etiqueta «ARCA»)</option><option value="publicidade">Publicidade (etiqueta «Publicidade»)</option></select>
  <label for="adNome">Título (prova, informação ou anunciante)</label><input id="adNome" maxlength="80" placeholder="ex.: Restaurante O Cantinho">
  <label for="adImg">Imagem (JPG, PNG ou GIF animado; nunca é cortada)</label><input type="file" id="adImg" accept="image/*"><small class="mut"><span id="adMed">${adMed('entrada')}</span></small>
@@ -15718,7 +15741,7 @@ async function admPub(){
    try{const d=f?await adPrep(f):null;await adsUpd(adEdit,{local:$('#adLocal').value,tipo:$('#adTipo').value,nome:$('#adNome').value.trim(),texto:($('#adTexto').value.trim()||null),link,ordem:Math.max(1,Math.min(99,+$('#adOrd').value||1)),inicio:ini||null,fim:fim||null},d);
     toast('Alterações guardadas.');adNewOpen=false;adEditSet(null);$('#adImg').value='';$('#adNome').value='';$('#adTexto').value='';$('#adLink').value='';$('#adIni').value='';$('#adFim').value='';$('#adOrd').value=1;adPaint()}catch(e){toast(e.net?'Sem internet.':errPt(e),true)}
    btn.disabled=false;return}
-  const btn=$('#btnAdAdd'),loc=$('#adLocal').value,cap={entrada:1,paginas:1}[loc]||50;
+  const btn=$('#btnAdAdd'),loc=$('#adLocal').value,cap={entrada:1,paginas:1,oficiais:8}[loc]||50;
   const doAdd=async(off)=>{btn.disabled=true;
    try{for(const x of off)await adsSet(x,{ativo:false});
     const d=await adPrep(f);await adsAdd({local:loc,tipo:$('#adTipo').value,nome:$('#adNome').value.trim(),texto:($('#adTexto').value.trim()||null),link,ordem:Math.max(1,Math.min(99,+$('#adOrd').value||1)),inicio:ini||null,fim:fim||null,ativo:true},d);
@@ -15739,7 +15762,7 @@ async function adPaint(){
  try{L=await adsAll()}catch(e){el.textContent='Não foi possível carregar.';return}
  adHas=L.length>0;if(!adHas)adNewOpen=false;adBusy=new Set(L.filter(x=>x.ativo&&(x.local==='entrada'||x.local==='paginas')).map(x=>x.local));adLocOpts();adFormVis();
  if(!L.length){el.textContent='Ainda não há anúncios.';return}
- el.className='';el.innerHTML='<ul class="list">'+L.map(a=>`<li style="align-items:flex-start;flex-wrap:wrap"><span style="flex:1 1 100%;cursor:pointer" data-ae="${a.id}" title="Tocar para editar"><img src="${esc(adSrc(a))}" alt="" style="width:100%;max-height:70px;object-fit:cover;border-radius:8px"></span><small class="mut" style="flex:1 1 100%">${adMed(a.local)} · toca na imagem para editar</small><span style="flex:1"><b>${esc(a.nome||'(sem nome)')}</b> <span class="badge ${a.ativo?'ativo':'arquivado'}">${a.ativo?'ligado':'desligado'}</span> <span class="badge">${a.tipo==='arca'?'ARCA':'Publicidade'}</span><br><small class="mut">${{entrada:'Ecrã de entrada',paginas:'Todas as páginas',inicio:'Página inicial',pontos:'Lista de pontos',ranking:'Ranking',parceiros:'Página Parceiros'}[a.local]} · ordem ${a.ordem}${a.inicio?' · de '+a.inicio:''}${a.fim?' · até '+a.fim:''}<br>👁️ ${a.vistas||0} vistas · 👆 ${a.cliques||0} toques</small></span><span><button class="btn sm" data-ae="${a.id}">Editar</button> <button class="btn sm sec" data-at2="${a.id}">${a.ativo?'Desligar':'Ligar'}</button> <button class="btn sm bad" data-ad2="${a.id}">Remover</button></span></li>`).join('')+'</ul>';
+ el.className='';el.innerHTML='<ul class="list">'+L.map(a=>`<li style="align-items:flex-start;flex-wrap:wrap"><span style="flex:1 1 100%;cursor:pointer" data-ae="${a.id}" title="Tocar para editar"><img src="${esc(adSrc(a))}" alt="" style="width:100%;max-height:70px;object-fit:cover;border-radius:8px"></span><small class="mut" style="flex:1 1 100%">${adMed(a.local)} · toca na imagem para editar</small><span style="flex:1"><b>${esc(a.nome||'(sem nome)')}</b> <span class="badge ${a.ativo?'ativo':'arquivado'}">${a.ativo?'ligado':'desligado'}</span> <span class="badge">${a.tipo==='arca'?'ARCA':'Publicidade'}</span><br><small class="mut">${{entrada:'Ecrã de entrada',paginas:'Todas as páginas',inicio:'Página inicial',pontos:'Lista de pontos',ranking:'Ranking',parceiros:'Página Parceiros',oficiais:'Apoios oficiais'}[a.local]} · ordem ${a.ordem}${a.inicio?' · de '+a.inicio:''}${a.fim?' · até '+a.fim:''}<br>👁️ ${a.vistas||0} vistas · 👆 ${a.cliques||0} toques</small></span><span><button class="btn sm" data-ae="${a.id}">Editar</button> <button class="btn sm sec" data-at2="${a.id}">${a.ativo?'Desligar':'Ligar'}</button> <button class="btn sm bad" data-ad2="${a.id}">Remover</button></span></li>`).join('')+'</ul>';
  const re=fn=>async()=>{try{await fn();adPaint()}catch(e){toast(errPt(e),true)}};
  el.querySelectorAll('[data-ae]').forEach(x=>x.onclick=()=>{const a=L.find(y=>String(y.id)===x.dataset.ae);if(a)adEditSet(a)});
  el.querySelectorAll('[data-at2]').forEach(x=>x.onclick=re(()=>{const a=L.find(y=>String(y.id)===x.dataset.at2);return adsSet(a,{ativo:!a.ativo})}));
