@@ -396,7 +396,7 @@ body.onhome .hdrtema{display:inline-flex}
     </div>
     <div class="polwrap"><button class="btn sec polbtn" data-go="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Política de privacidade</button></div>
     <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda</p>
-    <p class="autor" style="margin-top:.1rem">v0.99.21 · última atualização: 13/12/2026</p>
+    <p class="autor" style="margin-top:.1rem">v0.99.22 · última atualização: 13/12/2026</p>
   </section>
 
   <section class="view" id="v-res"><div id="resBox"></div></section>
@@ -13907,14 +13907,13 @@ function pointFormHtml(p){
  <p class="mut">${n?`O ID e o QR são gerados ao guardar, quando o nome, o local, o concelho, a freguesia e o GPS estiverem preenchidos: <b>P${String(S.nextPoint).padStart(2,'0')}</b>. O ID nunca muda e nunca é reutilizado.`:`ID <b>${p.id}</b> (fixo, é o que está no QR). Mudar o nome ou a freguesia não altera o QR, mas convém imprimir a etiqueta de novo. Se o ponto mudar mesmo de sítio, arquiva-o e cria outro.`}</p>
  <label for="edName">Nome do local</label><input type="text" id="edName" maxlength="60" value="${esc(v.name)}" placeholder="ex.: Miradouro do Sol">
  <label for="edLocal">Local (onde está o ponto, escrito por ti)</label><input type="text" id="edLocal" maxlength="100" value="${esc(v.local||'')}" placeholder="ex.: junto ao marco, à porta da capela">
+ <div class="card" style="background:var(--soft,#eef3fb);margin:.6rem 0"><b>📍 Localização GPS</b><div class="mut" id="gpsSt" role="status" style="margin:.3rem 0">${n?'⏳ A obter a posição GPS deste local…':''}</div><button class="btn sec sm" id="btnGps">📍 Atualizar com a minha posição</button></div>
  <label for="edConc">Concelho</label><input type="text" id="edConc" list="dlConc" maxlength="40" value="${esc(v.concelho)}" autocomplete="off" placeholder="escreve ou escolhe">
  <datalist id="dlConc">${opt(concList())}</datalist>
  <label for="edFreg">Freguesia</label><input type="text" id="edFreg" list="dlFreg" maxlength="50" value="${esc(v.freguesia)}" autocomplete="off" placeholder="escreve ou escolhe uma já usada">
  <datalist id="dlFreg">${opt(distinct('freguesia'))}</datalist>
- <div class="row2"><div><label for="edLat">Latitude</label><input type="text" id="edLat" inputmode="decimal" value="${v.lat}"></div><div><label for="edLng">Longitude</label><input type="text" id="edLng" inputmode="decimal" value="${v.lng}"></div><div><label for="edAlt">Altitude (m)</label><input type="text" id="edAlt" inputmode="decimal" value="${v.alt}"></div></div>
+ <div class="row2"><div><label for="edLat">Latitude</label><input type="text" id="edLat" inputmode="decimal" value="${v.lat}" placeholder="${n?'a obter…':''}"></div><div><label for="edLng">Longitude</label><input type="text" id="edLng" inputmode="decimal" value="${v.lng}" placeholder="${n?'a obter…':''}"></div><div><label for="edAlt">Altitude (m)</label><input type="text" id="edAlt" inputmode="decimal" value="${v.alt}"></div></div>
  <p class="mut"><small>A latitude, a longitude e a altitude definem a distância, o desnível e o nível de dificuldade dos percursos. No próprio local, a app preenche-as sozinha com o GPS do telemóvel; só as escreves à mão se alguém te passar os dados e não estiveres lá.</small></p>
- <button class="btn sec sm" id="btnGps">📍 Atualizar com a minha posição</button>
- <div class="mut" id="gpsSt" role="status" style="margin:.3rem 0"></div>
  <label for="edNfc">Código do cartão ou selo NFC (opcional)</label><input type="text" id="edNfc" maxlength="40" value="${esc(v.nfc)}" placeholder="ex.: 04A3B2C1D2E380" autocapitalize="characters" autocomplete="off">
  ${n?'':`<label for="edState">Estado</label><select id="edState">${['ativo','manutencao','arquivado'].map(s=>`<option value="${s}" ${v.state===s?'selected':''}>${ST_LBL[s]}</option>`).join('')}</select>`}
  <label for="edPt">Texto (PT)</label><textarea id="edPt">${esc(v.content.pt.text)}</textarea>
@@ -13950,6 +13949,19 @@ function renderAdmForm(){
  $('#btnCancelPt').onclick=()=>{adding=false;editId=null;warnSeen='';renderAdmForm()};
  $('#btnSavePt').onclick=savePointForm;
  const gpsSt=m=>{const e=$('#gpsSt');if(e)e.innerHTML=m};
+ const revGeo=async(la,lo)=>{
+  try{
+   const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),8000);
+   const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=16&accept-language=pt&lat=${la}&lon=${lo}`,{signal:ctl.signal});clearTimeout(to);
+   if(!r.ok)return;const j=await r.json(),ad=j.address||{};
+   const conc=ad.municipality||ad.county||ad.city||ad.town||'';
+   const freg=ad.suburb||ad.village||ad.neighbourhood||ad.city_district||ad.quarter||'';
+   const c=$('#edConc'),f=$('#edFreg');let did=[];
+   if(c&&!c.value.trim()&&conc){c.value=conc.replace(/^(Município|Concelho) d[eao]s? /i,'');did.push('concelho')}
+   if(f&&!f.value.trim()&&freg){f.value=freg.replace(/^Freguesia d[eao]s? /i,'');did.push('freguesia')}
+   if(did.length){const e=$('#gpsSt');if(e)e.innerHTML+='<br>📌 '+did.join(' e ')+' sugerido(s) pelo mapa: confirma.'}
+  }catch(e){}
+ };
  const fillGps=auto=>{
   if(!navigator.geolocation){gpsSt('⚠️ Sem GPS neste dispositivo: escreve as coordenadas à mão.');if(!auto)toast('Sem GPS neste dispositivo.',true);return}
   gpsSt('⏳ A obter a posição GPS deste local… (ao ar livre é mais rápido)');
@@ -13958,6 +13970,7 @@ function renderAdmForm(){
    $('#edLat').value=pos.coords.latitude.toFixed(6);$('#edLng').value=pos.coords.longitude.toFixed(6);
    if(pos.coords.altitude!=null)$('#edAlt').value=Math.round(pos.coords.altitude);
    const ac=Math.round(pos.coords.accuracy||0);
+   revGeo(pos.coords.latitude,pos.coords.longitude);
    const noAlt=pos.coords.altitude==null?' A altitude não veio do GPS: confirma-a no campo Altitude.':'';
    gpsSt(ac>25?`⚠️ Preenchido com a tua posição, mas com pouca precisão (±${ac} m). Espera uns segundos ao ar livre e carrega em «Atualizar».${noAlt}`:`✅ Preenchido com a tua posição atual (±${ac} m). Só mudes se não estiveres no local.${noAlt}`);
   },err=>{
@@ -15230,7 +15243,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='0.99.21';
+ let shown=false;const APP_V='0.99.22';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
