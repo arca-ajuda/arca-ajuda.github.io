@@ -510,17 +510,25 @@ nav.tabs button{min-width:0}
 #sosModal .sosWarn{font-size:.88rem;line-height:1.4;margin:.4rem 0}
 #sosModal .big{font-size:1.4rem;padding:.7rem;margin:.5rem 0}
 
-/* apoios oficiais */
+/* apoios oficiais: uma só linha, sem fundo */
 .apoios{margin:.6rem 0;text-align:center}.apoios[hidden]{display:none}
 .apoios>small{display:block;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#5b6f85);margin-bottom:.3rem}
-.apoios .apr{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.4rem .7rem}
-.apoios .apo{display:inline-flex;align-items:center;justify-content:center;background:#fff;border-radius:8px;padding:.2rem .45rem;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.apoios .apo img{height:2rem;width:auto;max-width:6rem;object-fit:contain;display:block}
-#splash .apoios{margin:.5rem 0 0;padding:0 1rem}#splash .apoios .apo img{height:1.7rem}
-@media (max-height:700px){#splash .apoios>small{display:none}#splash .apoios .apo img{height:1.4rem}}
-#printArea:not(.res) .pq .pqa{display:flex;align-items:center;justify-content:center;gap:.15cm;width:100%;margin:.1cm 0;height:.8cm}
-#printArea:not(.res) .pq .pqa img{height:.7cm;object-fit:contain;flex:none}
+.apoios .apr{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:.3rem clamp(.4rem,2.6vw,1.1rem);width:100%;padding:0 .6rem;box-sizing:border-box}
+.apoios .apo{display:block;min-width:0;flex:1 1 0}
+.apoios .apo img{display:block;width:100%;height:auto;max-height:2.4rem;object-fit:contain}
+#splash .apoios{margin:.5rem 0 0;padding:0 1rem}#splash .apoios .apo img{max-height:2rem}
+@media (prefers-color-scheme:dark){:root:not([data-tema=light]) .apoios .apr{background:#fff;border-radius:8px;padding:.35rem .5rem;box-sizing:border-box}}
+html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35rem .5rem;box-sizing:border-box}
+#printArea:not(.res) .pq .pqa{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:.12cm .45cm;width:100%;margin:0;padding:.12cm .3cm;border-top:1px solid #999;border-bottom:1px solid #999;box-sizing:border-box}
+#printArea:not(.res) .pq .pqa img{min-width:0;height:auto;max-height:.6cm;object-fit:contain;flex:1 1 0;filter:grayscale(1) contrast(1.35) brightness(.8)}
 @media print{.apoios{display:none}}
+
+.apoios .apo{cursor:zoom-in}
+#apoLink[hidden]{display:none!important}
+.apoios .apo img{filter:grayscale(1) contrast(1.3) brightness(.85)}
+#printArea:not(.res) .pq svg{width:5.4cm!important;height:5.4cm!important;flex:none;display:block;margin:0 auto}
+#printArea:not(.res) .pq>br{display:none}
+#printArea:not(.res) .pq>small{display:block;text-align:center;line-height:1.25}
 </style>
 </head>
 <body>
@@ -639,7 +647,7 @@ nav.tabs button{min-width:0}
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.41</b> · 13/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.42</b> · 13/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -655,6 +663,7 @@ nav.tabs button{min-width:0}
 </nav>
 
 
+<div class="modal" id="apoBox" style="z-index:10000"><div class="box" style="text-align:center;width:min(100%,34rem)"><div style="background:#fff;border-radius:12px;padding:1rem"><img id="apoImg" alt="" style="max-width:100%;max-height:60vh;width:auto;height:auto"></div><h3 id="apoNome" style="margin:.7rem 0 .3rem"></h3><div><a class="btn" id="apoLink" target="_blank" rel="noopener" hidden>Abrir site ↗</a> <button class="btn sec" id="apoClose">Fechar</button></div></div></div>
 <div class="modal" id="scanModal"><div class="box">
   <h3>Ler QR</h3>
   <video id="scanVideo" playsinline muted></video>
@@ -13891,9 +13900,10 @@ $('#btnQrShare').onclick=async()=>{
 $('#btnQrMail').onclick=()=>{location.href='mailto:?subject='+encodeURIComponent('QR: '+qrCur.title)+'&body='+encodeURIComponent(qrCur.lines.join('\n')+'\n\n'+qrCur.url+'\n\n(Para imprimir, abre este endereço na app Orientação QR, Admin, Pontos, QR.)')};
 $('#btnQrWa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(qrCur.lines.join('\n')+'\n'+qrCur.url),'_blank','noopener')};
 $('#btnQrPrint').onclick=()=>printCards([{lines:qrCur.lines,url:qrCur.url}]);
-function pqApoios(){const L=apoiosOf();return L.length?'<div class="pqa">'+L.map(a=>`<img alt="" style="width:min(1.7cm,calc(${(100/L.length).toFixed(1)}% - .15cm))" src="${esc(adSrc(a))}">`).join('')+'</div>':''}
+function pqApoios(){const L=apoiosOf();return L.length?'<div class="pqa">'+L.map(a=>`<img alt="" src="${esc(adSrc(a))}">`).join('')+'</div>':''}
 function printCards(items){
- $('#printArea').innerHTML=items.map(i=>`<div class="pq"><b>${esc(i.lines[0])}</b><br>${qrSvg(i.url)}<br><small>${esc(i.lines.slice(1).join(' · '))}</small><br><small>Lê o QR com a app Orientação · NFC: encostar aqui</small>${pqApoios()}<div class="pqr"><img src="logo-arca.png?v=2" alt=""><span><b>ARCA d'Ajuda</b> · Projeto ARCA<br>Orientação por QR</span><i class="pqc">© Paulo Gonçalves 2026</i></div></div>`).join('');
+ $('#printArea').innerHTML=items.map(i=>`<div class="pq"><b>${esc(i.lines[0])}</b><br>${qrSvg(i.url)}<br><small>${esc(i.lines.slice(1).join(' · '))}</small><br><small>Lê o QR com a app Orientação · NFC: encostar aqui</small><div class="pqr"><img src="logo-arca.png?v=2" alt=""><span><b>ARCA d'Ajuda</b> · Projeto ARCA<br>Orientação por QR</span><i class="pqc">© Paulo Gonçalves 2026</i></div>${pqApoios()}</div>`).join('');
+ apoFit($('#printArea'));
  try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}
 }
 $('#btnPrintAll').onclick=()=>{const ps=S.points.filter(p=>p.state!=='arquivado'&&pointComplete(p));if(!ps.length){toast('Não há pontos com os dados completos.',true);return}printCards(ps.map(p=>({lines:pointCaption(p),url:pointUrl(p.id)})))};
@@ -15457,7 +15467,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.41';
+ let shown=false;const APP_V='1.42';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -15561,9 +15571,11 @@ function fitSoon(){requestAnimationFrame(()=>requestAnimationFrame(fitAds))}
 addEventListener('resize',fitSoon);addEventListener('orientationchange',fitSoon);
 function apoiosOf(){return adsData().filter(a=>a.local==='oficiais').sort(adCmp).slice(0,8)}
 function apoiosHtml(L){return L.map(a=>{const im=`<img alt="${esc(a.nome||'Apoio oficial')}" src="${esc(adSrc(a))}" onerror="this.parentNode.style.display='none'">`;return a.link?`<a class="apo" data-ad="${esc(a.id)}" href="${esc(a.link)}" target="_blank" rel="noopener">${im}</a>`:`<span class="apo">${im}</span>`}).join('')}
+function apoFit(root){root.querySelectorAll('.apr .apo,.pqa>img').forEach(el=>{const im=el.tagName==='IMG'?el:el.querySelector('img');if(!im)return;const f=()=>{if(im.naturalWidth&&im.naturalHeight)el.style.flexGrow=(im.naturalWidth/im.naturalHeight).toFixed(2)};if(im.complete)f();else im.addEventListener('load',f)})}
 function renderApoios(){
  const L=apoiosOf();
  ['apoiosSplash','apoiosParc','apoiosPoint'].forEach(id=>{const el=document.getElementById(id);if(!el)return;el.hidden=!L.length;el.innerHTML=L.length?'<small>Apoios oficiais</small><div class="apr">'+apoiosHtml(L)+'</div>':''});
+  ['apoiosSplash','apoiosParc','apoiosPoint'].forEach(id=>{const el=document.getElementById(id);if(el)apoFit(el)});
  fitSoon();
 }
 function renderParc(){
@@ -15600,7 +15612,7 @@ function barUpdate(){
 }
 document.addEventListener('focusin',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))document.body.classList.add('kb')});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))document.body.classList.remove('kb')},150));
-document.addEventListener('click',e=>{const a=e.target.closest('a.ad[data-ad],a.apo[data-ad]');if(a&&LIVE)rpc('anuncio_evento',{p_id:a.dataset.ad,p_tipo:'clique'}).catch(()=>{})});
+document.addEventListener('click',e=>{const a=e.target.closest('a.ad[data-ad],#apoLink[data-ad]');if(a&&LIVE)rpc('anuncio_evento',{p_id:a.dataset.ad,p_tipo:'clique'}).catch(()=>{})});
 function adsInList(){return []}
 
 /* --- mapa físico (utilizador) --- */
@@ -15778,6 +15790,13 @@ autoWarn();
  const skip=(navigator.webdriver&&!/[?&]splash\b/.test(location.search))||location.hash.length>1||sessionStorage.getItem('splashOk');
  if(skip)return;sp.hidden=false;
  const go_=document.getElementById('splashGo'),enter=()=>{sp.hidden=true;try{sessionStorage.setItem('splashOk','1')}catch(e){}};go_.onclick=e=>{if(e.target.closest('.ad'))return;enter()};go_.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enter()}};})();
+
+document.addEventListener('click',e=>{const o=e.target.closest('.apoios .apo');if(!o)return;e.preventDefault();const im=o.querySelector('img');if(!im)return;
+ $('#apoImg').src=im.currentSrc||im.src;$('#apoNome').textContent=im.alt||'';
+ const l=$('#apoLink');if(o.tagName==='A'){l.href=o.href;l.dataset.ad=o.dataset.ad;l.hidden=false}else{l.hidden=true;l.removeAttribute('href')}
+ $('#apoBox').classList.add('open')});
+document.addEventListener('click',e=>{if(e.target.id==='apoBox'||e.target.id==='apoClose')$('#apoBox').classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#apoBox').classList.remove('open')});
 
 </script>
 </body>
