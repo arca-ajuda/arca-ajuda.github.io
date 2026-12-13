@@ -404,8 +404,8 @@ body.onhome main{padding-top:.5rem}
 @media (min-width:700px) and (min-height:700px){#v-home .grid.big{grid-template-columns:1fr 1fr}}
 .ad img{max-height:84px}
 @media (min-width:700px){.ad img{max-height:72px}}
-#splashGo .ad img{width:auto;max-width:100%;padding:0;background:none;border-radius:0;max-height:220px}
-#pointsList li.adli .ad img{max-height:120px}
+#splashGo .ad img{width:auto;max-width:100%;padding:0;background:none;border-radius:0;max-height:150px}
+#pointsList li.adli .ad img{max-height:90px}
 .sosWarn{margin:.2rem 0 .6rem;padding:.55rem .7rem;border-radius:10px;background:#fff7ed;border:1px solid #fdba74;color:#7c2d12;font-size:.88rem;line-height:1.35}
 
 #splashGo{text-align:center}
@@ -428,6 +428,8 @@ body.onhome main{padding-top:.5rem}
  .grid.mini3{gap:.8rem;margin-top:.8rem}.grid.mini3 .tile{padding:1.05rem .8rem}.grid.mini3 .tile b{font-size:1rem}.grid.mini3 .tile span{font-size:.82rem}
  #v-home .regcta{padding:.8rem 1rem!important}#v-home .ads{margin:.1rem 0 .8rem}#v-home .polwrap{margin:.8rem 0 .2rem}
 }
+
+body:has(#v-home.on){padding-bottom:calc(var(--navh,4.6rem) + 2px)!important}
 </style>
 </head>
 <body>
@@ -460,7 +462,7 @@ body.onhome main{padding-top:.5rem}
       <button class="tile" id="btnRepHome"><b>⚠️ Reportar</b><span>Ponto com problema</span></button>
     </div>
     <div class="polwrap"><button class="btn sec polbtn" data-go="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Política de privacidade</button></div>
-    <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.100.11 · última atualização: 13/12/2026</p>
+    <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v1.13 · última atualização: 13/12/2026</p>
   </section>
 
   <section class="view" id="v-mapa">
@@ -640,7 +642,7 @@ body.onhome main{padding-top:.5rem}
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
 <div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=2" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=22" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" hidden><div id="splashGo" role="button" tabindex="0" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div id="adsSplash" class="ads" hidden></div><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></div><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.100.11 · atualizada em 13/12/2026</p></div>
+<div id="splash" hidden><div id="splashGo" role="button" tabindex="0" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div id="adsSplash" class="ads" hidden></div><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></div><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v1.13 · atualizada em 13/12/2026</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
@@ -15351,7 +15353,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='0.100.11';
+ let shown=false;const APP_V='1.13';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -15431,9 +15433,9 @@ function fitAd(box,fits,cap){const im=box&&!box.hidden&&box.querySelector('img')
  set(lo)}
 function fitAds(){
  const h=$('#v-home'),sp=$('#splash');
- if(h&&h.classList.contains('on'))fitAd($('#adsHome'),()=>document.documentElement.scrollHeight<=innerHeight);
+ if(h&&h.classList.contains('on')){const nv=document.querySelector('nav.tabs'),nh=nv?nv.offsetHeight:72;document.body.style.setProperty('--navh',nh+'px');fitAd($('#adsHome'),()=>h.getBoundingClientRect().bottom<=innerHeight-nh-6)}
  if(sp&&!sp.hidden){const fits=()=>{const g=$('#splashGo').getBoundingClientRect();return sp.scrollHeight<=sp.clientHeight&&g.bottom<=sp.clientHeight-50&&g.top>=6},lg=$('#splashGo>img');
-  if(lg)lg.style.maxHeight='';fitAd($('#adsSplash'),fits);
+  if(lg)lg.style.maxHeight='';fitAd($('#adsSplash'),fits,150);
   if(lg&&$('#adsSplash')&&!$('#adsSplash').hidden&&!fits()){let hh=Math.round(lg.getBoundingClientRect().height);for(;hh>90&&!fits();hh-=8)lg.style.maxHeight=hh+'px'}}
 }
 function fitSoon(){requestAnimationFrame(()=>requestAnimationFrame(fitAds))}
