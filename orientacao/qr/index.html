@@ -437,6 +437,8 @@ body:has(#v-home.on){padding-bottom:calc(var(--navh,4.6rem) + 2px)!important}
 #splashGo>span::after{content:' →';font-weight:700}
 #splashGo>span:active{transform:scale(.98)}
 #splashGo .ads{margin:.5rem 0 0}
+
+#splash.compact #splashGo .intro p:nth-child(3){display:none}
 </style>
 </head>
 <body>
@@ -553,7 +555,7 @@ body:has(#v-home.on){padding-bottom:calc(var(--navh,4.6rem) + 2px)!important}
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.18</b> · 13/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.20</b> · 13/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -650,7 +652,7 @@ body:has(#v-home.on){padding-bottom:calc(var(--navh,4.6rem) + 2px)!important}
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
 <div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=2" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=22" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" hidden><div id="splashGo" role="button" tabindex="0" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span><div id="adsSplash" class="ads" hidden></div></div><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v1.13 · atualizada em 13/12/2026</p></div>
+<div id="splash" hidden><div id="splashGo" role="button" tabindex="0" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span><div id="adsSplash" class="ads" hidden></div></div><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v1.0 · atualizada em 13/12/2026</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
@@ -15363,7 +15365,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.18';
+ let shown=false;const APP_V='1.20';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -15447,10 +15449,12 @@ function fitAds(){
  if(h&&h.classList.contains('on')){const nv=document.querySelector('nav.tabs'),nh=nv?nv.offsetHeight:72;document.body.style.setProperty('--navh',nh+'px');fitAd($('#adsHome'),()=>h.getBoundingClientRect().bottom<=innerHeight-nh-6)}
  if(sp&&!sp.hidden){const fits=()=>{const g=$('#splashGo').getBoundingClientRect();return sp.scrollHeight<=sp.clientHeight&&g.bottom<=sp.clientHeight-50&&g.top>=6},lg=$('#splashGo>img'),box=$('#adsSplash'),im=box&&!box.hidden&&box.querySelector('img');
   if(lg)lg.style.maxHeight='';
-  /* prioridade: banner de lado a lado (até 200 px de altura); encolhe primeiro o logo (mín. 80 px) e só depois o banner */
+  /* o logo nunca mexe (ecrã todo); o banner ocupa a largura toda e só encolhe, sem distorcer, se não couber sem scroll */
   if(im){const ad=im.closest('.ad'),cw=sp.clientWidth,hn=cw*(im.naturalHeight||1)/(im.naturalWidth||1),pc=Math.max(25,Math.min(100,Math.floor(220/hn*100)));ad.style.width=pc+'%';
-   if(!fits()&&lg){let hh=Math.round(lg.getBoundingClientRect().height);for(;hh>130&&!fits();hh-=8)lg.style.maxHeight=hh+'px'}
-   if(!fits())fitAd(box,fits,pc)}}
+   sp.classList.remove('compact');
+   if(!fits()){fitAd(box,fits,pc);
+    /* ecrã curto: se o banner ficou muito estreito, esconde o 3.º parágrafo do texto para dar espaço (o logo não mexe) */
+    if(parseFloat(ad.style.width)<70){sp.classList.add('compact');ad.style.width=pc+'%';if(!fits())fitAd(box,fits,pc)}}}}
 }
 function fitSoon(){requestAnimationFrame(()=>requestAnimationFrame(fitAds))}
 addEventListener('resize',fitSoon);addEventListener('orientationchange',fitSoon);
