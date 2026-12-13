@@ -389,7 +389,7 @@ body.onhome .hdrtema{display:inline-flex}
 .ads[hidden]{display:none}
 .ad{position:relative;display:block;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--card);width:fit-content;max-width:100%;margin:0 auto}
 .ad img{display:block;width:auto;height:auto;max-width:100%;max-height:84px}
-.ad .adtag{position:absolute;right:4px;top:3px;font-size:.58rem;line-height:1;padding:2px 5px;border-radius:5px;background:rgba(0,0,0,.55);color:#fff;letter-spacing:.03em;text-transform:uppercase}
+.ad .adtag{display:block;text-align:right;font-size:.55rem;line-height:1;padding:2px 6px 3px;background:var(--card);color:var(--mut,#64748b);letter-spacing:.04em;text-transform:uppercase}
 @media (max-height:760px){.ads .ad:nth-child(n+2){display:none}}
 .ads.inlist{margin:.6rem 0}
 .mapaOk{border-left:4px solid #15803d}
@@ -460,7 +460,7 @@ body.onhome main{padding-top:.5rem}
       <button class="tile" id="btnRepHome"><b>⚠️ Reportar</b><span>Ponto com problema</span></button>
     </div>
     <div class="polwrap"><button class="btn sec polbtn" data-go="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Política de privacidade</button></div>
-    <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.100.10 · última atualização: 13/12/2026</p>
+    <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.100.11 · última atualização: 13/12/2026</p>
   </section>
 
   <section class="view" id="v-mapa">
@@ -640,7 +640,7 @@ body.onhome main{padding-top:.5rem}
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
 <div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=2" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=22" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" hidden><div id="splashGo" role="button" tabindex="0" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div id="adsSplash" class="ads" hidden></div><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></div><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.100.10 · atualizada em 13/12/2026</p></div>
+<div id="splash" hidden><div id="splashGo" role="button" tabindex="0" aria-label="Entrar na app"><img src="logo-home.png?v=22" alt="Projeto ARCA · Orientação por QR"><div id="adsSplash" class="ads" hidden></div><div class="intro"><p class="t1">Descobre o Funchal, supera desafios e vive novas aventuras!</p><p>Caminha, corre, explora novos percursos e encontra pontos de controlo QR espalhados pelo Funchal, numa experiência que alia o desporto, a natureza e a tecnologia.</p><p>Uma iniciativa da <strong>ARCA d’Ajuda</strong> que promove a <strong>atividade física</strong>, a saúde, o bem-estar e o convívio, incentivando estilos de vida ativos e saudáveis, num desafio acessível a todas as idades.</p><p class="t2">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><span>Entrar</span></div><p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v0.100.11 · atualizada em 13/12/2026</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
@@ -15351,7 +15351,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='0.100.10';
+ let shown=false;const APP_V='0.100.11';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -15439,7 +15439,7 @@ function fitAds(){
 function fitSoon(){requestAnimationFrame(()=>requestAnimationFrame(fitAds))}
 addEventListener('resize',fitSoon);addEventListener('orientationchange',fitSoon);
 function adHtml(a){
- const img=`<img loading="lazy" alt="${esc(a.nome||'Publicidade')}" src="${esc(adSrc(a))}" onload="fitSoon()" onerror="this.closest('.ad').style.display='none'"><span class="adtag">${a.tipo==='arca'?'ARCA':'Publicidade'}</span>`;
+ const img=`<img loading="lazy" alt="${esc(a.nome||'Publicidade')}" src="${esc(adSrc(a))}" onload="fitSoon()" onerror="this.closest('.ad').style.display='none'">${a.tipo==='arca'?'':'<span class="adtag">Publicidade</span>'}`;
  return a.link?`<a class="ad" data-ad="${esc(a.id)}" href="${esc(a.link)}" target="_blank" rel="noopener sponsored">${img}</a>`:`<div class="ad" data-ad="${esc(a.id)}">${img}</div>`;
 }
 function adSeen(root){
