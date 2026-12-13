@@ -462,7 +462,7 @@ body:has(#v-home.on){padding-bottom:calc(var(--navh,4.6rem) + 2px)!important}
       <button class="tile" id="btnRepHome"><b>⚠️ Reportar</b><span>Ponto com problema</span></button>
     </div>
     <div class="polwrap"><button class="btn sec polbtn" data-go="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Política de privacidade</button></div>
-    <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v1.13 · última atualização: 13/12/2026</p>
+    <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda · v1.0 · última atualização: 13/12/2026</p>
   </section>
 
   <section class="view" id="v-mapa">
@@ -546,6 +546,7 @@ body:has(#v-home.on){padding-bottom:calc(var(--navh,4.6rem) + 2px)!important}
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.14</b> · 13/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15351,9 +15352,11 @@ function route(){
 }
 window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
+/* versão detalhada: só no Admin (público vê apenas a versão da app, ex. 1.0) */
+try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.13';
+ let shown=false;const APP_V='1.14';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -15362,7 +15365,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
   const notas=(j&&j.notas)||[],v=(j&&j.v)||'',dt=(j&&j.data)||'';
   const bar=document.createElement('div');bar.id='updBar';
   bar.style.cssText='position:fixed;left:10px;right:10px;bottom:76px;z-index:9999;background:#0b3a7a;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:15px;line-height:1.35';
-  bar.innerHTML='<b>🔄 Nova versão'+(v?' '+v:'')+' disponível</b>'+(dt?'<div style="opacity:.8;font-size:13px">Atualização de '+dt+'</div>':'')+(notas.length?'<ul style="margin:6px 0 0 18px;padding:0">'+notas.map(n=>'<li>'+n+'</li>').join('')+'</ul>':'')+'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="updGo" style="flex:1">Atualizar agora</button><button class="btn sec" id="updLater">Depois</button></div>';
+  bar.innerHTML='<b>🔄 Nova versão disponível</b>'+(dt?'<div style="opacity:.8;font-size:13px">Atualização de '+dt+'</div>':'')+(notas.length?'<ul style="margin:6px 0 0 18px;padding:0">'+notas.map(n=>'<li>'+n+'</li>').join('')+'</ul>':'')+'<div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="updGo" style="flex:1">Atualizar agora</button><button class="btn sec" id="updLater">Depois</button></div>';
   document.body.appendChild(bar);
   $('#updGo').onclick=()=>{try{localStorage.setItem('updClick',JSON.stringify({v:v,t:Date.now()}))}catch(e){}hardReload()};
   $('#updLater').onclick=()=>{try{localStorage.setItem('updLater',JSON.stringify({v:v,t:Date.now()}))}catch(e){}bar.remove();shown=false};
