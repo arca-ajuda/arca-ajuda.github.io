@@ -618,7 +618,7 @@ nav.tabs button{min-width:0}
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.38</b> · 13/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.39</b> · 13/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15431,7 +15431,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.38';
+ let shown=false;const APP_V='1.39';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -15662,6 +15662,8 @@ async function adsAdd(o,dataUrl){
  await loadAds();
 }
 let adEdit=null,adNewOpen=false,adHas=false;
+let adBusy=new Set();
+function adLocOpts(){const s=$('#adLocal');if(!s)return;const cur=adEdit?adEdit.local:null;[...s.options].forEach(o=>{const hide=adBusy.has(o.value)&&o.value!==cur;o.hidden=hide;o.disabled=hide});if(s.selectedOptions[0]&&s.selectedOptions[0].disabled){const f=[...s.options].find(o=>!o.disabled);if(f){s.value=f.value;const e=$('#adMed');if(e)e.textContent=adMed(s.value)}}}
 function adFormVis(){const f=$('#adForm');if(!f)return;f.hidden=adHas&&!adEdit&&!adNewOpen;const n=$('#btnAdNew');if(n)n.hidden=!f.hidden}
 async function adsUpd(a,patch,dataUrl){
  if(LIVE){let name=null;
@@ -15672,7 +15674,7 @@ async function adsUpd(a,patch,dataUrl){
  await loadAds();
 }
 function adEditSet(a){
- adEdit=a;const on=!!a;if(on)adNewOpen=false;adFormVis();
+ adEdit=a;const on=!!a;if(on)adNewOpen=false;adFormVis();adLocOpts();
  if(a){$('#adLocal').value=a.local;{const e=$('#adMed');if(e)e.textContent=adMed(a.local)}$('#adTipo').value=a.tipo||'publicidade';$('#adNome').value=a.nome||'';$('#adTexto').value=a.texto||'';$('#adLink').value=a.link||'';$('#adOrd').value=a.ordem||1;$('#adIni').value=a.inicio||'';$('#adFim').value=a.fim||'';$('#adImg').value=''}
  $('#adEditInfo').hidden=!on;if(on)$('#adEditInfo').innerHTML='✏️ A editar: <b>'+esc(a.nome||'(sem nome)')+'</b>. Só escolhas uma imagem nova se a quiseres trocar.';
  $('#btnAdCancel').hidden=!on;$('#btnAdAdd').textContent=on?'💾 Guardar alterações':'➕ Colocar anúncio';
@@ -15722,7 +15724,7 @@ $('#btnAdCancel').onclick=()=>{adNewOpen=false;adEditSet(null);adFormVis();$('#a
 async function adPaint(){
  const el=$('#adList');if(!el)return;let L;
  try{L=await adsAll()}catch(e){el.textContent='Não foi possível carregar.';return}
- adHas=L.length>0;if(!adHas)adNewOpen=false;adFormVis();
+ adHas=L.length>0;if(!adHas)adNewOpen=false;adBusy=new Set(L.filter(x=>x.ativo&&(x.local==='entrada'||x.local==='paginas')).map(x=>x.local));adLocOpts();adFormVis();
  if(!L.length){el.textContent='Ainda não há anúncios.';return}
  el.className='';el.innerHTML='<ul class="list">'+L.map(a=>`<li style="align-items:flex-start;flex-wrap:wrap"><span style="flex:1 1 100%;cursor:pointer" data-ae="${a.id}" title="Tocar para editar"><img src="${esc(adSrc(a))}" alt="" style="width:100%;max-height:70px;object-fit:cover;border-radius:8px"></span><small class="mut" style="flex:1 1 100%">${adMed(a.local)} · toca na imagem para editar</small><span style="flex:1"><b>${esc(a.nome||'(sem nome)')}</b> <span class="badge ${a.ativo?'ativo':'arquivado'}">${a.ativo?'ligado':'desligado'}</span> <span class="badge">${a.tipo==='arca'?'ARCA':'Publicidade'}</span><br><small class="mut">${{entrada:'Ecrã de entrada',paginas:'Todas as páginas',inicio:'Página inicial',pontos:'Lista de pontos',ranking:'Ranking',parceiros:'Página Parceiros'}[a.local]} · ordem ${a.ordem}${a.inicio?' · de '+a.inicio:''}${a.fim?' · até '+a.fim:''}<br>👁️ ${a.vistas||0} vistas · 👆 ${a.cliques||0} toques</small></span><span><button class="btn sm" data-ae="${a.id}">Editar</button> <button class="btn sm sec" data-at2="${a.id}">${a.ativo?'Desligar':'Ligar'}</button> <button class="btn sm bad" data-ad2="${a.id}">Remover</button></span></li>`).join('')+'</ul>';
  const re=fn=>async()=>{try{await fn();adPaint()}catch(e){toast(errPt(e),true)}};
