@@ -493,7 +493,7 @@ body.kb #adsBar{display:none!important}
       <button class="tile" data-go="rank"><b>🏆 Rankings</b><span>Por percurso e geral</span></button>
       <button class="tile" id="btnRepHome"><b>⚠️ Reportar</b><span>Ponto com problema</span></button>
     </div>
-    <div class="polwrap"><button class="btn sec polbtn" data-go="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Política de privacidade</button></div>
+    <div class="polwrap"><button class="btn sec polbtn" id="btnNfc" type="button">📲 NFC</button><button class="btn sec polbtn" data-go="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Política de privacidade</button></div>
     <p class="autor">v1.0 · © 2026 Paulo Gonçalves · ARCA d'Ajuda</p>
   </section>
 
@@ -578,7 +578,7 @@ body.kb #adsBar{display:none!important}
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.27</b> · 13/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.28</b> · 13/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -14410,11 +14410,13 @@ function admDef(){
  const b=$('#admBody'),st=S.settings;
  b.innerHTML=`<div class="card"><h3>Definições de teste</h3>
  <label for="stUrl">Endereço da app (vai dentro dos QR)</label><input type="text" id="stUrl" value="${esc(st.appUrl||'')}" placeholder="${esc(appBase())}" autocomplete="off"><p class="mut"><small>Endereço final onde a app fica publicada (por exemplo https://arca-ajuda.github.io/orientacao/qr/). Os QR passam a usar este endereço, onde quer que abras o Admin. Se mudares, tens de reimprimir os QR.</small></p>
+ <label class="chk"><input type="checkbox" id="stNfc" ${NFC_ON?'checked':''}> NFC ligado (função futura). Desligado: quem tocar em «NFC» vê o aviso «ainda não está a funcionar».</label>
  <label class="chk"><input type="checkbox" id="stGps" ${st.ignoreGps?'checked':''}> Ignorar validação por GPS (para testar em casa)</label>
  <label for="stRad">Raio de validação (m)</label><input type="number" id="stRad" value="${st.radius}" min="10" max="500">
  <label class="chk"><input type="checkbox" id="stOff" ${st.simOffline?'checked':''}> Simular sem ligação (offline)</label>
  <button class="btn" id="btnSt">Guardar definições</button><button class="btn sec sm" id="btnExport">Copiar rankings (JSON)</button><button class="btn bad sm" id="btnReset">Repor dados de teste</button></div>`;
  if(LIVE){const x=$('#btnReset'),y=$('#btnExport');if(x)x.remove();if(y)y.remove()}
+ $('#stNfc').onchange=async e=>{try{await setNfc(e.target.checked);toast(NFC_ON?'NFC ligado para todos.':'NFC desligado para todos.')}catch(x){e.target.checked=NFC_ON;toast('Não foi possível guardar.',true)}};
  $('#btnSt').onclick=()=>{{let u=$('#stUrl').value.trim();if(u&&!/^https?:\/\/[^\s]+$/.test(u)){toast('Endereço inválido: começa por https://',true);return}st.appUrl=u}st.ignoreGps=$('#stGps').checked;st.radius=Math.max(10,+$('#stRad').value||50);st.simOffline=$('#stOff').checked;save();syncOnline();toast('Guardado.')};
  $('#btnExport').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S.results,null,1));toast('Rankings copiados.')}catch(e){toast('Não foi possível copiar aqui.',true)}};
  $('#btnReset').onclick=()=>askConfirm('Repor todos os dados de teste? Apaga o registo, os resultados, as provas e a lista de pontos.',()=>{S=fresh();save();adminUser=null;go('home')});
@@ -15389,7 +15391,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.27';
+ let shown=false;const APP_V='1.28';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -15458,6 +15460,11 @@ const fmtCode=c=>String(c||'').replace(/^(.{4})(.{4})$/,'$1-$2');
 const adCmp=(a,b)=>(a.ordem-b.ordem)||(new Date(b.criado_em||b.ts||0)-new Date(a.criado_em||a.ts||0));
 const adSrc=a=>a.demo||/^(data:|https:)/.test(a.imagem)?a.imagem:AD_URL+a.imagem;
 function adsData(){if(LIVE)return ADS;S.demo=S.demo||{};if(!S.demo.ads)S.demo.ads=DEMO_ADS0.map(x=>({...x}));return S.demo.ads.filter(a=>a.ativo)}
+let NFC_ON=false;
+function applyNfc(){const t=document.querySelector('#btnScanHome .scantx span');if(t)t.textContent=NFC_ON?'Câmara (QR). Com NFC, encostar ao ponto abre esta página.':'Lê o QR do ponto com a câmara.'}
+async function loadCfg(){if(LIVE){try{const r=await sb('/rest/v1/config?select=chave,valor&chave=eq.nfc_ativo');NFC_ON=!!(r&&r[0]&&r[0].valor===true)}catch(e){}}else NFC_ON=!!S.settings.nfc;applyNfc()}
+async function setNfc(v){if(LIVE)await sb('/rest/v1/config?chave=eq.nfc_ativo',{method:'PATCH',user:true,body:{valor:!!v,atualizado:new Date().toISOString()},headers:{Prefer:'return=minimal'}});else{S.settings.nfc=!!v;save()}NFC_ON=!!v;applyNfc()}
+const _bn=document.getElementById('btnNfc');if(_bn)_bn.onclick=()=>toast(NFC_ON?'NFC ligado: encosta o telemóvel à etiqueta do ponto e a app abre sozinha.':'O NFC ainda não está a funcionar. Por agora, lê o QR do ponto com a câmara.',!NFC_ON);
 async function loadAds(){
  if(LIVE){try{ADS=await sb('/rest/v1/anuncios?select=id,local,nome,imagem,link,ordem,tipo,criado_em&order=ordem.asc')||[]}catch(e){}}
  renderAds();
@@ -15673,7 +15680,7 @@ async function adPaint(){
  el.querySelectorAll('[data-ad2]').forEach(x=>x.onclick=()=>askConfirm('Remover este anúncio?',re(()=>{const a=L.find(y=>String(y.id)===x.dataset.ad2);return adsDel(a)})));
 }
 
-loadAds();
+loadAds();loadCfg();
 new MutationObserver(()=>autoWarn()).observe($('#v-home'),{childList:true,subtree:true});
 autoWarn();
 /* ecrã inicial: logo + autor; tocar no logo entra na app */
