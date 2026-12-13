@@ -395,7 +395,7 @@ body.onhome .hdrtema{display:inline-flex}
     </div>
     <div class="polwrap"><button class="btn sec polbtn" data-go="priv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Política de privacidade</button></div>
     <p class="autor">© 2026 Paulo Gonçalves · ARCA d'Ajuda</p>
-    <p class="autor" style="margin-top:.1rem">v0.99.17 · última atualização: 13/12/2026</p>
+    <p class="autor" style="margin-top:.1rem">v0.99.18 · última atualização: 13/12/2026</p>
   </section>
 
   <section class="view" id="v-res"><div id="resBox"></div></section>
@@ -14316,13 +14316,14 @@ $('#btnTema').onclick=()=>{try{localStorage.setItem(TEMA_KEY,temaEscuro()?'light
  b.addEventListener('keyup',stop);
  b.addEventListener('contextmenu',e=>e.preventDefault());
 })();
-function sosInfo(){
+function sosInfo(m){
  const fresh=lastPos&&lastPos.t&&Date.now()-lastPos.t<45000;
  const pos=lastPos||savedPos();
+ if(!pos&&m)return gpsErr===1?'Sem posição GPS (a localização está desativada no meu telemóvel).':'Ainda sem posição GPS.';
  if(!pos)return gpsErr===1?'Sem permissão de localização. Ativa a localização para esta app nas definições do telemóvel. Entretanto diz ao operador o último ponto que leste.':'A obter a posição GPS… aguarda alguns segundos (ao ar livre é mais rápido). Se não aparecer, diz ao operador o último ponto que leste.';
  const near=S.points.slice().sort((a,b)=>hav(pos,a)-hav(pos,b))[0];
  const old=!fresh&&pos.t;
- return (old?`⚠️ Sem sinal agora: esta é a última posição conhecida (${ageTxt(pos.t)}).\n`:'')+`GPS: ${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)} (±${Math.round(pos.acc||0)} m)\n`+(near&&hav(pos,near)<=150?`Perto do ponto: ${near.name} (${near.id}), a ${Math.round(hav(pos,near))} m`:'Sem pontos do percurso por perto (nenhum a menos de 150 m). Podes ter saído do percurso.');
+ return (old?`⚠️ Sem sinal agora: esta é a última posição conhecida (${ageTxt(pos.t)}).\n`:'')+`GPS: ${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)} (±${Math.round(pos.acc||0)} m)\n`+(near&&hav(pos,near)<=150?`Perto do ponto: ${near.name} (${near.id}), a ${Math.round(hav(pos,near))} m`:'Sem pontos do percurso por perto (nenhum a menos de 150 m). '+(m?'Posso ter saído do percurso.':'Podes ter saído do percurso.'));
 }
 /* número e unidade ficam juntos (ex.: «40 m» nunca parte entre linhas) */
 (function(){const RX=/(\d)[ ](km|m|s|min|h)(?![\wÀ-ÿ])/g;let pend=0;
@@ -14331,7 +14332,7 @@ function sosInfo(){
 let sosTimer=0;
 function openSos(){ensureGps();gpsNow();const f=()=>{$('#sosPos').innerHTML='<b>Mensagem de pedido de socorro</b><br>'+esc(sosTxt()).replace(/\n/g,'<br>')};f();$('#sosModal').classList.add('open');clearInterval(sosTimer);sosTimer=setInterval(()=>{if(!$('#sosModal').classList.contains('open')){clearInterval(sosTimer);return}f()},1000)}
 $('#btnSosClose').onclick=()=>{$('#sosModal').classList.remove('open');clearInterval(sosTimer)};
-const sosTxt=()=>{const pp=lastPos||savedPos();return '🆘 EMERGÊNCIA! Preciso de ajuda urgente.\nA minha posição:\n'+sosInfo()+(pp?`\nhttps://maps.google.com/?q=${pp.lat.toFixed(6)},${pp.lng.toFixed(6)}`:'')};
+const sosTxt=()=>{const pp=lastPos||savedPos();return '🆘 EMERGÊNCIA! Preciso de ajuda urgente.\nA minha posição:\n'+sosInfo(1)+(pp?`\nhttps://maps.google.com/?q=${pp.lat.toFixed(6)},${pp.lng.toFixed(6)}`:'')};
 $('#btnSosWa').onclick=()=>{location.href='https://wa.me/?text='+encodeURIComponent(sosTxt())};
 $('#btnSosSms').onclick=()=>{location.href='sms:?&body='+encodeURIComponent(sosTxt())};
 const copyTxt=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){}try{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(x);x.select();x.setSelectionRange(0,t.length);const ok=document.execCommand('copy');x.remove();return ok}catch(e){return false}};
@@ -15212,7 +15213,7 @@ window.addEventListener('hashchange',route);
 window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='0.99.17';
+ let shown=false;const APP_V='0.99.18';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
