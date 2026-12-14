@@ -167,6 +167,16 @@ main{padding-top:14px}
 .fileinfo{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:.92rem}
 .fileinfo b{word-break:break-all}
 .fileinfo[hidden]{display:none}
+.pdfl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.pdfl li{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line,#d9dee3);border-radius:12px;background:#fff;min-width:0}
+.pdfl li.drag{opacity:.45}
+.pdfl .n{flex:0 0 auto;min-width:26px;height:26px;border-radius:50%;background:var(--pri,#1f5c4a);color:#fff;font-size:.82rem;font-weight:700;display:grid;place-items:center}
+.pdfl .tx{flex:1 1 auto;min-width:0}
+.pdfl .tx b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.95rem}
+.pdfl .tx span{color:var(--mut);font-size:.82rem}
+.pdfl .ac{flex:0 0 auto;display:flex;gap:4px}
+.pdfl .ac .btn{min-width:36px;padding:6px 8px}
+@media (max-width:420px){.pdfl li{flex-wrap:wrap}.pdfl .ac{width:100%;justify-content:flex-end}}
 footer{color:var(--mut);font-size:.8rem;text-align:center;padding:6px 0 14px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -189,6 +199,7 @@ footer{color:var(--mut);font-size:.8rem;text-align:center;padding:6px 0 14px}
       <button class="tab" role="tab" id="t-fotos" data-tab="fotos" aria-selected="true" aria-controls="p-fotos">Fotos → PDF</button>
       <button class="tab" role="tab" id="t-pdf" data-tab="pdf" aria-selected="false" aria-controls="p-pdf">PDF → Imagens</button>
       <button class="tab" role="tab" id="t-conv" data-tab="conv" aria-selected="false" aria-controls="p-conv">Converter</button>
+      <button class="tab" role="tab" id="t-juntar" data-tab="juntar" aria-selected="false" aria-controls="p-juntar">Juntar PDFs</button>
     </nav>
   </div>
 </header>
@@ -379,8 +390,45 @@ footer{color:var(--mut);font-size:.8rem;text-align:center;padding:6px 0 14px}
   </div>
 </section>
 
+<!-- ===================== JUNTAR PDFs ===================== -->
+<section class="panel" id="p-juntar" role="tabpanel" aria-labelledby="t-juntar" hidden>
+  <div class="card">
+    <div class="drop" id="dropJ">
+      <b>Escolhe os PDFs que queres juntar</b>
+      <p class="hint">Podes selecionar vários de uma vez (ou arrastá-los para aqui no computador). Podes voltar a escolher para acrescentar mais.</p>
+      <div class="row">
+        <button class="btn primary" type="button" id="btnJPick">Escolher PDFs</button>
+        <button class="btn danger" type="button" id="btnJClear" disabled>Limpar tudo</button>
+      </div>
+      <input class="sr" type="file" id="fJ" accept="application/pdf,.pdf" multiple tabindex="-1">
+    </div>
+    <div class="msg err" id="jErr" hidden></div>
+  </div>
+  <div class="layout">
+    <div class="card">
+      <div class="listhead"><b id="jCount">Sem PDFs</b></div>
+      <ol class="pdfl" id="jList"></ol>
+      <p class="empty" id="jEmpty">Ainda não escolheste nenhum PDF.</p>
+      <p class="hint" id="jHint" hidden>Usa ▲ ▼ para mudar a ordem (no computador também podes arrastar) e ✕ para tirar. A ordem da lista é a ordem no PDF final.</p>
+    </div>
+    <div class="card opts">
+      <h2>PDF final</h2>
+      <div class="field">
+        <label for="jName">Nome do ficheiro</label>
+        <input type="text" id="jName" value="PDF-junto" maxlength="80" autocomplete="off">
+      </div>
+      <p class="hint">As páginas mantêm o texto, o tamanho e a qualidade originais. Tudo é feito no próprio aparelho, sem enviar nada para a internet.</p>
+      <div class="stickybar">
+        <button class="btn primary big" type="button" id="btnJoin" disabled>Juntar num só PDF</button>
+      </div>
+      <div class="prog" id="jProg" hidden><div class="bar"><i></i></div><span class="ptxt"></span></div>
+      <div class="result" id="jRes" hidden></div>
+    </div>
+  </div>
+</section>
+
 </main>
-<footer>Imagens e PDF · v1.1 · funciona sem internet depois de instalada</footer>
+<footer>Imagens e PDF · v1.2 · funciona sem internet depois de instalada</footer>
 </div>
 
 <script>
@@ -631,7 +679,7 @@ function uniqueName(name, used) {
 /* =====================================================================
    Separadores
    ===================================================================== */
-const TABS = ['fotos', 'pdf', 'conv'];
+const TABS = ['fotos', 'pdf', 'conv', 'juntar'];
 function selectTab(name, push) {
   if (!TABS.includes(name)) name = 'fotos';
   TABS.forEach((t) => {
@@ -1049,6 +1097,131 @@ $('#btnConv').addEventListener('click', async () => {
   if (bad.length) showMsg($('#convErr'), 'Não consegui converter: ' + bad.slice(0, 5).join(', ') + (bad.length > 5 ? '…' : '') + ' (formato não suportado neste aparelho).');
   if (out.length) showResults($('#convRes'), out, 'imagens-convertidas', '✔ Conversão concluída', () => { convFiles = []; updateConvInfo(); });
 });
+
+/* =====================================================================
+   JUNTAR PDFs
+   ===================================================================== */
+let pdflibPromise = null;
+function loadPdfLib() {
+  if (window.PDFLib) return Promise.resolve(window.PDFLib);
+  if (!pdflibPromise) {
+    pdflibPromise = new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'lib/pdf-lib.min.js';
+      s.onload = () => res(window.PDFLib);
+      s.onerror = () => { pdflibPromise = null; rej(new Error('Não foi possível carregar a ferramenta de juntar PDFs (pasta "lib" em falta?).')); };
+      document.head.appendChild(s);
+    });
+  }
+  return pdflibPromise;
+}
+const jItems = [];   // { id, file, pages }
+let jNext = 1, jDrag = null;
+const jList = $('#jList');
+function jRender() {
+  jList.innerHTML = '';
+  const n = jItems.length;
+  jItems.forEach((it, i) => {
+    const li = document.createElement('li'); li.dataset.id = it.id; li.draggable = true;
+    const num = document.createElement('span'); num.className = 'n'; num.textContent = i + 1;
+    const tx = document.createElement('div'); tx.className = 'tx';
+    const b = document.createElement('b'); b.textContent = it.file.name; b.title = it.file.name;
+    const sp = document.createElement('span');
+    sp.textContent = (it.pages ? it.pages + (it.pages === 1 ? ' página · ' : ' páginas · ') : '') + fmtBytes(it.file.size);
+    tx.append(b, sp);
+    const ac = document.createElement('div'); ac.className = 'ac';
+    const mk = (txt, act, label, dis) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'btn sm'; x.textContent = txt; x.dataset.act = act; x.setAttribute('aria-label', label); x.disabled = !!dis; return x; };
+    ac.append(mk('▲', 'up', 'Subir', i === 0), mk('▼', 'down', 'Descer', i === n - 1), mk('✕', 'del', 'Tirar'));
+    li.append(num, tx, ac); jList.append(li);
+  });
+  const pages = jItems.reduce((s, it) => s + (it.pages || 0), 0);
+  $('#jCount').textContent = n ? n + (n === 1 ? ' PDF' : ' PDFs') + (pages ? ' · ' + pages + ' páginas no total' : '') : 'Sem PDFs';
+  $('#jEmpty').hidden = n > 0; $('#jHint').hidden = n < 2;
+  $('#btnJClear').disabled = !n; $('#btnJoin').disabled = n < 2;
+  $('#btnJoin').textContent = n === 1 ? 'Escolhe mais um PDF' : 'Juntar num só PDF';
+  clearHost($('#jRes'));
+}
+async function jAdd(files) {
+  const err = $('#jErr'); showMsg(err, '');
+  const list = [...files].filter((f) => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name));
+  const skipped = files.length - list.length, bad = [];
+  if (!list.length) { showMsg(err, 'Escolhe ficheiros PDF.'); return; }
+  let lib; try { lib = await loadPdfLib(); } catch (e) { showMsg(err, e.message); return; }
+  for (const f of list) {
+    let pages = 0;
+    try {
+      const d = await lib.PDFDocument.load(await f.arrayBuffer(), { ignoreEncryption: false, updateMetadata: false });
+      pages = d.getPageCount();
+    } catch (e) { bad.push(f.name); continue; }
+    jItems.push({ id: jNext++, file: f, pages });
+  }
+  jRender();
+  const msg = [];
+  if (bad.length) msg.push('Não consegui abrir (protegido com palavra-passe ou danificado): ' + bad.slice(0, 5).join(', ') + (bad.length > 5 ? '…' : '') + '.');
+  if (skipped) msg.push(skipped + (skipped === 1 ? ' ficheiro ignorado' : ' ficheiros ignorados') + ' por não ser PDF.');
+  showMsg(err, msg.join(' '));
+}
+$('#btnJPick').onclick = () => $('#fJ').click();
+$('#fJ').addEventListener('change', (e) => { const f = [...e.target.files]; e.target.value = ''; if (f.length) jAdd(f); });
+$('#btnJClear').onclick = () => { jItems.length = 0; showMsg($('#jErr'), ''); jRender(); };
+jList.addEventListener('click', (e) => {
+  const bt = e.target.closest('button[data-act]'); if (!bt) return;
+  const i = jItems.findIndex((x) => x.id === +bt.closest('li').dataset.id); if (i < 0) return;
+  if (bt.dataset.act === 'del') jItems.splice(i, 1);
+  else { const j = bt.dataset.act === 'up' ? i - 1 : i + 1; if (j < 0 || j >= jItems.length) return; [jItems[i], jItems[j]] = [jItems[j], jItems[i]]; }
+  jRender();
+});
+jList.addEventListener('dragstart', (e) => { const li = e.target.closest('li'); if (!li) return; jDrag = +li.dataset.id; li.classList.add('drag'); try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(jDrag)); } catch (x) {} });
+jList.addEventListener('dragend', () => { jDrag = null; $$('li.drag', jList).forEach((l) => l.classList.remove('drag')); });
+jList.addEventListener('dragover', (e) => { if (jDrag != null) e.preventDefault(); });
+jList.addEventListener('drop', (e) => {
+  if (jDrag == null) return; e.preventDefault();
+  const li = e.target.closest('li'); if (!li) return;
+  const from = jItems.findIndex((x) => x.id === jDrag), to = jItems.findIndex((x) => x.id === +li.dataset.id);
+  if (from < 0 || to < 0 || from === to) return;
+  jItems.splice(to, 0, jItems.splice(from, 1)[0]); jDrag = null; jRender();
+});
+const dropJ = $('#dropJ');
+dropJ.addEventListener('dragover', (e) => { if (hasFiles(e)) { e.preventDefault(); dropJ.classList.add('over'); } });
+dropJ.addEventListener('dragleave', () => dropJ.classList.remove('over'));
+dropJ.addEventListener('drop', (e) => { if (!hasFiles(e)) return; e.preventDefault(); dropJ.classList.remove('over'); jAdd([...e.dataTransfer.files]); });
+const jName = $('#jName'); jName.value = store.get('jName', jName.value);
+jName.addEventListener('change', () => store.set('jName', jName.value));
+$('#btnJoin').addEventListener('click', async () => {
+  if (jItems.length < 2) return;
+  const btn = $('#btnJoin'), prog = $('#jProg'), err = $('#jErr');
+  btn.disabled = true; showMsg(err, ''); clearHost($('#jRes'));
+  try {
+    const lib = await loadPdfLib();
+    const out = await lib.PDFDocument.create();
+    for (let i = 0; i < jItems.length; i++) {
+      setProg(prog, (i / jItems.length) * 95, 'A juntar ' + (i + 1) + ' de ' + jItems.length + '…');
+      await tick();
+      const src = await lib.PDFDocument.load(await jItems[i].file.arrayBuffer());
+      (await out.copyPages(src, src.getPageIndices())).forEach((p) => out.addPage(p));
+    }
+    setProg(prog, 97, 'A guardar…'); await tick();
+    const bytes = await out.save();
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    const name = cleanName(jName.value, 'PDF-junto') + '.pdf';
+    const host = $('#jRes'); host.innerHTML = '';
+    const b = document.createElement('b'); b.textContent = '✔ PDFs juntos';
+    const meta = document.createElement('div'); meta.className = 'meta';
+    meta.textContent = out.getPageCount() + ' páginas · ' + fmtBytes(blob.size) + ' · ' + name;
+    const row = document.createElement('div'); row.className = 'row';
+    const d1 = document.createElement('button'); d1.type = 'button'; d1.className = 'btn primary'; d1.textContent = 'Descarregar'; d1.onclick = () => download(blob, name);
+    row.append(d1);
+    const fo = [new File([blob], name, { type: 'application/pdf' })];
+    if (canShareFiles(fo)) { const s = document.createElement('button'); s.type = 'button'; s.className = 'btn'; s.textContent = 'Partilhar'; s.onclick = () => share(fo, name); row.append(s); }
+    const c = document.createElement('button'); c.type = 'button'; c.className = 'btn danger'; c.textContent = 'Limpar'; c.onclick = () => { jItems.length = 0; jRender(); }; row.append(c);
+    host.append(b, meta, row); host.hidden = false; host.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    hideEl(prog);
+  } catch (e) {
+    hideEl(prog); showMsg(err, 'Não foi possível juntar os PDFs: ' + (e && e.message ? e.message : e));
+  }
+  btn.disabled = jItems.length < 2;
+});
+jRender();
 
 /* =====================================================================
    Instalação (PWA) e modo offline

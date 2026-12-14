@@ -1,5 +1,5 @@
 /* Imagens e PDF — service worker (funcionamento offline) */
-const CACHE = 'imagens-pdf-v1.1';
+const CACHE = 'imagens-pdf-v1.2';
 const SHELL = [
   './',
   './index.html',
@@ -7,7 +7,8 @@ const SHELL = [
   './icon-192.png',
   './icon-512.png',
   './lib/pdf.min.js',
-  './lib/pdf.worker.min.js'
+  './lib/pdf.worker.min.js',
+  './lib/pdf-lib.min.js'
 ];
 
 self.addEventListener('install', (e) => {
