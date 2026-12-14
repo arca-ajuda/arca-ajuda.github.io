@@ -649,7 +649,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.44</b> · 13/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.45</b> · 14/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -13635,9 +13635,17 @@ function startSession({mode,route,ids,name,fixed,noTimer,player,email}){
  if(!S.mapa)setTimeout(()=>openMap(se.ids,se.nums,se.name,se.cor),300);
 }
 function parseId(txt){const m=/[#?&]p=([A-Za-z0-9_-]+)/.exec(txt)||/^ORI\|([A-Za-z0-9_-]+)$/.exec(String(txt).trim());return m&&m[1]}
+function unknownQr(id){
+ const n=/^P(\d{1,4})$/.exec(id)?+RegExp.$1:0,prox='P'+String(S.nextPoint).padStart(2,'0');
+ if(LIVE&&typeof adminUser!=='undefined'&&adminUser){
+  if(n&&n===S.nextPoint){askConfirm('O ponto '+id+' ainda não existe. Queres criá-lo agora?',()=>{go('admin');setTimeout(()=>{const b=$('#btnAdd');if(b)b.click()},250)});return}
+  toast('O QR '+id+' ainda não existe na lista. O próximo ponto livre é '+prox+'.',true);return
+ }
+ toast('Este QR ('+id+') ainda não está ativo na app. Se estás na organização, entra em Admin para o criar.',true);
+}
 function handleScan(id){
  const p=P(id);
- if(!p){toast('QR desconhecido: '+id,true);return}
+ if(!p){unknownQr(id);return}
  if(p.state!=='ativo'){if(LIVE&&p.state==='manutencao'){liveInactiveCard(p);return}toast(p.state==='manutencao'?'Este ponto está temporariamente desativado'+(p.motivo?' ('+p.motivo+')':'')+'. Segue para o seguinte ou fala com a organização.':'Este ponto foi arquivado.',true);return}
  const se=S.session;
  if(!se||se.status!=='run'){openPointCard(id);return}
@@ -15469,7 +15477,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.44';
+ let shown=false;const APP_V='1.45';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
