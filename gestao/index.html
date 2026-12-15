@@ -332,6 +332,24 @@ body.bar-auto #bar{background:#fff}
 .set-pane .tbl td{font-size:12.5px}
 
 @media (max-width:760px){.hm{display:none}}
+/* v3.9.113: página geral — o topo passa a ser um cabeçalho fixo (sem barra que se esconde) com as ferramentas à vista; as áreas não se repetem (os cartões são o menu) */
+body.on-home #nav,body.on-home #moreBtn{display:none!important}
+body.on-home #app>#bar{height:auto;min-height:62px;box-sizing:border-box;margin:14px clamp(12px,2.4vw,30px) 0;padding:10px 16px;border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 22px rgba(16,40,70,.10);gap:12px;flex-wrap:wrap}
+body.on-home #bar .brand{padding:2px 8px 2px 2px}
+body.on-home #bar .brand img{height:42px}
+body.on-home #bar .brand b{display:inline;font-family:Fraunces,Georgia,serif;font-size:19px;color:var(--navy)}
+body.on-home #bar .tools{margin-left:auto;padding-left:0;border-left:0;gap:8px;flex-wrap:wrap}
+body.on-home #bar .tools .btn.sm,body.on-home #bar .fs-top{width:auto;min-width:0;height:38px;padding:0 14px;font-size:13px;font-weight:600;line-height:1.1;display:inline-flex;flex-direction:row;align-items:center;gap:6px;border-radius:10px;background:#fff;color:#2B3A4D;border:1px solid #CBD5E1;box-shadow:0 1px 2px rgba(16,24,40,.06)}
+body.on-home #bar .tools .btn.sm:hover,body.on-home #bar .fs-top:hover{background:#EAF1F9}
+body.on-home #bar .tools .lbl{display:inline!important}
+body.on-home #bar #logoutBtn{color:#9B1C1C}
+body.on-home #bar .fs-top .ic{width:auto;height:auto;background:none}
+@media (max-width:760px){
+  body.on-home #app>#bar{margin:8px 8px 0;padding:8px 10px}
+  body.on-home #bar .brand b{font-size:16px}
+  body.on-home #bar .tools{display:flex;position:static;flex-direction:row;flex-wrap:wrap;width:100%;margin:0;padding:0;border:0;box-shadow:none;background:none;min-width:0;gap:6px}
+  body.on-home #bar .tools .btn.sm{width:auto;height:40px;padding:0 12px;flex:1 1 auto;justify-content:center}
+}
 
 </style>
 </head>
@@ -813,7 +831,7 @@ function route(){
   if(A.current&&A.current.unmount){try{A.current.unmount()}catch(e){}} A.current=null;
   var v=$('#view'); [].slice.call(v.children).forEach(function(c){ if(!(c.dataset&&c.dataset.closing))c.remove() }); v.scrollTop=0;  /* a moldura que está a gravar fica (escondida) até terminar */
   [].forEach.call(document.querySelectorAll('.nav-i'),function(b){var on=b.dataset.id===r.id;b.classList.toggle('on',on);if(on&&b.scrollIntoView)try{b.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}});
-  if(!r.id){setTitle('Início');home(v);return}
+  document.body.classList.toggle('on-home',!r.id);if(!r.id){setTitle('Início');home(v);return}
   var m=A.modules.filter(function(x){return x.id===r.id})[0];
   if(!m){go404(v);return}
   if(!A.allowed(m)){v.appendChild(A.h('div',{class:'card'},A.h('h3',{text:'Sem permissão'}),A.h('p',{class:'muted',text:'A sua conta não tem acesso a esta área.'})));setTitle(m.title);return}
@@ -860,7 +878,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.112|15/12/2026 11:15'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.113|15/12/2026 11:29'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -1123,7 +1141,7 @@ A.aspeto=function(){
   body.appendChild(A.h('label',{class:'chk'},ap,A.h('span',{text:'Mostrar a imagem de fundo dentro da aplicação, por trás dos cartões.'})));
   var bc=A.h('input',{type:'checkbox'});bc.checked=!!ui.bar;
   bc.onchange=function(){ui.bar=bc.checked?1:0;applyUi();saveUi()};
-  body.appendChild(A.h('label',{class:'chk'},bc,A.h('span',{text:'Menu de cima retrátil: esconde-se 2 segundos depois de tirar o rato e desce quando o rato toca no topo da página (só em computador com rato).'})));
+  /* v3.9.113: o menu de cima retrátil foi retirado (a barra fica sempre visível) */
   var rb=A.h('button',{class:'btn sec sm',type:'button',text:'Repor transparência',onclick:function(){ui.ct=20;rg.value=20;out.textContent='20%';applyUi();saveUi()}});
   body.appendChild(A.h('div',{style:{marginTop:'8px'}},rb));
   /* imagens (fundo da aplicação e ecrã de entrada) */
@@ -1192,7 +1210,7 @@ A.boot=async function(){
   /* menu de cima retrátil */
   (function(){
     var bar=$('#bar'), hot=$('#barHot'), tm=0, mq=window.matchMedia&&matchMedia('(hover:hover) and (pointer:fine)');
-    function on(){return !!(ui.bar&&mq&&mq.matches)}
+    function on(){return false}
     function show(){clearTimeout(tm);document.body.classList.add('bar-show')}
     function later(){clearTimeout(tm);if(!on())return;tm=setTimeout(function(){if(!bar.contains(document.activeElement)||!document.activeElement.matches(':focus-visible'))document.body.classList.remove('bar-show')},350)}
     A.barAuto=function(){var a=on(),was=document.body.classList.contains('bar-auto');document.body.classList.toggle('bar-auto',a);if(a&&!was){show();later()}else if(!a){clearTimeout(tm);document.body.classList.remove('bar-show')}};
