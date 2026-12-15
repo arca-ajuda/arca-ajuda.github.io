@@ -893,7 +893,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.114|15/12/2026 11:47'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.115|15/12/2026 11:56'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -2142,12 +2142,14 @@ function paneCartao(pane){
   }
 }
 
+/* v3.9.115: o ecrã do QR do cartão passa a ser configurado na app de Sócios (Configurações → Ecrã do QR do cartão) */
+A.paneCartaoQR=paneCartao;
 /* ---------- janela de Definições ---------- */
 A.settings=function(tab){
   if(!A.user)return;
   A.rpc('pode_gerir_acessos').then(function(r){return r===true},function(){return false}).then(function(pode){
     var tabs=h('div',{class:'set-tabs',role:'tablist'}), pane=h('div',{class:'set-pane'}), cur=null;
-    var defs=[['conta','👤 A minha conta',paneConta],['instalar','📲 Instalar no aparelho',paneInstalar],['cartao','🪪 Cartão / QR',paneCartao]]; if(pode)defs.push(['acessos','🔑 Acessos',paneAcessos]);
+    var defs=[['conta','👤 A minha conta',paneConta],['instalar','📲 Instalar no aparelho',paneInstalar]]; if(pode)defs.push(['acessos','🔑 Acessos',paneAcessos]);
     function show(id){
       cur=id; pane.innerHTML='';
       [].forEach.call(tabs.children,function(b){b.classList.toggle('on',b.dataset.id===id);b.setAttribute('aria-selected',b.dataset.id===id)});
@@ -3081,10 +3083,10 @@ async function viewParcerias(body){
 /* ---------- CONFIGURAÇÕES ---------- */
 function viewConfig(body,sub){
   body.innerHTML='';
-  var subs=[['quotas','💶 Quotas e tipos'],['direcao','👥 Direção'],['associacao','🏢 Associação'],['mensagens','✉️ Mensagens'],['dados','💾 Dados e registo']];
+  var subs=[['quotas','💶 Quotas e tipos'],['direcao','👥 Direção'],['associacao','🏢 Associação'],['mensagens','✉️ Mensagens'],['qr','🪪 Ecrã do QR do cartão'],['dados','💾 Dados e registo']];
   var t=h('div',{class:'tabs'});subs.forEach(function(x){t.appendChild(h('button',{class:'tab'+(x[0]===sub?' on':''),type:'button',text:x[1],onclick:function(){ctx.go('config/'+x[0])}}))});
   body.appendChild(t); var c=h('div');body.appendChild(c);
-  ({quotas:cfgQuotas,direcao:cfgDirecao,associacao:cfgAssoc,mensagens:cfgMsgs,dados:cfgDados}[sub]||cfgQuotas)(c);
+  ({quotas:cfgQuotas,direcao:cfgDirecao,associacao:cfgAssoc,mensagens:cfgMsgs,qr:function(c){A.paneCartaoQR(c)},dados:cfgDados}[sub]||cfgQuotas)(c);
 }
 async function saveCfg(chave,valor){await A.upsert('config_app',{chave:chave,valor:valor},'chave');S.cfg[chave]=valor}
 
