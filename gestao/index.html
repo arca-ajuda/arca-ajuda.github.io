@@ -353,6 +353,17 @@ body.on-home #bar .brand b{font-size:17px}
 body.on-home #bar .tools{gap:6px}
 body.on-home #bar .tools .btn.sm,body.on-home #bar .fs-top{height:32px;padding:0 11px;font-size:12.5px;border-radius:9px}
 body.on-home #bar #pdfBtn{display:none!important}
+/* v3.9.117: cabeçalho da página geral no mesmo material dos cartões (com a risca de cor no topo), botões sem caixa branca e com ícones de linha */
+.tools .btn.sm svg.tb-i{width:1.2em;height:1.2em;fill:none;stroke:var(--tc,currentColor);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em}
+#setBtn{--tc:#475569;--tb:#EEF2F7}#aspBtn{--tc:#DB2777;--tb:#FCE7F3}#refreshBtn{--tc:#0F9488;--tb:#CCFBF1}#lockBtn{--tc:#B45309;--tb:#FEF3C7}#logoutBtn{--tc:#B91C1C;--tb:#FEE2E2}#fsBtn{--tc:#2563EB;--tb:#DBEAFE}
+body.on-home .tiles{grid-auto-rows:1fr}
+body.on-home #app>#bar{background:linear-gradient(90deg,#1FA38A,#3AA6E0,#8B5CF6,#F26B4F) top/100% 4px no-repeat,rgb(255 255 255/var(--cA,1));border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 3px rgba(30,60,90,.06);min-height:56px;padding:8px 12px 6px 14px}
+body.on-home #bar .tools .btn.sm,body.on-home #bar .fs-top{height:38px;padding:0 12px 0 6px;gap:8px;font-size:13px;font-weight:600;color:#334155;background:transparent;border:1px solid transparent;border-radius:10px;box-shadow:none}
+body.on-home #bar .tools .btn.sm:hover,body.on-home #bar .fs-top:hover{background:rgba(30,60,90,.07);border-color:transparent}
+body.on-home #bar .tools .btn.sm svg.tb-i{box-sizing:content-box;width:16px;height:16px;padding:5px;border-radius:9px;background:var(--tb);vertical-align:middle}
+body.on-home #bar #logoutBtn{color:#9B1C1C}
+body.on-home #bar .fs-top .ic{width:26px;height:26px;border-radius:9px;background:var(--tb);color:var(--tc);display:grid;place-items:center}
+body.on-home #bar .fs-top svg.li{width:16px;height:16px}
 @media (max-width:760px){
   body.on-home #app>#bar{margin:8px calc(12px + var(--sbw,0px)) 0 12px;padding:8px 10px}
   body.on-home #bar .brand b{font-size:16px}
@@ -373,11 +384,11 @@ body.on-home #bar #pdfBtn{display:none!important}
   <button class="btn sec sm" id="moreBtn" type="button" aria-label="Mais: definições, aspeto, atualizar, bloquear, sair" aria-expanded="false" title="Mais">⋯</button>
   <div id="tools" class="tools" role="group" aria-label="Ferramentas">
     <button class="btn sec sm" id="pdfBtn" type="button" hidden aria-label="Imagens e PDF: fotos em PDF, PDF em imagens (abre num separador novo)" title="Imagens e PDF: fotos em PDF, PDF em imagens (abre num separador novo)"><svg class="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.15em;height:1.15em;vertical-align:-.2em"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><circle cx="9.5" cy="12.5" r="1.3"/><path d="M7 18l3.2-3.2 2.3 2.3 1.7-1.7L17 18"/></svg><span class="lbl"> Imagens e PDF</span></button>
-    <button class="btn sec sm" id="setBtn" type="button" aria-label="Definições: palavra-passe e acessos" title="Definições: palavra-passe e acessos">⚙️<span class="lbl"> Definições</span></button>
-    <button class="btn sec sm" id="aspBtn" type="button" aria-label="Aspeto: transparência dos cartões e imagem de fundo" title="Aspeto: transparência dos cartões e imagem de fundo">🎨<span class="lbl"> Aspeto</span></button>
-    <button class="btn sec sm" id="refreshBtn" type="button" aria-label="Atualizar a aplicação (carrega a versão mais recente)" title="Atualizar a aplicação (carrega a versão mais recente)">↻<span class="lbl"> Atualizar</span></button>
-    <button class="btn sec sm" id="lockBtn" type="button" aria-label="Bloquear ecrã" title="Bloquear ecrã">🔒<span class="lbl"> Bloquear</span></button>
-    <button class="btn sec sm" id="logoutBtn" type="button" aria-label="Terminar sessão" title="Terminar sessão">⏻<span class="lbl"> Sair</span></button>
+    <button class="btn sec sm" id="setBtn" type="button" aria-label="Definições: palavra-passe e acessos" title="Definições: palavra-passe e acessos"><svg class="tb-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl">Definições</span></button>
+    <button class="btn sec sm" id="aspBtn" type="button" aria-label="Aspeto: transparência dos cartões e imagem de fundo" title="Aspeto: transparência dos cartões e imagem de fundo"><svg class="tb-i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".6"/><circle cx="17.5" cy="10.5" r=".6"/><circle cx="8.5" cy="7.5" r=".6"/><circle cx="6.5" cy="12.5" r=".6"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg><span class="lbl">Aspeto</span></button>
+    <button class="btn sec sm" id="refreshBtn" type="button" aria-label="Atualizar a aplicação (carrega a versão mais recente)" title="Atualizar a aplicação (carrega a versão mais recente)"><svg class="tb-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg><span class="lbl">Atualizar</span></button>
+    <button class="btn sec sm" id="lockBtn" type="button" aria-label="Bloquear ecrã" title="Bloquear ecrã"><svg class="tb-i" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span class="lbl">Bloquear</span></button>
+    <button class="btn sec sm" id="logoutBtn" type="button" aria-label="Terminar sessão" title="Terminar sessão"><svg class="tb-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span class="lbl">Sair</span></button>
   </div>
   <button class="fs-top" id="fsBtn" type="button" title="Ecrã inteiro" aria-label="Ecrã inteiro" hidden><span class="ic"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span><span class="fl">Ampliar</span></button>
   <span id="topTitle" hidden></span>
@@ -893,7 +904,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.116|15/12/2026 12:07'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.117|15/12/2026 12:38'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -3333,10 +3344,10 @@ externo('atletismo','Atletismo','🏅','sky','Atividades','Atletas, provas e res
   'A app de Atletismo abre num separador próprio. Entra-se com a mesma conta (email e palavra-passe).','Abrir a app de Atletismo ↗');
 externo('tv','ARCA TV','📺','purple','Comunicação','Ver o que está a passar na TV da ARCA, com os botões de navegação.','https://www.arcadajuda.pt/tv?nav=1',
   'A ARCA TV abre num separador próprio, com os botões de navegação, para ver o que está a passar no ecrã.','Abrir a ARCA TV ↗');
-externo('orientacao','Orientação QR — Administração','🧭','teal','Atividades','Administração da app de Orientação por QR: entrar como administrador.','https://arcadajuda.pt/orientacao/qr/#admin',
+externo('orientacao','Orientação QR — Admin','🧭','teal','Atividades','Administração da app de Orientação por QR (entrar como administrador).','https://arcadajuda.pt/orientacao/qr/#admin',
   'A administração da Orientação QR abre num separador próprio. Entra-se com a conta de administrador dessa app.','Abrir a administração da Orientação QR ↗');
 /* v3.9.114: dois cartões novos — a app de Orientação QR como a vê quem participa (janela do tamanho de um telemóvel) e Imagens e PDF */
-ARCA.register({id:'orientacaoapp',title:'Orientação QR — App',icon:'📱',color:'teal',group:'Atividades',desc:'A app como a vê quem participa, numa janela do tamanho de um telemóvel (sem entrar como administrador).',roles:['direcao','admin'],externo:'https://arcadajuda.pt/orientacao/qr/',popup:true,semMenu:true,mount:function(el){el.appendChild(ARCA.h('div',{class:'card'},ARCA.h('h3',{text:'Orientação QR — App'}),ARCA.h('p',{class:'muted',text:'Abre a app de Orientação QR como a vê quem participa, numa janela do tamanho de um telemóvel.'}),ARCA.h('p',{style:{marginTop:'12px'}},ARCA.h('a',{class:'btn',href:'https://arcadajuda.pt/orientacao/qr/',target:'_blank',rel:'noopener',text:'Abrir a app ↗'}))))}});
+ARCA.register({id:'orientacaoapp',title:'Orientação QR — App',icon:'📱',color:'teal',group:'Atividades',desc:'A app como a vê quem participa, numa janela de telemóvel.',roles:['direcao','admin'],externo:'https://arcadajuda.pt/orientacao/qr/',popup:true,semMenu:true,mount:function(el){el.appendChild(ARCA.h('div',{class:'card'},ARCA.h('h3',{text:'Orientação QR — App'}),ARCA.h('p',{class:'muted',text:'Abre a app de Orientação QR como a vê quem participa, numa janela do tamanho de um telemóvel.'}),ARCA.h('p',{style:{marginTop:'12px'}},ARCA.h('a',{class:'btn',href:'https://arcadajuda.pt/orientacao/qr/',target:'_blank',rel:'noopener',text:'Abrir a app ↗'}))))}});
 ARCA.register({id:'imagenspdf',title:'Imagens e PDF',icon:'🖼️',color:'sky',group:'Comunicação',desc:'Fotos em PDF e PDF em imagens. Abre num separador próprio.',roles:['direcao','admin'],externo:'https://www.arcadajuda.pt/apkImagensPdf',semMenu:true,mount:function(el){el.appendChild(ARCA.h('div',{class:'card'},ARCA.h('h3',{text:'Imagens e PDF'}),ARCA.h('p',{class:'muted',text:'Converte fotos em PDF e PDF em imagens. Abre num separador próprio.'}),ARCA.h('p',{style:{marginTop:'12px'}},ARCA.h('a',{class:'btn',href:'https://www.arcadajuda.pt/apkImagensPdf',target:'_blank',rel:'noopener',text:'Abrir Imagens e PDF ↗'}))))}});
 })();
 
