@@ -344,8 +344,17 @@ body.on-home #bar .tools .btn.sm:hover,body.on-home #bar .fs-top:hover{backgroun
 body.on-home #bar .tools .lbl{display:inline!important}
 body.on-home #bar #logoutBtn{color:#9B1C1C}
 body.on-home #bar .fs-top .ic{width:auto;height:auto;background:none}
+/* v3.9.114: cabeçalho mais pequeno e mais claro, alinhado com os cartões; 5 cartões por linha */
+@media (min-width:1001px){body.on-home .tiles{grid-template-columns:repeat(5,minmax(0,1fr))}}
+body.on-home #view{padding-top:14px}
+body.on-home #app>#bar{background:#fff;min-height:50px;padding:6px 14px;margin:12px calc(clamp(12px,2.4vw,30px) + var(--sbw,0px)) 0 clamp(12px,2.4vw,30px);border-radius:14px;border-color:#D5E1EC;box-shadow:0 4px 16px rgba(16,40,70,.12)}
+body.on-home #bar .brand img{height:34px;width:auto}
+body.on-home #bar .brand b{font-size:17px}
+body.on-home #bar .tools{gap:6px}
+body.on-home #bar .tools .btn.sm,body.on-home #bar .fs-top{height:32px;padding:0 11px;font-size:12.5px;border-radius:9px}
+body.on-home #bar #pdfBtn{display:none!important}
 @media (max-width:760px){
-  body.on-home #app>#bar{margin:8px 8px 0;padding:8px 10px}
+  body.on-home #app>#bar{margin:8px calc(12px + var(--sbw,0px)) 0 12px;padding:8px 10px}
   body.on-home #bar .brand b{font-size:16px}
   body.on-home #bar .tools{display:flex;position:static;flex-direction:row;flex-wrap:wrap;width:100%;margin:0;padding:0;border:0;box-shadow:none;background:none;min-width:0;gap:6px}
   body.on-home #bar .tools .btn.sm{width:auto;height:40px;padding:0 12px;flex:1 1 auto;justify-content:center}
@@ -678,6 +687,7 @@ function ordenados(){
   var ok=A.modules.filter(function(m){return A.allowed(m)});
   var pri=[]; PRIORIDADE.forEach(function(id){ok.forEach(function(m){if(m.id===id)pri.push(m)})});
   var rest=[]; GROUPS.forEach(function(g){ok.forEach(function(m){if(m.group===g&&pri.indexOf(m)<0)rest.push(m)})});
+  var ORD=['atl','salas','inscricoes','orientacaoapp','orientacao','atletismo','parceiros','cartazes','tv','imagenspdf']; rest=rest.map(function(m,i){return {m:m,i:i}}).sort(function(a,b){var x=ORD.indexOf(a.m.id),y=ORD.indexOf(b.m.id);x=x<0?99:x;y=y<0?99:y;return (x-y)||(a.i-b.i)}).map(function(o){return o.m});
   return {pri:pri,rest:rest};
 }
 
@@ -861,24 +871,29 @@ tv:'<rect x="2" y="7" width="20" height="15" rx="2"/><path d="m17 2-5 5-5-5"/>',
 atletismo:'<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>',
 carrinha:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>'
 };
+LI.orientacaoapp='<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>';
+LI.imagenspdf='<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><circle cx="10" cy="13" r="2"/><path d="m20 17-1.1-1.1a2 2 0 0 0-2.8.1L10 22"/>';
 function setIcon(el,id,fallback){ if(LI[id]){el.innerHTML='<svg class="li" viewBox="0 0 24 24" aria-hidden="true">'+LI[id]+'</svg>'} else el.textContent=fallback||'' }
 
+function ajustaSbw(){ var vw=document.getElementById('view'); document.body.style.setProperty('--sbw',(vw?Math.max(0,vw.offsetWidth-vw.clientWidth):0)+'px') }
+window.addEventListener('resize',ajustaSbw);
+function vigiaSbw(t){ ajustaSbw(); setTimeout(ajustaSbw,250); if(window.ResizeObserver){ try{ if(window.__sbwRO)window.__sbwRO.disconnect(); window.__sbwRO=new ResizeObserver(ajustaSbw); window.__sbwRO.observe(t) }catch(e){} } }
 function home(v){
   var nome=(A.perfil.nome||A.user.email||'').split(' ')[0];
-  v.appendChild(A.h('div',{class:'page-h'},A.h('div',null,A.h('h1',{text:'Olá, '+nome}),A.h('p',{text:'Escolha uma área para trabalhar.'}))));
+  v.appendChild(A.h('h1',{text:'Início',style:{position:'absolute',left:'-9999px',top:'auto',width:'1px',height:'1px',overflow:'hidden'}}));  /* v3.9.114: saudação retirada */
   var any=false, t=A.h('div',{class:'tiles'});
   var o=ordenados();
   o.pri.concat(o.rest).forEach(function(m){
     any=true;
-    t.appendChild(A.h('button',{class:'tile c-'+m.color+(m.soon?' soon':''),type:'button',title:(m.dica||null),onclick:function(){ if(m.externo){ try{A.log(m.id,'','Abriu '+m.title)}catch(e){} window.open(m.externo,'_blank','noopener'); return; } A.go(m.id) }},
+    t.appendChild(A.h('button',{class:'tile c-'+m.color+(m.soon?' soon':''),type:'button',title:(m.dica||null),onclick:function(){ if(m.externo){ try{A.log(m.id,'','Abriu '+m.title)}catch(e){} window.open(m.externo,m.popup?'orientacao_tel':'_blank',m.popup?'popup=yes,width=430,height=900,noopener':'noopener'); return; } A.go(m.id) }},
       A.h('small',{class:'tg',text:m.group}),(function(){var d=A.h('div',{class:'ic'});setIcon(d,m.id,m.icon);return d})(),A.h('h3',{text:m.title}),A.h('p',{text:m.desc||''}),
       m.soon?A.chip('Em breve','mute'):null));
   });
-  if(any)v.appendChild(t);
+  if(any){v.appendChild(t);try{vigiaSbw(t)}catch(e){}}
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.113|15/12/2026 11:29'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.114|15/12/2026 11:47'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -937,7 +952,7 @@ function buildNav(){
   var hb=mk('','','Início','c-teal'); hb.querySelector('.ic').innerHTML=HOME_SVG; n.appendChild(hb);
   var o=ordenados();
   if(o.pri.length){ n.appendChild(A.h('span',{class:'sep'})); o.pri.forEach(function(m){n.appendChild(mk(m.id,m.icon,m.title,'c-'+m.color))}); }
-  if(o.rest.length){ n.appendChild(A.h('span',{class:'sep'})); o.rest.forEach(function(m){n.appendChild(mk(m.id,m.icon,m.title,'c-'+m.color))}); }
+  if(o.rest.length){ n.appendChild(A.h('span',{class:'sep'})); o.rest.forEach(function(m){if(m.semMenu)return;n.appendChild(mk(m.id,m.icon,m.title,'c-'+m.color))}); }
   var papel=NIVEL_TXT[A.nivel()]||({direcao:'Direção',admin:'Administração',responsavel:'Responsável',outro:'Utilizador'}[A.papel()]||A.papel()); if(A.soLeitura())papel+=' · só leitura';
   $('#whoName').textContent=A.user.nome||A.user.email; $('#whoRole').textContent=papel+' · '+A.user.email;
   $('#whoName').title=papel+' · '+A.user.email;
@@ -3316,8 +3331,11 @@ externo('atletismo','Atletismo','🏅','sky','Atividades','Atletas, provas e res
   'A app de Atletismo abre num separador próprio. Entra-se com a mesma conta (email e palavra-passe).','Abrir a app de Atletismo ↗');
 externo('tv','ARCA TV','📺','purple','Comunicação','Ver o que está a passar na TV da ARCA, com os botões de navegação.','https://www.arcadajuda.pt/tv?nav=1',
   'A ARCA TV abre num separador próprio, com os botões de navegação, para ver o que está a passar no ecrã.','Abrir a ARCA TV ↗');
-externo('orientacao','Orientação QR','🧭','teal','Atividades','Administração da app de Orientação por QR: entrar como administrador.','https://arcadajuda.pt/orientacao/qr/#admin',
+externo('orientacao','Orientação QR — Administração','🧭','teal','Atividades','Administração da app de Orientação por QR: entrar como administrador.','https://arcadajuda.pt/orientacao/qr/#admin',
   'A administração da Orientação QR abre num separador próprio. Entra-se com a conta de administrador dessa app.','Abrir a administração da Orientação QR ↗');
+/* v3.9.114: dois cartões novos — a app de Orientação QR como a vê quem participa (janela do tamanho de um telemóvel) e Imagens e PDF */
+ARCA.register({id:'orientacaoapp',title:'Orientação QR — App',icon:'📱',color:'teal',group:'Atividades',desc:'A app como a vê quem participa, numa janela do tamanho de um telemóvel (sem entrar como administrador).',roles:['direcao','admin'],externo:'https://arcadajuda.pt/orientacao/qr/',popup:true,semMenu:true,mount:function(el){el.appendChild(ARCA.h('div',{class:'card'},ARCA.h('h3',{text:'Orientação QR — App'}),ARCA.h('p',{class:'muted',text:'Abre a app de Orientação QR como a vê quem participa, numa janela do tamanho de um telemóvel.'}),ARCA.h('p',{style:{marginTop:'12px'}},ARCA.h('a',{class:'btn',href:'https://arcadajuda.pt/orientacao/qr/',target:'_blank',rel:'noopener',text:'Abrir a app ↗'}))))}});
+ARCA.register({id:'imagenspdf',title:'Imagens e PDF',icon:'🖼️',color:'sky',group:'Comunicação',desc:'Fotos em PDF e PDF em imagens. Abre num separador próprio.',roles:['direcao','admin'],externo:'https://www.arcadajuda.pt/apkImagensPdf',semMenu:true,mount:function(el){el.appendChild(ARCA.h('div',{class:'card'},ARCA.h('h3',{text:'Imagens e PDF'}),ARCA.h('p',{class:'muted',text:'Converte fotos em PDF e PDF em imagens. Abre num separador próprio.'}),ARCA.h('p',{style:{marginTop:'12px'}},ARCA.h('a',{class:'btn',href:'https://www.arcadajuda.pt/apkImagensPdf',target:'_blank',rel:'noopener',text:'Abrir Imagens e PDF ↗'}))))}});
 })();
 
 /* Áreas ainda não migradas: ligam à aplicação atual (que continua a funcionar). */
