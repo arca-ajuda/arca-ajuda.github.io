@@ -828,6 +828,7 @@ function go404(v){v.appendChild(A.h('div',{class:'card'},A.h('h3',{text:'Página
 
 /* ícones de linha (estilo único, herdam a cor da área) */
 var LI={
+orientacao:'<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
 financeiro:'<path d="M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
 socios:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
 faturas:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>',
@@ -859,7 +860,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.111|14/12/2026 17:48'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.112|15/12/2026 11:15'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -3297,6 +3298,8 @@ externo('atletismo','Atletismo','🏅','sky','Atividades','Atletas, provas e res
   'A app de Atletismo abre num separador próprio. Entra-se com a mesma conta (email e palavra-passe).','Abrir a app de Atletismo ↗');
 externo('tv','ARCA TV','📺','purple','Comunicação','Ver o que está a passar na TV da ARCA, com os botões de navegação.','https://www.arcadajuda.pt/tv?nav=1',
   'A ARCA TV abre num separador próprio, com os botões de navegação, para ver o que está a passar no ecrã.','Abrir a ARCA TV ↗');
+externo('orientacao','Orientação QR','🧭','teal','Atividades','Administração da app de Orientação por QR: entrar como administrador.','https://arcadajuda.pt/orientacao/qr/#admin',
+  'A administração da Orientação QR abre num separador próprio. Entra-se com a conta de administrador dessa app.','Abrir a administração da Orientação QR ↗');
 })();
 
 /* Áreas ainda não migradas: ligam à aplicação atual (que continua a funcionar). */
