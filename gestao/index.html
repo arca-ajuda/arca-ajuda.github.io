@@ -305,6 +305,13 @@ body.on-home.on-home #bar .brand img{height:54px}
 body.on-home.on-home #bar .brand b{font-family:ArcaMistral,ArcaLogo,"Kaushan Script","Segoe Script",cursive;font-weight:400;font-size:34px;letter-spacing:.3px;color:var(--navy)}
 @media (min-width:761px){.tile.tile{display:grid!important;grid-template-columns:auto 1fr;grid-template-areas:"tg tg" "ic nm" "ds ds" "ch ch";column-gap:11px;row-gap:5px;align-items:center;align-content:start}
 .tile.tile .tg{grid-area:tg}.tile.tile .ic{grid-area:ic}.tile.tile h3{grid-area:nm;font-size:15px;margin:0}.tile.tile p{grid-area:ds;align-self:start}.tile.tile .chip{grid-area:ch}}
+/* v3.9.151: cartões da página principal um pouco maiores */
+@media (min-width:761px){.tile.tile{padding:17px 20px;row-gap:8px;column-gap:14px;border-radius:16px}
+.tile.tile .tg{font-size:11px}
+.tile.tile .ic{width:48px;height:48px;border-radius:14px}
+.tile.tile .ic svg.li{width:26px;height:26px}
+.tile.tile h3{font-size:18px}
+.tile.tile p{font-size:13.5px;line-height:1.4;-webkit-line-clamp:3}}
 /* v3.9.147: ícones do ecrã principal mais coloridos (cada área com a sua cor) */
 .tile[data-id]{border-color:color-mix(in srgb,var(--g1,var(--a)) 28%,var(--line));border-top-color:var(--g2,var(--a));background-image:linear-gradient(160deg,color-mix(in srgb,var(--g1,var(--a)) 15%,transparent),color-mix(in srgb,var(--g1,var(--a)) 3%,transparent) 70%)}
 .tile[data-id] .ic{background:linear-gradient(135deg,var(--g1,var(--a)),var(--g2,var(--a)));color:#fff;box-shadow:0 4px 10px -2px color-mix(in srgb,var(--g2,var(--a)) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
@@ -934,7 +941,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.150|16/12/2026 11:04'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.151|16/12/2026 11:08'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
