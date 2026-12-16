@@ -1,0 +1,37 @@
+{
+  "name": "Rádios de Portugal e Madeira",
+  "short_name": "Rádios PT",
+  "description": "Ouve as principais rádios portuguesas e da Madeira online.",
+  "lang": "pt-PT",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14307d",
+  "theme_color": "#14307d",
+  "categories": [
+    "music",
+    "entertainment",
+    "news"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
