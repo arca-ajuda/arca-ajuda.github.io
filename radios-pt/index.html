@@ -599,9 +599,9 @@ function tryUrl(url,my){
     const tm=setTimeout(()=>fin(false),/\.m3u8/i.test(url)?20000:9000);
     au.addEventListener('playing',onP); au.addEventListener('error',onE);
     try{
-      if(/\.m3u8(\?|$)/i.test(url) && !au.canPlayType('application/vnd.apple.mpegurl')){
-        await loadHls();
-        if(!window.Hls||!Hls.isSupported()) return fin(false);
+      if(/\.m3u8(\?|$)/i.test(url) ){
+        try{await loadHls()}catch(e){}
+        if(!window.Hls||!Hls.isSupported()){ au.src=url; const q0=au.play(); if(q0&&q0.catch)q0.catch(()=>{}); return; }
         hls=new Hls({lowLatencyMode:false});
         hls.on(Hls.Events.ERROR,(_,d)=>{ if(d.fatal) fin(false) });
         hls.loadSource(url); hls.attachMedia(au);
@@ -830,7 +830,7 @@ try{ if(document.body.classList.contains('appmode')){
   setTimeout(fix,120); setTimeout(fix,700); /* formato fixo (uma só vez, sem ciclo) */
 }}catch(e){}
 /* v14: atualização automática da app */
-const RPT_BUILD='20261216h';
+const RPT_BUILD='20261216i';
 async function chkUpd(){ try{ const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}); const t=await r.text(); const m=t.match(/RPT_BUILD='(\d{8}[a-z])'/); if(m&&m[1]>RPT_BUILD){ location.reload(); } }catch(e){} }
 setTimeout(chkUpd,15000); setInterval(chkUpd,300000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) chkUpd(); });
