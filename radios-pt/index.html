@@ -270,6 +270,13 @@ body.appmode .now .t b{font-size:1rem!important}
 body.appmode>.tabs{order:9;flex:0 0 auto;margin:0;max-width:none;padding:7px 10px 9px;border-top:1px solid var(--line);background:var(--card);justify-content:center}
 body.appmode .iconbtn.sleepib .tx{display:none}
 body.appmode .iconbtn.sleepib .ic{font-size:1.15rem}
+
+/* v15: estrela de favorita em cada cartão (janela) */
+body.appmode .card .acts{display:block!important;position:absolute;top:1px;left:1px;width:auto;height:auto;z-index:2}
+body.appmode .card .acts [data-a=edit]{display:none!important}
+body.appmode .card .acts .fav{width:22px;height:22px;min-width:0;padding:0;margin:0;border-radius:7px;background:none;font-size:.82rem;line-height:1;opacity:.5}
+body.appmode .card .acts .fav:hover{opacity:1;background:rgba(15,35,71,.08)}
+body.appmode .card .acts .fav.on{opacity:1;color:#e8b50c}
 </style>
 </head>
 <body>
@@ -784,7 +791,7 @@ try{ if(document.body.classList.contains('appmode')){
   setTimeout(fix,120); setTimeout(fix,700); /* formato fixo (uma só vez, sem ciclo) */
 }}catch(e){}
 /* v14: atualização automática da app */
-const RPT_BUILD='20261216c';
+const RPT_BUILD='20261216d';
 async function chkUpd(){ try{ const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}); const t=await r.text(); const m=t.match(/RPT_BUILD='(\d{8}[a-z])'/); if(m&&m[1]>RPT_BUILD){ location.reload(); } }catch(e){} }
 setTimeout(chkUpd,15000); setInterval(chkUpd,300000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) chkUpd(); });
