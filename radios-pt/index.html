@@ -476,7 +476,7 @@ function render(){
     }
     root.appendChild(sec);
   }
-  if(!any) root.innerHTML='<div class="empty">Nenhuma rádio encontrada.</div>';
+  if(!any) root.innerHTML='<div class="empty">'+(filter==='fav'&&!(document.querySelector('#q')||{}).value?'Ainda não tens favoritas.<br>Toca na ☆ de uma rádio para a guardar aqui.':'Nenhuma rádio encontrada.')+'</div>';
 }
 $('#list').addEventListener('click',e=>{
   const card=e.target.closest('.card'); if(!card)return;
@@ -817,7 +817,7 @@ try{ if(document.body.classList.contains('appmode')){
   setTimeout(fix,120); setTimeout(fix,700); /* formato fixo (uma só vez, sem ciclo) */
 }}catch(e){}
 /* v14: atualização automática da app */
-const RPT_BUILD='20261216e';
+const RPT_BUILD='20261216f';
 async function chkUpd(){ try{ const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}); const t=await r.text(); const m=t.match(/RPT_BUILD='(\d{8}[a-z])'/); if(m&&m[1]>RPT_BUILD){ location.reload(); } }catch(e){} }
 setTimeout(chkUpd,15000); setInterval(chkUpd,300000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) chkUpd(); });
