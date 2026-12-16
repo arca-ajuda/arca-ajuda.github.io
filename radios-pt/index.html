@@ -238,14 +238,33 @@ body.appmode .vol input{width:120px}
 body.appmode .search{display:none!important}
 body.appmode .top{flex-wrap:nowrap}
 /* v8: logótipos reais das rádios */
-.badge.logo{background:#fff!important;background-image:none!important;color:transparent!important;text-shadow:none!important;position:relative;overflow:hidden}
-.badge.logo img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain;display:block}
+.badge.hasimg{background:transparent!important;background-image:none!important;box-shadow:none!important;color:transparent!important;text-shadow:none!important;position:relative;overflow:hidden;border-radius:8px}
+.badge.hasimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 1px 1.5px rgba(15,35,71,.22))}
+body.appmode .card .badge.hasimg{width:var(--bd,30px)!important;height:var(--bd,30px)!important}
+body.appmode .card .badge:not(.hasimg){width:min(var(--bd,27px),27px)!important;height:min(var(--bd,27px),27px)!important}
+.now .badge.hasimg{width:54px;height:54px;border-radius:10px}
 /* v9: botão Dormir na linha dos filtros */
 .tab.sleepbtn{margin-left:auto}
 body.appmode .tab.sleepbtn .tx{display:none}
 body.appmode .tab.sleepbtn{padding:5px 11px;font-size:.9rem}
 body.appmode .tabs{gap:6px}
 body.appmode .tab{padding:5px 10px}
+/* v10: tudo sem scroll — a altura dos cartões ajusta-se à janela */
+body.appmode main{overflow-y:auto}
+body.appmode .grid{grid-auto-rows:var(--rh,60px)!important}
+body.appmode .card{min-height:0!important;height:var(--rh,60px);box-sizing:border-box;overflow:hidden}
+body.appmode .card .badge{font-size:calc(min(var(--bd,27px),27px)*.3)!important}
+body.appmode .now .badge{display:flex!important;align-items:center;justify-content:center}
+body.appmode.tight .card .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0!important;line-height:1.15}
+body.appmode.tight .group h2{margin:2px 0 4px}
+/* v11: volume na linha do título, leitor numa só linha */
+body.appmode .top .side{display:flex;margin-left:auto;width:auto;justify-content:flex-end;align-items:center;gap:6px;flex:0 1 auto}
+body.appmode .top .vol input{width:96px}
+body.appmode .pin{grid-template-columns:minmax(0,1fr) auto auto!important;grid-template-areas:"now ctrl extra"!important;gap:6px 8px!important}
+body.appmode .ctrl{gap:4px!important}
+body.appmode .pp{width:42px!important;height:42px!important}
+body.appmode .player{padding:6px 12px!important}
+body.appmode .now .t b{font-size:1rem!important}
 </style>
 </head>
 <body>
@@ -467,10 +486,10 @@ async function lookup(s){
 let LOGOS=LS.get('rpt_logos',{}), LTRY=LS.get('rpt_logo_try',{});
 function paintLogo(b,id){
   if(!b)return;
-  b.classList.remove('logo'); const o=b.querySelector('img'); if(o)o.remove();
+  b.classList.remove('hasimg'); const o=b.querySelector('img'); if(o)o.remove();
   const u=LOGOS[id]; if(!u)return;
   const im=new Image(); im.alt=''; im.decoding='async'; im.referrerPolicy='no-referrer';
-  im.onload=()=>{ if(im.naturalWidth>8) b.classList.add('logo'); else im.remove(); };
+  im.onload=()=>{ if(im.naturalWidth>8) b.classList.add('hasimg'); else im.remove(); };
   im.onerror=()=>{ im.remove(); delete LOGOS[id]; LS.set('rpt_logos',LOGOS); };
   im.src=u; b.appendChild(im);
 }
@@ -722,6 +741,32 @@ render=function(){ _render(); updFav(); };
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
+function moveSide(){
+  if(!document.body.classList.contains('appmode'))return;
+  const sd=document.querySelector('.pin .side'), tp=document.querySelector('header .top');
+  if(sd&&tp){ tp.appendChild(sd); }
+}
+function fitApp(){
+  if(!document.body.classList.contains('appmode'))return;
+  const mn=document.querySelector('main'); if(!mn)return;
+  const rs=document.documentElement.style;
+  rs.setProperty('--rh','60px'); rs.setProperty('--bd','30px'); document.body.classList.remove('tight');
+  let rows=0; mn.querySelectorAll('.grid').forEach(g=>{const c=(getComputedStyle(g).gridTemplateColumns.split(' ').length)||1; rows+=Math.ceil(g.children.length/c);});
+  if(!rows)return;
+  const ls=document.querySelector('#list'); const gs=[...mn.querySelectorAll('.group')];
+  const sv=[ls.style.flex, ...gs.map(g=>g.style.flex)]; ls.style.flex='0 0 auto'; gs.forEach(g=>g.style.flex='0 0 auto');
+  const cs=getComputedStyle(mn); const pad=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+  const need=ls.offsetHeight+pad; ls.style.flex=sv[0]; gs.forEach((g,i)=>g.style.flex=sv[i+1]);
+  const delta=need-mn.clientHeight;
+  let rh=Math.floor(60-delta/rows); rh=Math.max(34,Math.min(86,rh));
+  rs.setProperty('--rh',rh+'px'); rs.setProperty('--bd',Math.max(16,Math.min(42,rh-30))+'px');
+  document.body.classList.toggle('tight',rh<54);
+}
+moveSide();
+{ const _r=render; render=function(){ _r.apply(this,arguments); fitApp(); }; }
+window.addEventListener('resize',()=>fitApp());
+try{ new ResizeObserver(()=>fitApp()).observe(document.querySelector('main')); }catch(e){}
+
 render();
 setTimeout(()=>{try{loadLogos()}catch(e){}},600);
 </script>
