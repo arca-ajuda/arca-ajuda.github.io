@@ -941,7 +941,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.152|16/12/2026 11:37'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.153|16/12/2026 11:53'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -3427,9 +3427,9 @@ function mk(){
   n.id='btnRadio';
   ['onclick','data-act','data-tip','data-id'].forEach(function(a){n.removeAttribute(a);});
   n.setAttribute('type','button');n.title='Rádio (abre numa janela própria)';n.setAttribute('aria-label','Rádio');
-  n.style.setProperty('--tc','#7c3aed');
+  n.style.setProperty('--tc','#1B5FA8');
   var sv=n.querySelector('svg');
-  if(sv){sv.innerHTML=ICON;sv.style.setProperty('--tc','#7c3aed');}
+  /* v3.9.153: logo da rádio no botão */if(sv){sv.setAttribute('viewBox','40 40 432 400');sv.innerHTML="<defs><linearGradient id=\"rdB\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#2E86C9\"/><stop offset=\"1\" stop-color=\"#14395f\"/></linearGradient><linearGradient id=\"rdP\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ff6b5e\"/><stop offset=\"1\" stop-color=\"#dc2626\"/></linearGradient></defs><g fill=\"none\" stroke=\"#14395f\" stroke-linecap=\"round\"><path d=\"M150 196 322 100\" stroke-width=\"22\"/><path d=\"M356 82a36 36 0 0 1 16 44M388 60a70 70 0 0 1 28 82\" stroke-width=\"18\" stroke=\"#2E86C9\"/></g><circle cx=\"322\" cy=\"100\" r=\"17\" fill=\"#14395f\"/><rect x=\"72\" y=\"184\" width=\"368\" height=\"252\" rx=\"58\" fill=\"url(#rdB)\"/><circle cx=\"176\" cy=\"310\" r=\"64\" fill=\"#fff\"/><circle cx=\"176\" cy=\"310\" r=\"52\" fill=\"#dbe6fb\"/><g fill=\"#14395f\"><circle cx=\"176\" cy=\"310\" r=\"8\"/><circle cx=\"176\" cy=\"282\" r=\"5\"/><circle cx=\"176\" cy=\"338\" r=\"5\"/><circle cx=\"148\" cy=\"310\" r=\"5\"/><circle cx=\"204\" cy=\"310\" r=\"5\"/><circle cx=\"156\" cy=\"290\" r=\"5\"/><circle cx=\"196\" cy=\"290\" r=\"5\"/><circle cx=\"156\" cy=\"330\" r=\"5\"/><circle cx=\"196\" cy=\"330\" r=\"5\"/></g><rect x=\"274\" y=\"226\" width=\"132\" height=\"54\" rx=\"16\" fill=\"#fff\"/><g stroke=\"#14395f\" stroke-opacity=\".55\" stroke-width=\"5\" stroke-linecap=\"round\"><path d=\"M292 258v14M310 262v10M328 258v14M346 262v10M364 258v14M382 262v10\"/></g><path d=\"M334 238v34\" stroke=\"#ef4444\" stroke-width=\"8\" stroke-linecap=\"round\"/><circle cx=\"340\" cy=\"352\" r=\"42\" fill=\"url(#rdP)\"/><path d=\"M327 331v42l36-21z\" fill=\"#fff\"/>";}
   var wk=document.createTreeWalker(n,NodeFilter.SHOW_TEXT,null),tx,last=null;
   while((tx=wk.nextNode())){if(tx.nodeValue.trim())last=tx;}
   if(last)last.nodeValue=last.nodeValue.replace(/\S[\s\S]*\S|\S/,'Rádio');
