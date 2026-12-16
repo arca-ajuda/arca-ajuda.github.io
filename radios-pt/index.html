@@ -428,6 +428,17 @@ html:not(.night) .dot.ok{background:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,
 html:not(.night) .dot.bad{background:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.18)}
 
 </style>
+<style id="v21">
+
+.cfg-r[data-st=ok]{border-left:3px solid #22c55e}
+.cfg-r[data-st=bad]{border-left:3px solid #ef4444}
+.stl{font-style:normal;font-size:.68rem;font-weight:700;letter-spacing:.02em;color:#8da0bb;white-space:nowrap}
+.cfg-r[data-st=ok] .stl{color:#16a34a}
+.cfg-r[data-st=bad] .stl{color:#dc2626}
+html.night .cfg-r[data-st=ok] .stl{color:#4ade80}
+html.night .cfg-r[data-st=bad] .stl{color:#f87171}
+
+</style>
 </head>
 <body>
 <header>
@@ -935,7 +946,7 @@ try{ if(document.body.classList.contains('appmode')){
   setTimeout(fix,120); setTimeout(fix,700); /* formato fixo (uma só vez, sem ciclo) */
 }}catch(e){}
 /* v14: atualização automática da app */
-const RPT_BUILD='20261216l';
+const RPT_BUILD='20261216m';
 async function chkUpd(){ try{ const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}); const t=await r.text(); const m=t.match(/RPT_BUILD='(\d{8}[a-z])'/); if(m&&m[1]>RPT_BUILD){ location.reload(); } }catch(e){} }
 setTimeout(chkUpd,15000); setInterval(chkUpd,300000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) chkUpd(); });
@@ -1025,6 +1036,18 @@ function w(){var s=q.shift();if(!s)return;T.testStation(s).then(function(ok){put
 setTimeout(auto,6000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(auto,2000)});
 paintAll();
+})();
+</script>
+<script id="v21js">
+(function(){
+function sync(){var L=document.getElementById('cfgList');if(!L)return;var S=LS.get('rpt_stat',{})||{};
+L.querySelectorAll('.cfg-r').forEach(function(r){var id=r.dataset.id,s=S[id],d=r.querySelector('.dot');if(!d)return;
+var cls=s?(s.ok?'ok':'bad'):'unk';d.className='dot '+cls;r.dataset.st=cls;
+var l=r.querySelector('.stl');if(!l){l=document.createElement('em');l.className='stl';var i=r.querySelector('.cfg-t i');if(i)i.after(l)}
+l.textContent=s?(s.ok?'Online':'Offline'):'Por testar'})}
+var o=window.onRptStat;window.onRptStat=function(id,ok){if(o)o(id,ok);sync()};
+var L=document.getElementById('cfgList');if(L)new MutationObserver(sync).observe(L,{childList:true});
+sync();
 })();
 </script>
 </body>
