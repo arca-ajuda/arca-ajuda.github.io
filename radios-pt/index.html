@@ -265,6 +265,11 @@ body.appmode .ctrl{gap:4px!important}
 body.appmode .pp{width:42px!important;height:42px!important}
 body.appmode .player{padding:6px 12px!important}
 body.appmode .now .t b{font-size:1rem!important}
+
+/* v13 */
+body.appmode>.tabs{order:9;flex:0 0 auto;margin:0;max-width:none;padding:7px 10px 9px;border-top:1px solid var(--line);background:var(--card);justify-content:center}
+body.appmode .iconbtn.sleepib .tx{display:none}
+body.appmode .iconbtn.sleepib .ic{font-size:1.15rem}
 </style>
 </head>
 <body>
@@ -745,6 +750,10 @@ function moveSide(){
   if(!document.body.classList.contains('appmode'))return;
   const sd=document.querySelector('.pin .side'), tp=document.querySelector('header .top');
   if(sd&&tp){ tp.appendChild(sd); }
+  /* v13: filtros no fundo da janela; Dormir entre a estrela e as definições */
+  const tb=document.querySelector('header .tabs'); if(tb) document.body.appendChild(tb);
+  const sl=document.getElementById('btnSleep'), xe=document.getElementById('xEdit');
+  if(sl&&xe&&xe.parentNode){ sl.className='iconbtn sleepib'; xe.parentNode.insertBefore(sl,xe); }
 }
 function fitApp(){
   if(!document.body.classList.contains('appmode'))return;
@@ -768,6 +777,12 @@ window.addEventListener('resize',()=>fitApp());
 try{ new ResizeObserver(()=>fitApp()).observe(document.querySelector('main')); }catch(e){}
 
 render();
+/* v12: garante tamanho útil da janela (o Chrome pode lembrar um tamanho pequeno) */
+try{ if(document.body.classList.contains('appmode')){
+  const W=440,H=Math.min(800,(screen.availHeight||800)-40);
+  const fix=()=>{ try{ if(window.outerWidth<400||window.outerHeight<560){ window.resizeTo(W,H); window.moveTo(Math.max(0,(screen.availWidth||1280)-W-30),Math.max(0,Math.round(((screen.availHeight||800)-H)/2))); } }catch(e){} };
+  setTimeout(fix,150); setTimeout(fix,900);
+}}catch(e){}
 setTimeout(()=>{try{loadLogos()}catch(e){}},600);
 </script>
 </body>
