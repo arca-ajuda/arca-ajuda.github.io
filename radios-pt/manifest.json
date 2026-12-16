@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#14307d",
-  "theme_color": "#14307d",
+  "background_color": "#14395f",
+  "theme_color": "#14395f",
   "categories": [
     "music",
     "entertainment",

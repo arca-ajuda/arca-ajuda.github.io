@@ -1,4 +1,4 @@
-const CACHE = 'radios-pt-v5';
+const CACHE = 'radios-pt-v6';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
 
 self.addEventListener('install', e => {
