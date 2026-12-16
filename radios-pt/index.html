@@ -538,7 +538,7 @@ const STATIONS = [
   {id:'antena3',n:'RTP Antena 3',g:'nac',f:'Nacional',t:'A alternativa pop',c:'#db2777',b:'A3',q:'Antena 3',re:/antena\s*3/i,ex:/(madeira|a[cç]ores)/i,urls:[]},
   {id:'m80',n:'M80',g:'nac',f:'Nacional',t:'Clássicos dos anos 70, 80 e 90',c:'#8b5cf6',b:'M80',q:'M80',re:/^m80(\s*-?\s*portugal)?$/i,ex:/(dance|rock|80|90|70|indie|pop|ballad)/i,urls:['https://stream-icy.bauermedia.pt/m80.mp3']},
   {id:'cidade',n:'Cidade FM',g:'nac',f:'Nacional',t:'Hip-hop, R&B e música urbana',c:'#0891b2',b:'CFM',q:'Cidade FM',re:/^cidade(\s*fm)?$/i,ex:/latina/i,urls:['https://stream-icy.bauermedia.pt/cidade.mp3']},
-  {id:'megahits',n:'Mega Hits',g:'nac',f:'Nacional',t:'Os maiores êxitos do momento',c:'#16a34a',b:'MH',q:'Mega Hits',re:/mega\s*hits/i,ex:/(?!)/,urls:['https://stream-icy.bauermedia.pt/megahits.mp3']},
+  {id:'megahits',n:'Mega Hits',g:'nac',f:'Nacional',t:'Os maiores êxitos do momento',c:'#16a34a',b:'MH',q:'Mega Hits',re:/mega\s*hits/i,ex:/(?!)/,urls:['https://playerservices.streamtheworld.com/api/livestream-redirect/MEGA_HITS.mp3','https://playerservices.streamtheworld.com/api/livestream-redirect/MEGA_HITSAAC.aac','https://stream-icy.bauermedia.pt/megahits.mp3']},
   {id:'smooth',n:'Smooth FM',g:'nac',f:'Nacional',t:'Jazz, soul e música suave',c:'#0d9488',b:'SM',q:'Smooth FM',re:/^smooth\s*fm$/i,ex:/(jazz|bossa|blues|vocal)/i,urls:[]},
   {id:'observador',n:'Rádio Observador',g:'nac',f:'Nacional',t:'Informação e opinião',c:'#475569',b:'OBS',q:'Rádio Observador',re:/observador/i,ex:/(?!)/,urls:[]},
   {id:'cmradio',n:'CM Rádio',g:'nac',f:'Nacional',t:'Notícias do Correio da Manhã',c:'#b91c1c',b:'CM',q:'Correio da Manhã Rádio',re:/(correio|cm\s*r)/i,ex:/(?!)/,urls:[]},
@@ -946,7 +946,7 @@ try{ if(document.body.classList.contains('appmode')){
   setTimeout(fix,120); setTimeout(fix,700); /* formato fixo (uma só vez, sem ciclo) */
 }}catch(e){}
 /* v14: atualização automática da app */
-const RPT_BUILD='20261216m';
+const RPT_BUILD='20261216n';
 async function chkUpd(){ try{ const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}); const t=await r.text(); const m=t.match(/RPT_BUILD='(\d{8}[a-z])'/); if(m&&m[1]>RPT_BUILD){ location.reload(); } }catch(e){} }
 setTimeout(chkUpd,15000); setInterval(chkUpd,300000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) chkUpd(); });
