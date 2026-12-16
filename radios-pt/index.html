@@ -301,6 +301,10 @@ html.night .btn{background:#22324d;color:#e8eef9}
 html.night .btn.pri{background:var(--acc);color:#04210f}
 html.night .badge.hasimg img{filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 html.night .card .acts .fav.on{color:#facc15}
+
+/* v17: assinatura do autor */
+.autor{text-align:right;padding:2px 14px 6px;font-size:.62rem;color:var(--mut);opacity:.55;letter-spacing:.02em}
+body.appmode .autor{order:10;flex:0 0 auto;text-align:center;padding:0 10px 4px}
 </style>
 </head>
 <body>
@@ -817,7 +821,7 @@ try{ if(document.body.classList.contains('appmode')){
   setTimeout(fix,120); setTimeout(fix,700); /* formato fixo (uma só vez, sem ciclo) */
 }}catch(e){}
 /* v14: atualização automática da app */
-const RPT_BUILD='20261216f';
+const RPT_BUILD='20261216g';
 async function chkUpd(){ try{ const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}); const t=await r.text(); const m=t.match(/RPT_BUILD='(\d{8}[a-z])'/); if(m&&m[1]>RPT_BUILD){ location.reload(); } }catch(e){} }
 setTimeout(chkUpd,15000); setInterval(chkUpd,300000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) chkUpd(); });
@@ -828,5 +832,6 @@ function applyTheme(t){ document.documentElement.classList.toggle('night',t==='n
 { let th=LS.get(THEME_KEY,'light'); applyTheme(th); document.querySelectorAll('#scrRow button').forEach(b=>b.addEventListener('click',()=>{ th=b.dataset.t; LS.set(THEME_KEY,th); applyTheme(th); })); }
 setTimeout(()=>{try{loadLogos()}catch(e){}},600);
 </script>
+<div class="autor" id="arcaAutor">© 2026 Paulo Gonçalves</div>
 </body>
 </html>
