@@ -941,7 +941,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.155|16/12/2026 12:23'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.156|16/12/2026 12:25'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -3412,7 +3412,7 @@ function openRadio(){
   try{if(RW&&!RW.closed){RW.focus();return;}}catch(e){}
   var sw=(screen.availWidth||1280),sh=(screen.availHeight||800);
   var w=Math.min(440,sw),h=Math.min(800,sh-40),l=Math.max(0,sw-w-30),t=Math.max(0,Math.round((sh-h)/2));
-  RW=window.open((window.__radOK?'/radios/index.html?app&_='+Date.now()+':'https://arca-ajuda.github.io/radios-pt/index.html?app&_='+Date.now()+'),'radiosPT','popup=yes,width='+w+',height='+h+',left='+l+',top='+t+',resizable=yes,scrollbars=no');
+  RW=window.open((window.__radOK?'/radios/index.html?app&_='+Date.now()+'':'https://arca-ajuda.github.io/radios-pt/index.html?app&_='+Date.now()+''),'radiosPT','popup=yes,width='+w+',height='+h+',left='+l+',top='+t+',resizable=yes,scrollbars=no');
   if(RW){try{RW.opener=null;}catch(e){}}else{window.open('https://arca-ajuda.github.io/radios-pt/index.html','_blank');}
 }
 function mk(){
