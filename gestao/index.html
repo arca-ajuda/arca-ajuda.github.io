@@ -294,6 +294,25 @@ body.bar-auto:not(.bar-show):not(.out) #barHot{display:block;position:fixed;top:
 .fs-top .ic{width:26px;height:23px;border-radius:7px}
 .fs-top svg.li{width:16px;height:16px}
 @media (max-width:760px){.nav-i{flex:0 0 auto;min-width:54px}.fs-top{min-width:50px}}
+/* v3.9.147: ícones do ecrã principal mais coloridos (cada área com a sua cor) */
+.tile[data-id]{border-color:color-mix(in srgb,var(--g1,var(--a)) 28%,var(--line));border-top-color:var(--g2,var(--a));background-image:linear-gradient(160deg,color-mix(in srgb,var(--g1,var(--a)) 15%,transparent),color-mix(in srgb,var(--g1,var(--a)) 3%,transparent) 70%)}
+.tile[data-id] .ic{background:linear-gradient(135deg,var(--g1,var(--a)),var(--g2,var(--a)));color:#fff;box-shadow:0 4px 10px -2px color-mix(in srgb,var(--g2,var(--a)) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
+.tile[data-id] .ic svg.li{stroke-width:2}
+.tile[data-id="financeiro"]{--g1:#14b8a6;--g2:#0f766e}
+.tile[data-id="socios"]{--g1:#3b82f6;--g2:#1d4ed8}
+.tile[data-id="faturas"]{--g1:#a855f7;--g2:#7e22ce}
+.tile[data-id="atas"]{--g1:#6366f1;--g2:#4338ca}
+.tile[data-id="oficios"]{--g1:#fb923c;--g2:#ea580c}
+.tile[data-id="atl"]{--g1:#facc15;--g2:#ca8a04}
+.tile[data-id="salas"]{--g1:#06b6d4;--g2:#0e7490}
+.tile[data-id="inscricoes"]{--g1:#f43f5e;--g2:#be123c}
+.tile[data-id="orientacaoapp"]{--g1:#0ea5e9;--g2:#0369a1}
+.tile[data-id="atletismo"]{--g1:#84cc16;--g2:#4d7c0f}
+.tile[data-id="parceiros"]{--g1:#ec4899;--g2:#be185d}
+.tile[data-id="cartazes"]{--g1:#d946ef;--g2:#a21caf}
+.tile[data-id="tv"]{--g1:#ef4444;--g2:#b91c1c}
+.tile[data-id="carrinha"]{--g1:#f59e0b;--g2:#b45309}
+.tile[data-id="imagenspdf"]{--g1:#22c55e;--g2:#15803d}
 #bar .tools{margin-left:4px;padding-left:6px;border-left:1px solid var(--line);gap:3px}
 #bar .tools .btn.sm{min-width:30px;width:30px;height:30px;padding:0;font-size:13px;line-height:1;display:inline-grid;place-items:center;border-radius:9px}
 #bar .tools .lbl,#bar #driveBtn{display:none!important}
@@ -896,7 +915,7 @@ function home(v){
   var o=ordenados();
   o.pri.concat(o.rest).forEach(function(m){
     any=true;
-    t.appendChild(A.h('button',{class:'tile c-'+m.color+(m.soon?' soon':''),type:'button',title:(m.dica||null),onclick:function(){ if(m.externo){ try{A.log(m.id,'','Abriu '+m.title)}catch(e){} window.open(m.externo,m.popup?'orientacao_tel':'_blank',m.popup?'popup=yes,width=430,height=900,noopener':'noopener'); return; } A.go(m.id) }},
+    t.appendChild(A.h('button',{class:'tile c-'+m.color+(m.soon?' soon':''),'data-id':m.id,type:'button',title:(m.dica||null),onclick:function(){ if(m.externo){ try{A.log(m.id,'','Abriu '+m.title)}catch(e){} window.open(m.externo,m.popup?'orientacao_tel':'_blank',m.popup?'popup=yes,width=430,height=900,noopener':'noopener'); return; } A.go(m.id) }},
       A.h('small',{class:'tg',text:m.group}),(function(){var d=A.h('div',{class:'ic'});setIcon(d,m.id,m.icon);return d})(),A.h('h3',{text:m.title}),A.h('p',{text:m.desc||''}),
       m.soon?A.chip('Em breve','mute'):null));
   });
@@ -904,7 +923,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.146|15/12/2026 23:51'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.147|16/12/2026 10:53'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
