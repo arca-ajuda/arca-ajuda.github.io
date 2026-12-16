@@ -277,6 +277,30 @@ body.appmode .card .acts [data-a=edit]{display:none!important}
 body.appmode .card .acts .fav{width:22px;height:22px;min-width:0;padding:0;margin:0;border-radius:7px;background:none;font-size:.82rem;line-height:1;opacity:.5}
 body.appmode .card .acts .fav:hover{opacity:1;background:rgba(15,35,71,.08)}
 body.appmode .card .acts .fav.on{opacity:1;color:#e8b50c}
+
+/* v16: ecrã claro/escuro (botão da lua) */
+dialog .scr{display:flex;gap:8px;margin:2px 0 12px}
+dialog .scr .btn{flex:1;padding:9px 10px;border:1px solid var(--line)}
+dialog .scr .btn[aria-pressed=true]{background:linear-gradient(135deg,#1B5FA8,#1d4ed8);border-color:#1d4ed8;color:#fff}
+html.night{--bg:#0b1424;--card:#16233a;--card2:#1d2e4a;--line:#2a3b58;--txt:#e8eef9;--mut:#93a4bf;color-scheme:dark}
+html.night,html.night body{background:#0b1424;color:#e8eef9}
+html.night header{background:rgba(11,20,36,.96)}
+html.night .mist{color:#a9ccff}
+html.night .group h2{color:#bcd5ff}
+html.night .search input,html.night .hbtn,html.night .tab,html.night .group h2 span.n,html.night dialog,html.night dialog input[type=url],html.night dialog select,html.night .tip{background:#16233a;color:#e8eef9}
+html.night .tab[aria-pressed=true]{background:linear-gradient(135deg,#1B5FA8,#1d4ed8);color:#fff}
+html.night .card{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 24%,#16233a),#16233a 75%);border-color:color-mix(in srgb,var(--c) 42%,#2a3b58);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+html.night .card:hover{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 32%,#16233a),#16233a 75%)}
+html.night .card .nm,html.night .now .t b{color:#e8eef9}
+html.night .card .sub,html.night .card .tag{color:#9fb0c9}
+html.night .iconbtn{color:#9fb0c9}
+html.night .iconbtn:hover{background:rgba(255,255,255,.08);color:#fff}
+html.night .player,html.night body.appmode .player{background:linear-gradient(145deg,color-mix(in srgb,var(--st,#1B5FA8) 32%,#101c30),#101c30 80%);border-color:#2a3b58;box-shadow:none}
+html.night body.appmode>.tabs{background:#101c30}
+html.night .btn{background:#22324d;color:#e8eef9}
+html.night .btn.pri{background:var(--acc);color:#04210f}
+html.night .badge.hasimg img{filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+html.night .card .acts .fav.on{color:#facc15}
 </style>
 </head>
 <body>
@@ -333,7 +357,9 @@ body.appmode .card .acts .fav.on{opacity:1;color:#e8b50c}
 </dialog>
 
 <dialog id="dlgSleep">
-  <h3>Temporizador</h3>
+  <h3>Dormir e ecrã</h3>
+  <p>Ecrã:</p>
+  <div class="scr" id="scrRow"><button class="btn" type="button" data-t="light" aria-pressed="true">☀ Claro</button><button class="btn" type="button" data-t="night" aria-pressed="false">🌙 Escuro</button></div>
   <p>A rádio pára sozinha ao fim de:</p>
   <select id="sSel">
     <option value="0">Desligado</option>
@@ -791,11 +817,15 @@ try{ if(document.body.classList.contains('appmode')){
   setTimeout(fix,120); setTimeout(fix,700); /* formato fixo (uma só vez, sem ciclo) */
 }}catch(e){}
 /* v14: atualização automática da app */
-const RPT_BUILD='20261216d';
+const RPT_BUILD='20261216e';
 async function chkUpd(){ try{ const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}); const t=await r.text(); const m=t.match(/RPT_BUILD='(\d{8}[a-z])'/); if(m&&m[1]>RPT_BUILD){ location.reload(); } }catch(e){} }
 setTimeout(chkUpd,15000); setInterval(chkUpd,300000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) chkUpd(); });
 try{ navigator.serviceWorker&&navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(window.__rptSw){ location.reload(); } window.__rptSw=1; }); }catch(e){}
+/* v16: tema claro/escuro */
+const THEME_KEY='rpt_theme';
+function applyTheme(t){ document.documentElement.classList.toggle('night',t==='night'); document.querySelectorAll('#scrRow button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t))); }
+{ let th=LS.get(THEME_KEY,'light'); applyTheme(th); document.querySelectorAll('#scrRow button').forEach(b=>b.addEventListener('click',()=>{ th=b.dataset.t; LS.set(THEME_KEY,th); applyTheme(th); })); }
 setTimeout(()=>{try{loadLogos()}catch(e){}},600);
 </script>
 </body>
