@@ -294,6 +294,10 @@ body.bar-auto:not(.bar-show):not(.out) #barHot{display:block;position:fixed;top:
 .fs-top .ic{width:26px;height:23px;border-radius:7px}
 .fs-top svg.li{width:16px;height:16px}
 @media (max-width:760px){.nav-i{flex:0 0 auto;min-width:54px}.fs-top{min-width:50px}}
+/* v3.9.148: logo maior e nome «ARCA d'Ajuda» em letra Mistral (se não existir no aparelho, usa uma letra parecida) */
+#bar .brand img{height:50px}
+#bar .brand{gap:10px}
+#bar .brand b{font-family:ArcaLogo,"Kaushan Script","Segoe Script",cursive;font-weight:400;font-size:18px;letter-spacing:.4px;color:var(--navy)}
 /* v3.9.147: ícones do ecrã principal mais coloridos (cada área com a sua cor) */
 .tile[data-id]{border-color:color-mix(in srgb,var(--g1,var(--a)) 28%,var(--line));border-top-color:var(--g2,var(--a));background-image:linear-gradient(160deg,color-mix(in srgb,var(--g1,var(--a)) 15%,transparent),color-mix(in srgb,var(--g1,var(--a)) 3%,transparent) 70%)}
 .tile[data-id] .ic{background:linear-gradient(135deg,var(--g1,var(--a)),var(--g2,var(--a)));color:#fff;box-shadow:0 4px 10px -2px color-mix(in srgb,var(--g2,var(--a)) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
@@ -923,7 +927,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.147|16/12/2026 10:53'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.148|16/12/2026 10:57'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
