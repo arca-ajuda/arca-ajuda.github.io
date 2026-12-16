@@ -439,6 +439,26 @@ html.night .cfg-r[data-st=ok] .stl{color:#4ade80}
 html.night .cfg-r[data-st=bad] .stl{color:#f87171}
 
 </style>
+<style id="v22">
+
+/* v22: escuro mais equilibrado (logos visiveis) */
+html.night body{background:radial-gradient(700px 360px at 0% -10%,rgba(14,156,124,.30),transparent 60%),radial-gradient(700px 420px at 100% 0,rgba(27,95,168,.5),transparent 58%),#17385f}
+html.night header{background:linear-gradient(180deg,#1d4678,#173b69);border-bottom:1px solid rgba(255,255,255,.12)}
+html.night body.appmode .player,html.night .player{background:linear-gradient(145deg,color-mix(in srgb,var(--st,#1B5FA8) 38%,#1a4273),#1a4273 88%);border-bottom:1px solid rgba(255,255,255,.12)}
+html.night .card{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 28%,#244f84),#1d4273 82%);border:1px solid rgba(255,255,255,.16);border-top:3px solid var(--c);box-shadow:0 10px 20px -12px rgba(0,0,0,.55)}
+html.night .card:hover{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 38%,#244f84),#1d4273 82%)}
+html.night .card .sub,html.night .card .tag{color:#c3d3ea}
+html.night .group h2{color:#b9cde8}
+html.night .badge.hasimg{background:#f3f6fb}
+html.night body.appmode>.tabs,html.night body.appmode .tabs{background:#13305a;border-top:1px solid rgba(255,255,255,.12)}
+html.night .tab{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}
+html.night body.appmode .autor,html.night .autor{background:#13305a;color:#8aa4c8}
+html.night #cfgp{background:#17385f}
+html.night .cfg-h{background:linear-gradient(180deg,#1d4678,#173b69)}
+html.night .cfg-r,html.night #cfgAdd{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.16)}
+html.night .badge:has(>img){background:#f3f6fb!important}
+
+</style>
 </head>
 <body>
 <header>
@@ -946,7 +966,7 @@ try{ if(document.body.classList.contains('appmode')){
   setTimeout(fix,120); setTimeout(fix,700); /* formato fixo (uma só vez, sem ciclo) */
 }}catch(e){}
 /* v14: atualização automática da app */
-const RPT_BUILD='20261216n';
+const RPT_BUILD='20261216o';
 async function chkUpd(){ try{ const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}); const t=await r.text(); const m=t.match(/RPT_BUILD='(\d{8}[a-z])'/); if(m&&m[1]>RPT_BUILD){ location.reload(); } }catch(e){} }
 setTimeout(chkUpd,15000); setInterval(chkUpd,300000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) chkUpd(); });
