@@ -306,6 +306,17 @@ html.night .card .acts .fav.on{color:#facc15}
 .autor{text-align:right;padding:2px 14px 6px;font-size:.62rem;color:var(--mut);opacity:.55;letter-spacing:.02em}
 body.appmode .autor{order:10;flex:0 0 auto;text-align:center;padding:0 10px 4px}
 </style>
+<style id="v17">
+/* v17: fundo azul ARCA para destacar a app */
+html:not(.night) body{background:radial-gradient(900px 420px at 15% -8%,rgba(14,156,124,.38),transparent 60%),radial-gradient(800px 480px at 100% 0,rgba(27,95,168,.55),transparent 55%),linear-gradient(165deg,#0d2b4e,#14395f 55%,#0f4a63)}
+html:not(.night) .group h2{color:#fff;letter-spacing:.02em}
+html:not(.night) .group h2 span.n{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.24);color:#e3edf9}
+html:not(.night) .card{box-shadow:0 8px 18px -8px rgba(0,0,0,.55)}
+html:not(.night) .empty{color:#cfe0f3}
+html:not(.night) header{background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.28);border-bottom:0}
+html:not(.night) .autor{color:#fff;opacity:.6}
+html:not(.night) body.appmode .autor{background:#fff;color:#64748b;opacity:.9}
+</style>
 </head>
 <body>
 <header>
@@ -413,14 +424,12 @@ const STATIONS = [
   // ---- Madeira ----
   {id:'a1mad',n:'RTP Antena 1 Madeira',g:'mad',f:'104.6 FM',t:'Da Madeira para o Mundo',c:'#b91c1c',b:'A1M',q:'Antena 1 Madeira',re:/madeira/i,ex:/(?!)/,urls:[]},
   {id:'a3mad',n:'RTP Antena 3 Madeira',g:'mad',f:'89.8 FM',t:'A alternativa pop na Madeira',c:'#be185d',b:'A3M',q:'Antena 3 Madeira',re:/madeira/i,ex:/(?!)/,urls:[]},
-  {id:'tsfmad',n:'TSF Madeira',g:'mad',f:'100.0 FM',t:'Notícias e informação regional',c:'#0284c7',b:'TSFM',q:'TSF Madeira',re:/madeira/i,ex:/(?!)/,urls:[]},
   {id:'popular',n:'Rádio Popular',g:'mad',f:'101.0 FM',t:'Música nacional · Câmara de Lobos',c:'#ea580c',b:'POP',q:'Rádio Popular',re:/popular/i,ex:/(?!)/,urls:[]},
-  {id:'funchalfm',n:'Rádio Funchal FM',g:'mad',f:'Web',t:'Pop adulto · Funchal',c:'#059669',b:'FFM',q:'Rádio Funchal',re:/funchal/i,ex:/(posto)/i,urls:[]},
   {id:'festival',n:'Rádio Festival',g:'mad',f:'98.4 FM',t:'Entretenimento e conversa',c:'#d97706',b:'FES',q:'Rádio Festival',re:/festival/i,ex:/(?!)/,urls:[]},
   {id:'palmeira',n:'Rádio Palmeira',g:'mad',f:'FM',t:'Rádio local da Madeira',c:'#65a30d',b:'PAL',q:'Rádio Palmeira',re:/palmeira/i,ex:/(?!)/,urls:[]},
   {id:'calheta',n:'Rádio Calheta',g:'mad',f:'98.8 FM',t:'Rádio local · Calheta',c:'#0369a1',b:'CAL',q:'Rádio Calheta',re:/calheta/i,ex:/(?!)/,urls:[]},
   {id:'zarco',n:'Rádio Zarco',g:'mad',f:'89.6 FM',t:'Rádio local · Machico',c:'#9333ea',b:'ZAR',q:'Rádio Zarco',re:/zarco/i,ex:/(?!)/,urls:[]},
-  {id:'jm888',n:'88.8 JM',g:'mad',f:'88.8 FM',t:'Música alternativa · Funchal',c:'#1d4ed8',b:'JM',q:'88.8 JM',re:/(88\.?8|jm)/i,ex:/(?!)/,urls:[]},
+  {id:'jm888',n:'88.8 JM',g:'mad',f:'88.8 FM',t:'Música alternativa · Funchal',c:'#1d4ed8',b:'JM',q:'Rádio JM',re:/(88\.?8|jm)/i,ex:/(?!)/,urls:[]},
   {id:'cantinho',n:'Rádio Cantinho da Madeira',g:'mad',f:'Web',t:'Música regional',c:'#a16207',b:'CDM',q:'Cantinho da Madeira',re:/cantinho/i,ex:/(?!)/,urls:[]},
   {id:'posto',n:'Posto Emissor do Funchal',g:'mad',f:'FM',t:'Rádio cultural · Funchal',c:'#4d7c0f',b:'PEF',q:'Posto Emissor do Funchal',re:/posto/i,ex:/(?!)/,urls:[]}
 ];
@@ -587,7 +596,7 @@ function tryUrl(url,my){
     let done=false;
     const fin=ok=>{ if(done)return; done=true; clearTimeout(tm); au.removeEventListener('playing',onP); au.removeEventListener('error',onE); resolve(ok); };
     const onP=()=>fin(true), onE=()=>fin(false);
-    const tm=setTimeout(()=>fin(false),9000);
+    const tm=setTimeout(()=>fin(false),/\.m3u8/i.test(url)?20000:9000);
     au.addEventListener('playing',onP); au.addEventListener('error',onE);
     try{
       if(/\.m3u8(\?|$)/i.test(url) && !au.canPlayType('application/vnd.apple.mpegurl')){
@@ -821,7 +830,7 @@ try{ if(document.body.classList.contains('appmode')){
   setTimeout(fix,120); setTimeout(fix,700); /* formato fixo (uma só vez, sem ciclo) */
 }}catch(e){}
 /* v14: atualização automática da app */
-const RPT_BUILD='20261216g';
+const RPT_BUILD='20261216h';
 async function chkUpd(){ try{ const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}); const t=await r.text(); const m=t.match(/RPT_BUILD='(\d{8}[a-z])'/); if(m&&m[1]>RPT_BUILD){ location.reload(); } }catch(e){} }
 setTimeout(chkUpd,15000); setInterval(chkUpd,300000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) chkUpd(); });
