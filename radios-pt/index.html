@@ -332,7 +332,7 @@ html:not(.night) body.appmode .autor{background:#fff;color:#64748b;opacity:.9}
     <button class="tab" data-f="all" aria-pressed="true">Todas</button>
     <button class="tab" data-f="nac" aria-pressed="false">Nacionais</button>
     <button class="tab" data-f="mad" aria-pressed="false">Madeira</button>
-    <button class="tab" data-f="fav" aria-pressed="false">★ Favoritas</button>
+    
     <button class="tab sleepbtn" id="btnSleep" type="button" title="Temporizador para adormecer" aria-label="Dormir (temporizador)"><span class="ic">⏾</span><span class="tx"> Dormir</span></button>
   </div>
 </header>
@@ -348,7 +348,7 @@ html:not(.night) body.appmode .autor{background:#fff;color:#64748b;opacity:.9}
       <div class="badge" id="nBadge" style="background:#334155">♪</div>
       <div class="t"><b id="nName">Escolhe uma rádio</b><span id="nStat">Toca num cartão para ouvir</span></div>
     </div>
-    <div class="pextra"><button class="iconbtn" id="xFav" aria-label="Favorita" title="Favorita">☆</button><button class="iconbtn" id="xEdit" aria-label="Editar link" title="Editar link">⚙</button></div>
+    <div class="pextra"></div>
     <div class="ctrl">
       <button class="iconbtn" id="prev" aria-label="Rádio anterior">⏮</button>
       <button class="pp" id="pp" aria-label="Tocar/Pausar" disabled>▶</button>
@@ -476,11 +476,7 @@ function render(){
           <div style="min-width:0;flex:1"><div class="nm"></div><div class="sub"></div></div>
           <div class="eq" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
-        <div class="tag"></div>
-        <div class="acts">
-          <button class="iconbtn fav${favs.has(s.id)?' on':''}" data-a="fav" aria-label="Favorita" title="Favorita">${favs.has(s.id)?'★':'☆'}</button>
-          <button class="iconbtn" data-a="edit" aria-label="Editar link" title="Editar link">⚙</button>
-        </div>`;
+        <div class="tag"></div>`;
       paintLogo(el.querySelector('.badge'),s.id);
       el.querySelector('.nm').textContent=s.n;
       el.querySelector('.sub').textContent=s.f;
@@ -651,7 +647,7 @@ async function play(s){
   if(my!==token) return;
   if(r==='ok'){ setStat(s.f+' · em direto'); }
   else{
-    setStat('Sem emissão. Toca em ⚙ para colar o link.','err');
+    setStat('Sem emissão de momento. Tenta outra rádio.','err');
     $('#pp').textContent='▶'; document.body.classList.add('paused');
     delete working[s.id]; LS.set('rpt_ok',working);
   }
@@ -768,8 +764,6 @@ const wantApp = new URLSearchParams(location.search).has('app') ||
 function updFav(){ const b=$('#xFav'); if(!b)return; const on=cur&&favs.has(cur.id); b.textContent=on?'★':'☆'; b.style.color=on?'#facc15':''; }
 if(wantApp){
   document.body.classList.add('appmode');
-  $('#xFav').onclick=()=>{ if(!cur)return; favs.has(cur.id)?favs.delete(cur.id):favs.add(cur.id); LS.set('rpt_favs',[...favs]); updFav(); render(); };
-  $('#xEdit').onclick=()=>{ if(cur)openEdit(cur); };
   let lock=false;
   const fit=()=>{
     if(lock)return; lock=true;
@@ -799,7 +793,7 @@ function moveSide(){
   /* v13: filtros no fundo da janela; Dormir entre a estrela e as definições */
   const tb=document.querySelector('header .tabs'); if(tb) document.body.appendChild(tb);
   const sl=document.getElementById('btnSleep'), xe=document.getElementById('xEdit');
-  if(sl&&xe&&xe.parentNode){ sl.className='iconbtn sleepib'; xe.parentNode.insertBefore(sl,xe); }
+  const px=document.querySelector('.pextra'); if(sl&&px){ sl.className='iconbtn sleepib'; px.appendChild(sl); }
 }
 function fitApp(){
   if(!document.body.classList.contains('appmode'))return;
@@ -830,7 +824,7 @@ try{ if(document.body.classList.contains('appmode')){
   setTimeout(fix,120); setTimeout(fix,700); /* formato fixo (uma só vez, sem ciclo) */
 }}catch(e){}
 /* v14: atualização automática da app */
-const RPT_BUILD='20261216i';
+const RPT_BUILD='20261216j';
 async function chkUpd(){ try{ const r=await fetch(location.pathname+'?_='+Date.now(),{cache:'no-store'}); const t=await r.text(); const m=t.match(/RPT_BUILD='(\d{8}[a-z])'/); if(m&&m[1]>RPT_BUILD){ location.reload(); } }catch(e){} }
 setTimeout(chkUpd,15000); setInterval(chkUpd,300000);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) chkUpd(); });
