@@ -1,4 +1,4 @@
-const CACHE = 'radios-pt-v8';
+const CACHE = 'radios-pt-v9';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon.png'];
 
 self.addEventListener('install', e => {
@@ -8,8 +8,10 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
+      .then(keys => { const old = keys.filter(k => k !== CACHE); return Promise.all(old.map(k => caches.delete(k))).then(() => old.length); })
+      .then(n => self.clients.claim().then(() => n))
+      .then(n => n ? self.clients.matchAll({ type: 'window' }) : [])
+      .then(cs => cs.forEach(c => { try { c.navigate(c.url); } catch (e) {} }))
   );
 });
 
@@ -20,7 +22,7 @@ self.addEventListener('fetch', e => {
   // Só guarda em cache os ficheiros da própria app; streams e APIs vão sempre à rede.
   if (url.origin !== location.origin) return;
   e.respondWith(
-    fetch(req)
+    fetch(url.href, { cache: 'no-cache' })
       .then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
