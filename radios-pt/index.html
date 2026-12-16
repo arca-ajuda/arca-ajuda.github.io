@@ -234,6 +234,18 @@ body.appmode .pp{width:44px;height:44px;font-size:1rem}
 body.appmode .side{grid-area:side;display:flex;justify-content:flex-end;width:auto;gap:6px}
 body.appmode .vol input{width:120px}
 @media (max-height:700px){body.appmode .now .badge{display:flex}}
+/* v7: sem pesquisa na janela (todas as rádios à vista) */
+body.appmode .search{display:none!important}
+body.appmode .top{flex-wrap:nowrap}
+/* v8: logótipos reais das rádios */
+.badge.logo{background:#fff!important;background-image:none!important;color:transparent!important;text-shadow:none!important;position:relative;overflow:hidden}
+.badge.logo img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain;display:block}
+/* v9: botão Dormir na linha dos filtros */
+.tab.sleepbtn{margin-left:auto}
+body.appmode .tab.sleepbtn .tx{display:none}
+body.appmode .tab.sleepbtn{padding:5px 11px;font-size:.9rem}
+body.appmode .tabs{gap:6px}
+body.appmode .tab{padding:5px 10px}
 </style>
 </head>
 <body>
@@ -245,13 +257,13 @@ body.appmode .vol input{width:120px}
     </div>
     <div class="search"><input id="q" type="search" placeholder="Procurar rádio…" aria-label="Procurar rádio" autocomplete="off"></div>
     <button class="hbtn install" id="btnInstall" type="button">⬇ Instalar app</button>
-    <button class="hbtn" id="btnSleep" type="button" title="Temporizador para adormecer">⏾ Dormir</button>
   </div>
   <div class="tabs" role="group" aria-label="Filtro">
     <button class="tab" data-f="all" aria-pressed="true">Todas</button>
     <button class="tab" data-f="nac" aria-pressed="false">Nacionais</button>
     <button class="tab" data-f="mad" aria-pressed="false">Madeira</button>
     <button class="tab" data-f="fav" aria-pressed="false">★ Favoritas</button>
+    <button class="tab sleepbtn" id="btnSleep" type="button" title="Temporizador para adormecer" aria-label="Dormir (temporizador)"><span class="ic">⏾</span><span class="tx"> Dormir</span></button>
   </div>
 </header>
 
@@ -399,6 +411,7 @@ function render(){
           <button class="iconbtn fav${favs.has(s.id)?' on':''}" data-a="fav" aria-label="Favorita" title="Favorita">${favs.has(s.id)?'★':'☆'}</button>
           <button class="iconbtn" data-a="edit" aria-label="Editar link" title="Editar link">⚙</button>
         </div>`;
+      paintLogo(el.querySelector('.badge'),s.id);
       el.querySelector('.nm').textContent=s.n;
       el.querySelector('.sub').textContent=s.f;
       el.querySelector('.tag').textContent=s.t;
@@ -422,9 +435,9 @@ $('#list').addEventListener('keydown',e=>{
   }
 });
 $('#q').addEventListener('input',e=>{term=e.target.value.trim().toLowerCase();render()});
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{
+document.querySelectorAll('.tab[data-f]').forEach(b=>b.addEventListener('click',()=>{
   filter=b.dataset.f;
-  document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('.tab[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));
   render();
 }));
 
@@ -448,6 +461,51 @@ async function lookup(s){
     }catch(e){}
   }
   return [];
+}
+
+/* ================= Logótipos (v8) ================= */
+let LOGOS=LS.get('rpt_logos',{}), LTRY=LS.get('rpt_logo_try',{});
+function paintLogo(b,id){
+  if(!b)return;
+  b.classList.remove('logo'); const o=b.querySelector('img'); if(o)o.remove();
+  const u=LOGOS[id]; if(!u)return;
+  const im=new Image(); im.alt=''; im.decoding='async'; im.referrerPolicy='no-referrer';
+  im.onload=()=>{ if(im.naturalWidth>8) b.classList.add('logo'); else im.remove(); };
+  im.onerror=()=>{ im.remove(); delete LOGOS[id]; LS.set('rpt_logos',LOGOS); };
+  im.src=u; b.appendChild(im);
+}
+function repaintLogo(id){
+  document.querySelectorAll('.card[data-id="'+id+'"] .badge').forEach(b=>paintLogo(b,id));
+  const nb=$('#nBadge'); if(nb&&nb.dataset.id===id)paintLogo(nb,id);
+}
+async function findLogo(s){
+  const qs=`name=${encodeURIComponent(s.q)}&countrycode=PT&order=clickcount&reverse=true&limit=40`;
+  for(const m of MIRRORS){
+    try{
+      const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),7000);
+      const r=await fetch(`${m}/json/stations/search?${qs}`,{signal:ctl.signal}); clearTimeout(to);
+      if(!r.ok)continue;
+      const arr=await r.json();
+      const ok=arr.filter(x=>x.favicon&&/^https?:\/\//i.test(x.favicon)&&s.re.test(x.name||'')&&!s.ex.test(x.name||''));
+      ok.sort((a,b)=>((b.favicon.startsWith('https')?1:0)-(a.favicon.startsWith('https')?1:0))||((b.clickcount||0)-(a.clickcount||0)));
+      if(ok.length) return ok[0].favicon.replace(/^http:\/\//i,'https://');
+      return '';
+    }catch(e){}
+  }
+  return null;
+}
+async function loadLogos(){
+  const now=Date.now(), todo=STATIONS.filter(s=>!LOGOS[s.id]&&!(LTRY[s.id]&&now-LTRY[s.id]<3*864e5));
+  let i=0;
+  async function w(){
+    while(i<todo.length){
+      const s=todo[i++]; const u=await findLogo(s);
+      if(u===null)continue;
+      LTRY[s.id]=Date.now(); LS.set('rpt_logo_try',LTRY);
+      if(u){LOGOS[s.id]=u; LS.set('rpt_logos',LOGOS); repaintLogo(s.id);}
+    }
+  }
+  await Promise.all([w(),w(),w()]);
 }
 
 /* ================= Reprodução ================= */
@@ -490,7 +548,7 @@ async function play(s){
   const my=++token; cur=s;
   au.pause(); au.removeAttribute('src'); killHls();
   $('#nName').textContent=s.n;
-  const nb=$('#nBadge'); nb.textContent=s.b; nb.style.background=s.c; document.documentElement.style.setProperty('--st',s.c);
+  const nb=$('#nBadge'); nb.textContent=s.b; nb.style.background=s.c; nb.dataset.id=s.id; paintLogo(nb,s.id); document.documentElement.style.setProperty('--st',s.c);
   $('#pp').disabled=false; $('#pp').textContent='⏸';
   setStat('A ligar…','load'); document.body.classList.remove('paused'); render();
   setMedia(s);
@@ -665,6 +723,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 render();
+setTimeout(()=>{try{loadLogos()}catch(e){}},600);
 </script>
 </body>
 </html>
