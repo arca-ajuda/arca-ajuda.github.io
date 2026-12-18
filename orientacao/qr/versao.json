@@ -1,1 +1,1 @@
-{"v": "1.47", "data": "2026-12-18", "notas": ["Apagar um ponto só com código de 6 dígitos enviado por email à organização.", "Se um ponto não for guardado na base de dados, a app avisa em vez de dizer «Ponto criado».", "No PC, aberta pelo ícone, a janela fica com tamanho de telemóvel.", "O aviso «Instalar» deixa de aparecer depois de a app estar instalada."]}
+{"v": "1.48", "data": "2026-12-18", "notas": ["Pontos apagados na base de dados desaparecem também das apps já instaladas."]}
