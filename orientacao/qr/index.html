@@ -649,7 +649,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.49</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.50</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -14148,7 +14148,7 @@ function pointFormHtml(p){
  <label>Fotos do ponto de interesse (até 5, cada uma com descrição)</label>
  <p class="mut"><small>Mostram-se ao turista, por baixo do nome do ponto, cada uma com a sua descrição em português e em inglês. Com fotos ou texto, o ponto fica marcado com ${POI}.</small></p>
  <div id="edPhotos" class="photos"></div>
- <input type="file" id="edPhFile" accept="image/*" hidden><button class="btn sec sm" id="btnAddPh">📷 Adicionar foto</button>
+ <input type="file" id="edPhFile" accept="image/*" hidden><button class="btn sec sm" id="btnAddPh">📷 Adicionar foto</button><input type="file" id="edPhCam" accept="image/*" capture="environment" hidden><button class="btn sec sm" id="btnCamPh" type="button">📷 Tirar foto</button>
  <div id="edMsg"></div>
  <button class="btn" id="btnSavePt">Guardar</button><button class="btn sec" id="btnCancelPt">Cancelar</button>
  ${n||!p.hist.length?'':`<details style="margin-top:.8rem"><summary class="mut">Histórico (${p.hist.length})</summary><ul class="list">${p.hist.slice(0,8).map(h=>`<li><span><small>${adminTime(h.t)} · ${esc(h.by)}</small><br>${esc(h.txt)}</span></li>`).join('')}</ul></details>`}</div>`;
@@ -15522,7 +15522,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.49';
+ let shown=false;const APP_V='1.50';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -15875,5 +15875,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#apoBox').classLi
 })();
 
 </script>
+<script id="cam-ponto">document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("#btnCamPh");if(b){var c=document.getElementById("edPhCam");if(c)c.click();}});document.addEventListener("change",function(e){var t=e.target;if(t&&t.id==="edPhCam"){var f=t.files&&t.files[0],o=document.getElementById("edPhFile");if(f&&o){try{var d=new DataTransfer();d.items.add(f);o.files=d.files;o.dispatchEvent(new Event("change",{bubbles:true}));}catch(x){}}t.value="";}});</script>
 </body>
 </html>

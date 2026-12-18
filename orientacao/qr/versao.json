@@ -1,1 +1,1 @@
-{"v": "1.49", "data": "2026-12-18", "notas": ["Pontos apagados na base de dados desaparecem também das apps já instaladas (verificação em cada atualização)."]}
+{"v":"1.50","data":"2026-12-18","notas":["Ao criar ou editar um Ponto, passa a haver o botão \"Tirar foto\" (abre a câmara) além de \"Adicionar foto\" (ficheiro)."]}
