@@ -649,7 +649,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.55</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.56</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15522,7 +15522,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.55';
+ let shown=false;const APP_V='1.56';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -16181,8 +16181,20 @@ try{
 var ist=document.createElement('style');ist.id='orxInstCss';
 ist.textContent='@media (max-height:860px){html.orx-bip #installBox:not(:empty){display:block!important}}@media (display-mode:standalone){#installBox{display:none!important}}html.orx-inst #installBox{display:none!important}';
 document.head.appendChild(ist);
-window.addEventListener('beforeinstallprompt',function(){document.documentElement.classList.add('orx-bip');document.documentElement.classList.remove('orx-inst')});
-window.addEventListener('appinstalled',function(){document.documentElement.classList.remove('orx-bip');document.documentElement.classList.add('orx-inst')});
+var bipEv=null;
+function instBox(){var b=document.getElementById('installBox');if(!b||b.firstElementChild)return;
+ b.innerHTML='<div class="banner">\ud83d\udcf1 Instala esta app: <button class="btn sm" id="btnInstall">Instalar</button></div>';
+ var bt=document.getElementById('btnInstall');
+ if(bt)bt.addEventListener('click',function(){if(!bipEv)return;var ev=bipEv;bipEv=null;try{ev.prompt();(ev.userChoice||Promise.resolve()).then(function(c){if(c&&c.outcome==='accepted'){document.documentElement.classList.add('orx-inst')}}).catch(function(){})}catch(e){}})}
+window.addEventListener('beforeinstallprompt',function(e){
+ try{e.preventDefault()}catch(_){}
+ bipEv=e;
+ /* o Chrome diz que a app NAO esta instalada: limpa a marca antiga (ficava presa depois de desinstalar) */
+ try{localStorage.removeItem('ori_inst')}catch(_){}
+ document.documentElement.classList.add('orx-bip');document.documentElement.classList.remove('orx-inst');
+ instBox();
+});
+window.addEventListener('appinstalled',function(){bipEv=null;document.documentElement.classList.remove('orx-bip');document.documentElement.classList.add('orx-inst');try{localStorage.setItem('ori_inst','1')}catch(_){}});
 }catch(e){}
 })();
 </script>
