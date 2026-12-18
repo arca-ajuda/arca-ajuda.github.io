@@ -1,1 +1,1 @@
-{"v": "1.45", "data": "2026-12-14", "notas": ["Ler um QR de um ponto que ainda não existe mostra agora uma mensagem clara; na administração, oferece criar o ponto."]}
+{"v": "1.46", "data": "2026-12-18", "notas": ["Apagar um ponto só com código de 6 dígitos enviado por email à organização.", "Se um ponto não for guardado na base de dados, a app avisa em vez de dizer «Ponto criado».", "No PC, aberta pelo ícone, a janela fica com tamanho de telemóvel."]}

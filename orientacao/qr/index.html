@@ -649,7 +649,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.45</b> · 14/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.46</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -724,6 +724,14 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
     <small class="mut">Verifica também a pasta de spam.</small><br>
     <button class="btn" id="btnEmCheck">Validar</button><button class="btn sec" id="btnEmResend">Reenviar</button><button class="btn sec" id="btnEmChange">Mudar email</button>
   </div>
+</div></div>
+
+<div class="modal" id="delModal"><div class="box">
+  <h3>🗑️ Apagar ponto</h3>
+  <p id="delMsg"></p>
+  <input id="delCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Código de 6 dígitos" style="display:none;width:100%;margin:.4rem 0">
+  <div id="delErr" class="mut" style="color:#b91c1c;min-height:1.2em"></div>
+  <button class="btn bad" id="delGo">Enviar código</button><button class="btn sec" id="delNo">Cancelar</button>
 </div></div>
 
 <div class="modal" id="confirmModal"><div class="box">
@@ -14050,11 +14058,33 @@ function renderAdmList(){
  <div class="mut">📍 ${p.local?esc(p.local)+" · ":""}${esc(p.freguesia)}, ${esc(p.concelho)}</div>
  ${p.state==='manutencao'?`<div class="banner warn" style="margin:.4rem 0">⚠️ Desativado${p.motivo?': '+esc(p.motivo):''}. Fora dos percursos até ser reposto.</div>`:''}
  <div class="mut"><small>GPS ${p.lat.toFixed(5)}, ${p.lng.toFixed(5)} · ${p.alt} m · <a href="https://waze.com/ul?ll=${p.lat},${p.lng}&navigate=yes" target="_blank" rel="noopener">🚗 Waze</a> · <a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" rel="noopener">🗺️ Google Maps</a><br>NFC ${p.nfc?esc(p.nfc):'—'} · v${p.ver} · ${p.updatedAt?adminTime(p.updatedAt):'sem alterações'}</small></div>
- <div><button class="btn sm" data-ed="${p.id}">Editar</button>${pointComplete(p)?`<button class="btn sm sec" data-qr2="${p.id}">QR</button>`:`<button class="btn sm sec" disabled title="Faltam dados">QR (faltam dados)</button>`}${p.state==='ativo'?`<button class="btn sm bad" data-off="${p.id}">Desativar</button>`:`<button class="btn sm" data-st="${p.id}|ativo">${p.state==='manutencao'?'Ativar (reposto)':'Reativar'}</button>`}${p.state!=='arquivado'?`<button class="btn sm sec" data-st="${p.id}|arquivado">Arquivar</button>`:''}</div></div>`).join(''):'<div class="card mut">Nenhum ponto corresponde.</div>';
+ <div><button class="btn sm" data-ed="${p.id}">Editar</button>${pointComplete(p)?`<button class="btn sm sec" data-qr2="${p.id}">QR</button>`:`<button class="btn sm sec" disabled title="Faltam dados">QR (faltam dados)</button>`}${p.state==='ativo'?`<button class="btn sm bad" data-off="${p.id}">Desativar</button>`:`<button class="btn sm" data-st="${p.id}|ativo">${p.state==='manutencao'?'Ativar (reposto)':'Reativar'}</button>`}${p.state!=='arquivado'?`<button class="btn sm sec" data-st="${p.id}|arquivado">Arquivar</button>`:''}${LIVE?`<button class="btn sm bad" data-del="${p.id}">Apagar</button>`:''}</div></div>`).join(''):'<div class="card mut">Nenhum ponto corresponde.</div>';
  $$('#admList [data-ed]').forEach(b=>b.onclick=()=>{editId=b.dataset.ed;adding=false;warnSeen='';renderAdmForm();$('#admForm').scrollIntoView({behavior:'smooth',block:'start'})});
  $$('#admList [data-qr2]').forEach(b=>b.onclick=()=>openQr(b.dataset.qr2));
  $$('#admList [data-off]').forEach(b=>b.onclick=()=>deactivatePoint(MP(b.dataset.off)));
  $$('#admList [data-st]').forEach(b=>{const [id,to]=b.dataset.st.split('|');b.onclick=()=>togglePointState(MP(id),to)});
+ $$('#admList [data-del]').forEach(b=>b.onclick=()=>apagarPonto(MP(b.dataset.del)));
+}
+function apagarPonto(p){
+ if(!p)return;const m=$('#delModal'),msg=$('#delMsg'),inp=$('#delCode'),err=$('#delErr'),go=$('#delGo');
+ let step=1;err.textContent='';inp.value='';inp.style.display='none';go.textContent='Enviar código';go.disabled=false;
+ msg.textContent=`Apagar ${p.id} · ${p.name} é definitivo. Para confirmar, enviamos um código de 6 dígitos para o email da organização. Se o ponto faz parte de um percurso, não se apaga: arquiva-se.`;
+ m.classList.add('open');$('#delNo').onclick=()=>m.classList.remove('open');
+ go.onclick=async()=>{
+  err.textContent='';go.disabled=true;
+  try{
+   if(step===1){
+    await fnApagar({acao:'pedir',ponto_id:p.id});step=2;
+    msg.textContent='Código enviado para o email da organização (vale 10 minutos). Escreve-o aqui.';inp.style.display='';inp.focus();go.textContent='Apagar ponto';
+   }else{
+    await fnApagar({acao:'confirmar',ponto_id:p.id,codigo:inp.value});
+    m.classList.remove('open');
+    try{await liveLoadAll();S.devVer=0;await liveSync(true)}catch(e){}
+    toast('Ponto '+p.id+' apagado.');renderAdmin();return;
+   }
+  }catch(e){err.textContent=e.message||'Erro.'}
+  go.disabled=false;
+ };
 }
 function togglePointState(p,to){
  const used=S.routes.filter(r=>r.ids.includes(p.id));
@@ -14219,7 +14249,7 @@ async function savePointForm(){
  try{await fillEn(d,wasAdd?null:MP(id),msg)}catch(e){}finally{window.__saving=false}
  if(adding!==wasAdd||editId!==wasEd)return;
  const now=Date.now(),by=adminUser.email;
- if(adding){const p=newPoint(d,now,by,'Criado');masterChanged(`Ponto ${p.id} criado.`);openQr(p.id,'✅ Ponto criado. O QR foi gerado com os dados que escreveste. Partilha, envia ou imprime.');return}
+ if(adding){const p=newPoint(d,now,by,'Criado');const okp=await masterChanged(`Ponto ${p.id} criado.`);if(okp===false)return;openQr(p.id,'✅ Ponto criado. O QR foi gerado com os dados que escreveste. Partilha, envia ou imprime.');return}
  const p=MP(id),ch=[];
  Object.keys(FIELD_LBL).forEach(k=>{if(p[k]!==d[k]){ch.push(`${FIELD_LBL[k]}: ${p[k]===''?'—':p[k]} → ${d[k]===''?'—':d[k]}`);p[k]=d[k]}});
  if(p.state==='ativo')p.motivo='';
@@ -14610,7 +14640,7 @@ function admAjuda(){
  sec('3. Instalar a app no telemóvel',`<ol><li>Abre o endereço da app (ou lê o QR da app).</li><li><b>Android (Chrome):</b> menu ⋮ → «Instalar app». <b>iPhone (Safari):</b> Partilhar → «Adicionar ao ecrã principal».</li><li>Na primeira vez, liga-te à internet para a app descarregar a lista de pontos. Depois pode ser usada sem rede.</li></ol>`),
  sec('4. O que faz o atleta',`<ul><li><b>Avisar de um ponto vandalizado:</b> botão «⚠️ Reportar problema» na página inicial, na lista Pontos, no cartão do ponto e durante o percurso (ver ponto 8).</li><li><b>Registo:</b> escolhe um nome de utilizador (3 a 20 caracteres, único). A app atribui um <b>código pessoal</b> de 4 caracteres e guarda uma chave secreta só neste telemóvel. Quem muda de telemóvel tem de se registar outra vez.</li><li><b>Ecrã inicial:</b> ao abrir a app aparece o logo e o nome do autor; toca no logo para entrar.</li><li><b>Modo lúdico:</b> escolhe o ponto de partida (pode ser qualquer ponto onde estejas), o número de pontos e o tipo de fim, e a app gera um percurso aleatório (sempre o ponto mais próximo seguinte entre os escolhidos). O código do percurso permite ao grupo fazer o mesmo (ver ponto 12). Ao começar, abre o <b>mapa do percurso</b>. Em cada ponto lê o QR com a câmara da app (ou encosta o telemóvel ao NFC). Pode ver o texto «Saber mais» do local, em português ou inglês.</li><li><b>Modo prova:</b> inscreve-se pelo link, e no dia carrega em «Começar a prova». Tem de passar pelos pontos <b>por ordem</b>. Ponto errado = +30 s. O resultado fica guardado automaticamente no ranking da prova.</li><li><b>GPS:</b> a app confirma que a pessoa está perto do ponto (raio definido em Definições). Se não houver GPS, aceita a leitura.</li><li><b>Sem rede:</b> o resultado fica no telemóvel e segue sozinho quando houver rede.</li><li><b>Rankings:</b> por percurso (tempo), por nível e geral (ritmo ajustado ao desnível), e «mais feitos».</li><li><b>SOS:</b> botão vermelho; manter premido 2,5 s mostra a posição GPS e o ponto mais próximo, para ditar ao 112.</li><li><b>Reportar problema:</b> no ecrã do ponto, no percurso, ou quando um ponto está desativado. Pode juntar foto e nota.</li><li><b>Privacidade:</b> guardamos só nome de utilizador, código, percurso e tempo. O email é pedido para confirmar a inscrição e <b>não fica guardado</b>. Os resultados mostrados ao fim do percurso desaparecem 15 minutos depois de a app estar online. O atleta pode apagar o registo e os resultados quando quiser (Perfil).</li></ul>`),
  sec('5. Entrar no Admin, mudar e recuperar a palavra-passe',`<ul><li>Admin → email e palavra-passe. Na <b>primeira entrada</b> (ou depois de uma reposição) a app obriga a escolher uma palavra-passe nova (mínimo 8, letras e números).</li><li><b>Mudar:</b> botão «Palavra-passe» no topo do Admin.</li><li><b>Esqueci-me:</b> no ecrã de entrada, «Esqueci-me da palavra-passe», escreve o email e abre o link recebido. Este email só chega a endereços da equipa do projeto Supabase; para outros administradores, o dono usa «Repor palavra-passe» em Equipa.</li></ul>`),
- sec('6. Pontos (lista de QR)',`<ul><li><b>Novo ponto:</b> nome do local, <b>local</b> (onde exatamente está, 3 a 100 caracteres), concelho e freguesia (escritos por ti, a app arruma maiúsculas e sugere o que já existe), latitude, longitude (botão «Usar o meu GPS» no local), altitude, código NFC (opcional) e textos PT/EN. O <b>ID</b> (P01, P02…) é atribuído sozinho, nunca muda e nunca é reutilizado.</li><li><b>Fotos e texto para turistas:</b> até 5 fotos, cada uma com descrição PT e EN. Ao apagar uma foto, a descrição vai com ela.</li><li><b>QR automático:</b> só é gerado com nome, local, concelho, freguesia e GPS preenchidos. Depois de guardar, abre logo, com botões para <b>partilhar</b> (WhatsApp, email, partilha do telemóvel), <b>imprimir</b>, descarregar a imagem e copiar o endereço. «Imprimir QR» imprime todos de uma vez.</li><li><b>Validações:</b> erros bloqueiam; avisos (fora da Madeira, outro ponto a menos de 15 m, mesmo nome na freguesia) pedem para carregar outra vez em Guardar.</li><li><b>NFC:</b> escreve o código da etiqueta (só 0-9 e A-F, 8 a 20 caracteres, sem repetir). Grava na etiqueta o mesmo endereço do QR.</li><li><b>Desativar / Ativar:</b> se um ponto for vandalizado, carrega em «Desativar», escolhe o motivo e o ponto sai logo dos percursos; os percursos que o usam ficam indisponíveis. Quando for reposto, «Ativar (reposto)». Os QR já impressos continuam a servir.</li><li><b>Arquivar:</b> para pontos que acabaram de vez. Os resultados antigos mantêm-se. Os pontos nunca se apagam.</li><li><b>Atualização automática:</b> os telemóveis recebem as alterações sozinhos quando estão online e não estão a meio de um percurso (um percurso em curso mantém a lista com que começou).</li><li><b>CSV:</b> exportar e importar listas inteiras (separador «;»; se houver um erro, nada é importado). Histórico de alterações em cada ponto.</li></ul>`),
+ sec('6. Pontos (lista de QR)',`<ul><li><b>Novo ponto:</b> nome do local, <b>local</b> (onde exatamente está, 3 a 100 caracteres), concelho e freguesia (escritos por ti, a app arruma maiúsculas e sugere o que já existe), latitude, longitude (botão «Usar o meu GPS» no local), altitude, código NFC (opcional) e textos PT/EN. O <b>ID</b> (P01, P02…) é atribuído sozinho, nunca muda e nunca é reutilizado.</li><li><b>Fotos e texto para turistas:</b> até 5 fotos, cada uma com descrição PT e EN. Ao apagar uma foto, a descrição vai com ela.</li><li><b>QR automático:</b> só é gerado com nome, local, concelho, freguesia e GPS preenchidos. Depois de guardar, abre logo, com botões para <b>partilhar</b> (WhatsApp, email, partilha do telemóvel), <b>imprimir</b>, descarregar a imagem e copiar o endereço. «Imprimir QR» imprime todos de uma vez.</li><li><b>Validações:</b> erros bloqueiam; avisos (fora da Madeira, outro ponto a menos de 15 m, mesmo nome na freguesia) pedem para carregar outra vez em Guardar.</li><li><b>NFC:</b> escreve o código da etiqueta (só 0-9 e A-F, 8 a 20 caracteres, sem repetir). Grava na etiqueta o mesmo endereço do QR.</li><li><b>Desativar / Ativar:</b> se um ponto for vandalizado, carrega em «Desativar», escolhe o motivo e o ponto sai logo dos percursos; os percursos que o usam ficam indisponíveis. Quando for reposto, «Ativar (reposto)». Os QR já impressos continuam a servir.</li><li><b>Arquivar:</b> para pontos que acabaram de vez. Os resultados antigos mantêm-se. Só se apagam com um código de 6 dígitos enviado por email à organização (e nunca se o ponto estiver num percurso).</li><li><b>Atualização automática:</b> os telemóveis recebem as alterações sozinhos quando estão online e não estão a meio de um percurso (um percurso em curso mantém a lista com que começou).</li><li><b>CSV:</b> exportar e importar listas inteiras (separador «;»; se houver um erro, nada é importado). Histórico de alterações em cada ponto.</li></ul>`),
  sec('7. Provas oficiais',`<ol><li>Provas → «Nova prova»: nome, ano, <b>cor do percurso</b> (ver ponto 19), data (opcional), e escolhe os pontos <b>por ordem</b> (o 1.º é a partida, o último a chegada). Vê o nível, a distância e o desnível.</li><li>«Link e QR» mostra o <b>link de inscrição</b>, para pôr em cartazes, email ou redes sociais.</li><li>O atleta abre o link, escolhe o utilizador, indica o email, e fica inscrito. A confirmação com «utilizador + código» é para usar na app.</li><li>«Fechar inscrições» / «Abrir inscrições» quando quiseres.</li><li>No dia: «Abrir prova» (os inscritos já podem começar). No fim, «Parar prova».</li><li>«Inscritos» mostra quem se inscreveu e quem já fez a prova; podes remover inscrições.</li><li>«Resultados» abre a <b>página pública da prova</b>: classificação por tempo com hora de chegada, que se atualiza de 20 em 20 segundos. Tem botões para <b>imprimir</b>, copiar o link, QR do link e exportar CSV.</li><li>Cada atleta só tem <b>um resultado</b> por prova. Os pontos e os números de uma prova com resultados já não se podem mudar.</li><li>Em cada prova podes dar a cada ponto do meio um <b>número</b> (ver ponto 11) e o atleta vê o mapa ao começar.</li><li>«Apagar» pede confirmação dupla se houver inscritos ou resultados, e apaga tudo da prova.</li><li><b>Google Maps:</b> em Provas há um só botão, «Desligar o Google Maps nas provas», para todas as provas. Ao carregar em «Abrir prova» a app pergunta se é com ou sem Google Maps. Escolhe a hora a que os botões voltam sozinhos (por omissão, à meia-noite; para uma prova noturna, por exemplo 04:00). «Ligar já» volta a ligar antes da hora. Nos percursos lúdicos os botões estão sempre disponíveis.</li></ol><p>Para provas cronometradas por chip (AARAM), os resultados de chips não entram automaticamente: só os feitos com os QR desta app.</p>`),
  sec('8. Alertas: ponto vandalizado, desaparecido ou com QR danificado',`<p>Qualquer pessoa pode avisar a organização, sem registo. Há quatro sítios onde o botão <b>«⚠️ Reportar problema»</b> aparece: na <b>página inicial</b>; na lista <b>Pontos</b> (um «⚠️ Reportar» em cada ponto); no <b>cartão do ponto</b> depois de ler o QR; e durante um <b>percurso em curso</b>.</p><ol><li>A pessoa escolhe o ponto (já vem preenchido se tocou a partir dele) e o tipo: <i>vandalizado ou partido</i>, <i>desapareceu</i>, <i>QR danificado ou ilegível</i> ou <i>outro</i>.</li><li>Pode escrever um pormenor e tirar uma foto. A foto é reduzida antes de seguir. Sem rede, o aviso fica guardado e segue sozinho quando houver.</li><li>O aviso chega a «Alertas», aqui no Admin, com o número de pendentes no separador. Na demonstração fica só neste aparelho.</li></ol><p><b>O que fazer quando chega um alerta:</b></p><ul><li>Cada alerta mostra o ponto, o tipo, a nota, a data e a posição de quem avisou (abre no mapa).</li><li>Dois ou mais alertas pendentes no mesmo ponto ficam destacados: provavelmente é mesmo grave.</li><li>«Ver foto» abre a foto; depois podes <b>descarregar</b> ou <b>eliminar de vez do servidor</b>.</li><li>«Desativar ponto» abre já o motivo certo. O ponto sai logo dos percursos novos e deixa de ser lido. Quando for reparado, em Pontos carrega em «Ativar (reposto)».</li><li>Depois de resolver, «Marcar como resolvido» (ou «Reabrir»). «Eliminar alerta» apaga o alerta e a foto.</li><li>As fotos não se apagam sozinhas: usa «Limpar fotos de alertas resolvidos» de vez em quando.</li><li>Cada telemóvel só pode enviar 5 alertas por hora.</li><li><b>Se um QR foi vandalizado:</b> imprime outro em Pontos → QR (o endereço é sempre o mesmo, por isso o QR novo funciona sem mudar mais nada) e cola-o no sítio.</li></ul>`),
  sec('9. Latitude, longitude, altitude e dificuldade',`<ul><li>Cada ponto guarda <b>latitude</b>, <b>longitude</b> e <b>altitude (m)</b>. Sem GPS preenchido o QR não é gerado. Usa «Usar o meu GPS» no próprio local.</li><li>A <b>distância</b> de um percurso vem das coordenadas dos pontos, em linha reta ajustada em 25% para compensar as curvas.</li><li>O <b>desnível</b> (subida acumulada) vem da diferença de altitude entre pontos seguidos: só as subidas contam. Por isso convém medir a altitude com cuidado (o GPS do telemóvel dá uma boa ideia; confirma no local).</li><li>O <b>nível 1 a 5</b> junta distância, desnível e número de pontos, e não só o tempo. Vês o nível, os km e o «+m» de cada percurso em Provas, no Percurso e nos rankings.</li><li>Os limites de cada nível são provisórios: depois dos primeiros testes no terreno podemos afiná-los.</li></ul>`),
@@ -15035,9 +15065,11 @@ async function pushPoints(){
  }
 }
 async function liveMasterChanged(msg){
+ let ok=true;
  try{await pushPoints();await liveLoadAll();S.devVer=0;await liveSync(true);if(msg)toast(msg)}
- catch(e){toast('Não foi guardado: '+errPt(e),true);try{await liveLoadAll()}catch(_){}}
+ catch(e){ok=false;toast('Não foi guardado: '+errPt(e),true);try{await liveLoadAll()}catch(_){}}
  editId=null;adding=false;admImport=false;csvPlan=null;warnSeen='';renderAdmin();
+ return ok;
 }
 /* provas e inscrições: o que mudar na app é enviado a seguir ao save() */
 let apT=0,apBusy=false;
@@ -15060,6 +15092,15 @@ async function admPush(){
   for(const k of Object.keys(SNAPI)){if(!have.has(k)){const [rid,uid]=k.split('|');await sb('/rest/v1/inscricoes?percurso_id=eq.'+encodeURIComponent(rid)+'&utilizador_id=eq.'+uid,{method:'DELETE',user:true});delete SNAPI[k]}}
  }catch(e){toast('Não foi guardado: '+errPt(e),true);try{await liveLoadAll();renderAdmin()}catch(_){}}
  apBusy=false;
+}
+
+/* ---- apagar ponto (só com código enviado por email) ---- */
+async function fnApagar(body){
+ const tok=await userTok();let r;
+ try{r=await fetch(SB_URL+'/functions/v1/apagar-ponto',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){throw new Error('Sem ligação. Tenta outra vez.')}
+ const j=await r.json().catch(()=>null);
+ if(!r.ok||!j||j.error)throw new Error((j&&j.error)||'Erro no servidor.');
+ return j;
 }
 
 /* ---- Equipa ---- */
@@ -15477,7 +15518,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.45';
+ let shown=false;const APP_V='1.46';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -15812,6 +15853,22 @@ document.addEventListener('click',e=>{const o=e.target.closest('.apoios .apo');i
  $('#apoBox').classList.add('open')});
 document.addEventListener('click',e=>{if(e.target.id==='apoBox'||e.target.id==='apoClose')$('#apoBox').classList.remove('open')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#apoBox').classList.remove('open')});
+
+/* PC, aberto pelo ícone (app instalada): janela com tamanho de telemóvel, fixo */
+(function(){
+ try{
+  const std=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches;
+  if(!std||matchMedia('(pointer:coarse)').matches)return;
+  const W=440,H=900;let t=0;
+  const fit=()=>{try{
+   const dw=Math.max(0,outerWidth-innerWidth),dh=Math.max(0,outerHeight-innerHeight);
+   const h=Math.min(H,Math.max(600,(screen.availHeight||H)-20));
+   if(Math.abs(innerWidth-W)>2||Math.abs(innerHeight-h)>2)resizeTo(W+dw,h+dh);
+  }catch(e){}};
+  fit();setTimeout(fit,300);
+  addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(fit,350)});
+ }catch(e){}
+})();
 
 </script>
 </body>
