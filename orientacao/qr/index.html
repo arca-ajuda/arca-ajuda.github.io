@@ -649,7 +649,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.56</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.57</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15522,7 +15522,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.56';
+ let shown=false;const APP_V='1.57';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -16232,9 +16232,10 @@ function ensureAdm(){
   var box=$('orxPP');
   if(!box){
     box=document.createElement('div');box.id='orxPP';box.style.cssText='margin:.8rem 0;padding:.7rem;border:1px dashed currentColor;border-radius:12px';
-    box.innerHTML='<label class="chk" style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="orxPPon"> <span><b>Prova por pontos</b> <small class="mut">(cada ponto vale um número de pontos; ordem livre)</small></span></label>'+
-      '<div id="orxPPbody" hidden><label for="orxPPlim">Tempo limite em minutos (opcional)</label><input id="orxPPlim" type="number" min="1" max="600" inputmode="numeric" placeholder="ex.: 60" style="max-width:8rem">'+
-      '<div id="orxPPlist" style="margin-top:.5rem"></div><div class="mut" style="font-size:.85rem;margin-top:.4rem">Máximo possível: <b id="orxPPtot">0</b> pontos. Quem passar o tempo limite fica atrás de quem cumpriu. Se desligares este botão, os campos de pontos desaparecem e a prova volta ao normal.</div></div>';
+    box.innerHTML='<label for="orxPPlim"><b>Tempo limite em minutos</b> <small class="mut">(definido pela organização; opcional. Quem o passar fica desclassificado)</small></label><input id="orxPPlim" type="number" min="1" max="600" inputmode="numeric" placeholder="ex.: 60" style="max-width:8rem;margin-bottom:.6rem">'+
+      '<label class="chk" style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="orxPPon"> <span><b>Prova por pontos</b> <small class="mut">(cada ponto vale um número de pontos; ordem livre)</small></span></label>'+
+      '<div id="orxPPbody" hidden>'+
+      '<div id="orxPPlist" style="margin-top:.5rem"></div><div class="mut" style="font-size:.85rem;margin-top:.4rem">Máximo possível: <b id="orxPPtot">0</b> pontos. Quem passar o tempo limite fica desclassificado. Se desligares este botão, os campos de pontos desaparecem e a prova volta ao normal.</div></div>';
     n.insertAdjacentElement('afterend',box);
     $('orxPPon').addEventListener('change',function(){A.on=this.checked;A.sig='';ensureAdm()});
     $('orxPPlim').addEventListener('input',function(){A.lim=this.value});
@@ -16242,9 +16243,9 @@ function ensureAdm(){
     A.sig='';
   }
   $('orxPPon').checked=A.on;$('orxPPbody').hidden=!A.on;
+  if($('orxPPlim')!==document.activeElement)$('orxPPlim').value=A.lim||'';
   if(A.on){
     var ids=selIds(),sig=ids.join(',');
-    if($('orxPPlim')!==document.activeElement)$('orxPPlim').value=A.lim||'';
     if(sig!==A.sig||!$('orxPPlist').children.length){
       A.sig=sig;
       $('orxPPlist').innerHTML=ids.length?ids.map(function(id){return '<div class="row" style="align-items:center;gap:.5rem;margin:.2rem 0"><span style="flex:1">'+esc(selName(id))+' <small class="mut">'+esc(id)+'</small></span><input type="number" min="0" max="999" inputmode="numeric" data-orxv="'+esc(id)+'" placeholder="10" value="'+(A.val[id]==null||A.val[id]===''?'':esc(A.val[id]))+'" style="max-width:6rem" aria-label="Pontos do ponto '+esc(id)+'"></div>'}).join(''):'<small class="mut">Escolhe primeiro os pontos da prova.</small>';
@@ -16276,8 +16277,8 @@ async function afterSave(snap){
       var r=await rest('percursos?nome=eq.'+encodeURIComponent(snap.nome)+'&ano=eq.'+encodeURIComponent(snap.ano)+'&select=id,pontos');
       var row=r&&r[0];if(!row)continue;
       var sg=row.id+'|'+(row.pontos||[]).join(',');if(sg===patched)continue;
-      var body={por_pontos:snap.on};
-      if(snap.on){var val={},tot=0;(row.pontos||[]).forEach(function(id){var v=parseInt(snap.val[id],10);if(isNaN(v))v=10;val[id]=v;tot+=v});body.valores=val;var l=parseInt(snap.lim,10);body.limite_min=isNaN(l)?null:l;snap.tot=tot}
+      var body={por_pontos:snap.on};var l=parseInt(snap.lim,10);body.limite_min=isNaN(l)?null:l;
+      if(snap.on){var val={},tot=0;(row.pontos||[]).forEach(function(id){var v=parseInt(snap.val[id],10);if(isNaN(v))v=10;val[id]=v;tot+=v});body.valores=val;snap.tot=tot}
       await rest('percursos?id=eq.'+encodeURIComponent(row.id),{method:'PATCH',tok:tok,body:body,prefer:'return=minimal'});
       patched=sg;
     }
@@ -16376,7 +16377,7 @@ function drawRun(p){
   var done=Object.keys(run.feitos),sc=0;done.forEach(function(id){sc+=parseInt((p.valores||{})[id],10)||0});
   var h='<div style="max-width:640px;margin:0 auto"><h2 style="margin:.2rem 0">'+esc(p.nome)+' '+esc(p.ano)+'</h2>'+
    '<div style="display:flex;justify-content:space-between;align-items:center;margin:.4rem 0"><div>⏱️ <b id="orxClk" style="font-size:1.6rem">0:00</b>'+(p.limite_min?' <small>de '+p.limite_min+' min</small>':'')+'</div><div style="text-align:right"><b>'+sc+'</b> / '+totalOf(p)+' pts<br><small>'+done.length+' de '+(p.pontos||[]).length+' pontos</small></div></div>'+
-   '<div id="orxLim" style="display:none;background:#fee2e2;color:#7f1d1d;padding:.4rem .6rem;border-radius:8px;margin:.4rem 0">⏰ Passou o tempo limite. Termina a prova agora.</div>'+
+   '<div id="orxLim" style="display:none;background:#fee2e2;color:#7f1d1d;padding:.4rem .6rem;border-radius:8px;margin:.4rem 0">⏰ Passou o tempo limite. Se terminares agora ficas desclassificado (o tempo e os pontos ficam registados).</div>'+
    '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0">'+btn('📷 Ler QR','','scan')+btn('🗺️ Mapa','sec','map')+'</div>'+
    '<label for="orxCode">Ou escreve o código do ponto (ex.: P05)</label><div style="display:flex;gap:.5rem"><input id="orxCode" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" style="flex:1">'+btn('Registar ponto','','reg')+'</div>'+
    '<div id="orxRunMsg" role="status" style="min-height:1.4rem;margin:.4rem 0;font-size:.9rem"></div>'+
@@ -16446,7 +16447,7 @@ function showSummary(p){
   var feitos=r.feitos||[],falt=(p.pontos||[]).filter(function(id){return feitos.indexOf(id)<0}),inf=ptInfo(p.pontos),name={};inf.forEach(function(x){name[x.id]=x.name});
   var val=function(id){return parseInt((p.valores||{})[id],10)||0};
   o.innerHTML='<div style="max-width:640px;margin:0 auto"><h2 style="margin:.2rem 0">'+esc(p.nome)+' '+esc(p.ano)+'</h2><div style="text-align:center;margin:.8rem 0"><div style="font-size:2.4rem;font-weight:700">'+r.pont+' <small style="font-size:1rem;font-weight:400">de '+r.total+' pontos</small></div><div style="font-size:1.3rem">⏱️ '+mmss(r.t)+'</div></div>'+
-   (r.fora?'<div style="background:#fee2e2;color:#7f1d1d;padding:.4rem .6rem;border-radius:8px;margin:.4rem 0">⏰ Passaste o tempo limite: na classificação ficas atrás de quem cumpriu.</div>':'')+
+   (r.fora?'<div style="background:#fee2e2;color:#7f1d1d;padding:.4rem .6rem;border-radius:8px;margin:.4rem 0">⏰ Passaste o tempo limite: ficas desclassificado. O teu tempo e os pontos ficam registados.</div>':'')+
    '<h3>✅ Pontos feitos ('+feitos.length+')</h3><ul style="padding-left:1.2rem">'+(feitos.length?feitos.map(function(id){return '<li>'+esc(name[id]||id)+' <small>'+esc(id)+'</small> — <b>+'+val(id)+'</b></li>'}).join(''):'<li>Nenhum</li>')+'</ul>'+
    '<h3>⬜ Faltaram ('+falt.length+')</h3><ul style="padding-left:1.2rem">'+(falt.length?falt.map(function(id){return '<li>'+esc(name[id]||id)+' <small>'+esc(id)+'</small> — <span style="color:#64748b">'+val(id)+' pts</span></li>'}).join(''):'<li>Fizeste todos os pontos. 🎉</li>')+'</ul>'+
    '<div id="orxSG"></div><div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem">'+btn('🏆 Ver só a classificação','','rank')+btn('Fechar','sec','close')+'</div></div>';
@@ -16495,17 +16496,17 @@ var CORES=[['','Todas as dificuldades'],['branco','⚪ Branco'],['verde','🟢 V
 function corNome(c){var f=CORES.filter(function(x){return x[0]===(c||'')})[0];return f?f[1]:''}
 function ruleProva(p){
   var li=p.por_pontos?
-   '<li><b>Pontos somados</b> (critério principal): soma dos pontos dos QR registados nesta prova. Quem soma mais fica à frente.</li><li><b>Mais pontos de controlo feitos</b> (QR registados): desempata quem tem os mesmos pontos.</li><li><b>Menor tempo</b>: desempata se continuar igual.</li><li>Se tudo for igual, ficam no <b>mesmo lugar</b> (ex aequo).</li><li>Quem passou o tempo limite (⏰) fica depois de quem o cumpriu.</li>':
-   '<li><b>Menor tempo</b> (critério único): o 1.º lugar é o melhor tempo e segue-se por ordem até ao último.</li><li>Tempos iguais ficam no <b>mesmo lugar</b> (ex aequo).</li>';
+   '<li><b>Pontos somados</b> (critério principal): soma dos pontos dos QR registados nesta prova. Quem soma mais fica à frente.</li><li><b>Mais pontos de controlo feitos</b> (QR registados): desempata quem tem os mesmos pontos.</li><li><b>Menor tempo</b>: desempata se continuar igual.</li><li>Se tudo for igual, ficam no <b>mesmo lugar</b> (ex aequo).</li><li>Quem passou o tempo limite é <b>desclassificado</b>: aparece no fim da tabela, sem lugar, com o tempo final e os pontos feitos.</li>':
+   '<li><b>Menor tempo</b> (critério único): o 1.º lugar é o melhor tempo e segue-se por ordem até ao último.</li><li>Tempos iguais ficam no <b>mesmo lugar</b> (ex aequo).</li><li>Se a prova tiver tempo limite, quem o passar é <b>desclassificado</b>: aparece no fim da tabela, sem lugar, com o tempo final.</li>';
   return '<details open style="margin:.6rem 0;padding:.6rem;border:1px solid #cbd5e1;border-radius:10px"><summary><b>Como se atribui a classificação (do 1.º ao último)</b></summary><ol style="margin:.5rem 0 0 1.2rem;padding:0;font-size:.9rem">'+li+'</ol></details>'
 }
 function nFeitos(x){return (x.feitos||[]).length}
-function posList(rs,sc){var out=[],prev=null,pos=0;rs.forEach(function(x,i){var k=sc?[x.fora_tempo?1:0,x.pontuacao==null?-1:x.pontuacao,nFeitos(x),x.tempo_ms].join('|'):String(x.tempo_ms);if(k!==prev){pos=i+1;prev=k}out.push(pos)});return out}
+function posList(rs,sc){var out=[],prev=null,pos=0,c=0;rs.forEach(function(x,i){if(x.fora_tempo){out.push('DQ');return}c++;var k=sc?[x.fora_tempo?1:0,x.pontuacao==null?-1:x.pontuacao,nFeitos(x),x.tempo_ms].join('|'):String(x.tempo_ms);if(k!==prev){pos=c;prev=k}out.push(pos)});return out}
 async function provaTable(p){
   var j=await rpc('resultados_prova',{p_slug:p.slug}),rs=(j&&j.resultados)||[],u=me(),sc=!!p.por_pontos;
   if(!rs.length)return '<p>Ainda não há resultados nesta prova.</p>';
   var pos=posList(rs,sc);
-  return '<div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr style="text-align:left;border-bottom:2px solid currentColor"><th>#</th><th>Nome</th>'+(sc?'<th>Pontos</th><th>Controlos</th>':'')+'<th>Tempo</th></tr></thead><tbody>'+rs.map(function(x,i){return '<tr style="border-bottom:1px solid #cbd5e1'+(u&&x.codigo===u.code?';font-weight:700;background:rgba(59,130,246,.12)':'')+'"><td>'+pos[i]+'</td><td>'+esc(x.nome)+(x.fora_tempo?' ⏰':'')+'</td>'+(sc?'<td><b>'+(x.pontuacao==null?'-':x.pontuacao)+'</b></td><td>'+nFeitos(x)+'/'+(p.pontos||[]).length+'</td>':'')+'<td>'+mmss(x.tempo_ms)+'</td></tr>'}).join('')+'</tbody></table></div>'
+  return '<div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr style="text-align:left;border-bottom:2px solid currentColor"><th>#</th><th>Nome</th>'+(sc?'<th>Pontos</th><th>Controlos</th>':'')+'<th>Tempo</th></tr></thead><tbody>'+rs.map(function(x,i){return '<tr style="border-bottom:1px solid #cbd5e1'+(u&&x.codigo===u.code?';font-weight:700;background:rgba(59,130,246,.12)':'')+'"><td>'+pos[i]+'</td><td>'+esc(x.nome)+(x.fora_tempo?' <b style="color:#b91c1c">Desclassificado</b>':'')+'</td>'+(sc?'<td><b>'+(x.pontuacao==null?'-':x.pontuacao)+'</b></td><td>'+nFeitos(x)+'/'+(p.pontos||[]).length+'</td>':'')+'<td>'+mmss(x.tempo_ms)+'</td></tr>'}).join('')+'</tbody></table></div>'
 }
 async function fillProva(el,p,title){
   if(!el)return;
