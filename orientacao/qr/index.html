@@ -651,7 +651,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.58</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.59</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15524,7 +15524,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.58';
+ let shown=false;const APP_V='1.59';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -16224,7 +16224,7 @@ function errMsg(e){var m=e&&e.body&&e.body.message?String(e.body.message):'';
   return T[m]||'Não consegui ligar ao servidor. Verifica a internet e tenta outra vez.'}
 
 /* ================= ADMINISTRAÇÃO: botão «Prova por pontos» ================= */
-var A={on:false,val:{},lim:'',key:'',sig:''};
+var A={on:false,val:{},bal:{},lim:'',key:'',sig:''};
 function admTok(){try{var t=sessionStorage.getItem('ori_at');if(!t)return null;try{var j=JSON.parse(t);if(j&&j.access_token)return j.access_token;if(typeof j==='string')return j}catch(e){}return /^eyJ/.test(t)?t:null}catch(e){return null}}
 function selIds(){var p=$('prPts');if(!p)return [];return [].slice.call(p.querySelectorAll('button')).filter(function(b){return /\bon\b/.test(b.className)&&b.dataset.sel}).map(function(b){return b.dataset.sel})}
 function selName(id){var p=$('prPts');if(!p)return id;var b=[].slice.call(p.querySelectorAll('button')).filter(function(x){return x.dataset.sel===id})[0];return b?b.textContent.replace(/\s+/g,' ').trim():id}
@@ -16236,24 +16236,23 @@ function ensureAdm(){
     box=document.createElement('div');box.id='orxPP';box.style.cssText='margin:.8rem 0;padding:.7rem;border:1px dashed currentColor;border-radius:12px';
     box.innerHTML='<label for="orxPPlim"><b>Tempo limite em minutos</b> <small class="mut">(definido pela organização; opcional. Quem o passar fica desclassificado)</small></label><input id="orxPPlim" type="number" min="1" max="600" inputmode="numeric" placeholder="ex.: 60" style="max-width:8rem;margin-bottom:.6rem">'+
       '<label class="chk" style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="orxPPon"> <span><b>Prova por pontos</b> <small class="mut">(cada ponto vale um número de pontos; ordem livre)</small></span></label>'+
+      '<div id="orxPPlist" style="margin-top:.6rem"></div>'+
       '<div id="orxPPbody" hidden>'+
-      '<div id="orxPPlist" style="margin-top:.5rem"></div><div class="mut" style="font-size:.85rem;margin-top:.4rem">Máximo possível: <b id="orxPPtot">0</b> pontos. Quem passar o tempo limite fica desclassificado. Se desligares este botão, os campos de pontos desaparecem e a prova volta ao normal.</div></div>';
+      '<div class="mut" style="font-size:.85rem;margin-top:.4rem">Máximo possível: <b id="orxPPtot">0</b> pontos. Quem passar o tempo limite fica desclassificado. Se desligares este botão, os campos de pontos desaparecem e a prova volta ao normal.</div></div>';
     n.insertAdjacentElement('afterend',box);
     $('orxPPon').addEventListener('change',function(){A.on=this.checked;A.sig='';ensureAdm()});
     $('orxPPlim').addEventListener('input',function(){A.lim=this.value});
-    $('orxPPlist').addEventListener('input',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.orxv){A.val[t.dataset.orxv]=t.value===''?'':parseInt(t.value,10);$('orxPPtot').textContent=admTotal(selIds())}});
+    $('orxPPlist').addEventListener('input',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.orxb){A.bal[t.dataset.orxb]=t.value.trim().slice(0,6);return}if(t&&t.dataset&&t.dataset.orxv){A.val[t.dataset.orxv]=t.value===''?'':parseInt(t.value,10);$('orxPPtot').textContent=admTotal(selIds())}});
     A.sig='';
   }
   $('orxPPon').checked=A.on;$('orxPPbody').hidden=!A.on;
   if($('orxPPlim')!==document.activeElement)$('orxPPlim').value=A.lim||'';
-  if(A.on){
-    var ids=selIds(),sig=ids.join(',');
-    if(sig!==A.sig||!$('orxPPlist').children.length){
-      A.sig=sig;
-      $('orxPPlist').innerHTML=ids.length?ids.map(function(id){return '<div class="row" style="align-items:center;gap:.5rem;margin:.2rem 0"><span style="flex:1">'+esc(selName(id))+' <small class="mut">'+esc(id)+'</small></span><input type="number" min="0" max="999" inputmode="numeric" data-orxv="'+esc(id)+'" placeholder="10" value="'+(A.val[id]==null||A.val[id]===''?'':esc(A.val[id]))+'" style="max-width:6rem" aria-label="Pontos do ponto '+esc(id)+'"></div>'}).join(''):'<small class="mut">Escolhe primeiro os pontos da prova.</small>';
-    }
-    $('orxPPtot').textContent=admTotal(selIds());
+  var ids=selIds(),sig=ids.join(',')+'|'+(A.on?1:0);
+  if(sig!==A.sig||!$('orxPPlist').children.length){
+    A.sig=sig;
+    $('orxPPlist').innerHTML=ids.length?'<div class="mut" style="font-size:.85rem;margin-bottom:.2rem"><b>Balizas</b> (opcional): escreve o número da baliza de cada ponto'+(A.on?' e os pontos que vale':'')+'.</div>'+ids.map(function(id){return '<div class="row" style="align-items:center;gap:.5rem;margin:.2rem 0"><span style="flex:1">'+esc(selName(id))+' <small class="mut">'+esc(id)+'</small></span><input type="text" maxlength="6" inputmode="numeric" data-orxb="'+esc(id)+'" placeholder="baliza" value="'+esc(A.bal[id]||'')+'" style="max-width:5.5rem" aria-label="Baliza do ponto '+esc(id)+'">'+(A.on?'<input type="number" min="0" max="999" inputmode="numeric" data-orxv="'+esc(id)+'" placeholder="10" value="'+(A.val[id]==null||A.val[id]===''?'':esc(A.val[id]))+'" style="max-width:5rem" aria-label="Pontos do ponto '+esc(id)+'">':'')+'</div>'}).join(''):'<small class="mut">Escolhe primeiro os pontos da prova.</small>';
   }
+  if(A.on)$('orxPPtot').textContent=admTotal(selIds());
 }
 var loadBusy=false;
 async function loadExisting(){
@@ -16262,14 +16261,14 @@ async function loadExisting(){
   var key=nome+'|'+ano;if(key===A.key)return;
   loadBusy=true;
   try{
-    var r=await rest('percursos?nome=eq.'+encodeURIComponent(nome)+'&ano=eq.'+encodeURIComponent(ano)+'&select=id,por_pontos,valores,limite_min');
+    var r=await rest('percursos?nome=eq.'+encodeURIComponent(nome)+'&ano=eq.'+encodeURIComponent(ano)+'&select=id,por_pontos,valores,limite_min,balizas');
     A.key=key;
-    if(r&&r[0]){A.on=!!r[0].por_pontos;A.val=r[0].valores||{};A.lim=r[0].limite_min||''}
+    if(r&&r[0]){A.on=!!r[0].por_pontos;A.val=r[0].valores||{};A.bal=r[0].balizas||{};A.lim=r[0].limite_min||''}
     A.sig='';ensureAdm();
   }catch(e){}
   loadBusy=false;
 }
-function resetAdm(){A.on=false;A.val={};A.lim='';A.key='';A.sig=''}
+function resetAdm(){A.on=false;A.val={};A.bal={};A.lim='';A.key='';A.sig=''}
 async function afterSave(snap){
   var tok=admTok();if(!tok)return;
   var patched='';
@@ -16279,7 +16278,7 @@ async function afterSave(snap){
       var r=await rest('percursos?nome=eq.'+encodeURIComponent(snap.nome)+'&ano=eq.'+encodeURIComponent(snap.ano)+'&select=id,pontos');
       var row=r&&r[0];if(!row)continue;
       var sg=row.id+'|'+(row.pontos||[]).join(',');if(sg===patched)continue;
-      var body={por_pontos:snap.on};var l=parseInt(snap.lim,10);body.limite_min=isNaN(l)?null:l;
+      var body={por_pontos:snap.on};var l=parseInt(snap.lim,10);body.limite_min=isNaN(l)?null:l;var bz={};(row.pontos||[]).forEach(function(id){var b=String(snap.bal[id]||'').trim();if(b)bz[id]=b});body.balizas=bz;
       if(snap.on){var val={},tot=0;(row.pontos||[]).forEach(function(id){var v=parseInt(snap.val[id],10);if(isNaN(v))v=10;val[id]=v;tot+=v});body.valores=val;snap.tot=tot}
       await rest('percursos?id=eq.'+encodeURIComponent(row.id),{method:'PATCH',tok:tok,body:body,prefer:'return=minimal'});
       patched=sg;
@@ -16291,17 +16290,18 @@ document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest&&e.target.closest('button');if(!b)return;
   if(b.id==='btnSavePr'){
     var nm=$('prName'),an=$('prYear');if(!nm||!an)return;
-    var snap={nome:nm.value.trim(),ano:an.value,on:A.on,val:JSON.parse(JSON.stringify(A.val)),lim:A.lim};
+    var snap={nome:nm.value.trim(),ano:an.value,on:A.on,val:JSON.parse(JSON.stringify(A.val)),bal:JSON.parse(JSON.stringify(A.bal)),lim:A.lim};
     if(snap.nome.length>=3){afterSave(snap);setTimeout(resetAdm,300)}
   }else if(b.id==='btnNewPr'||b.id==='btnCancelPr'){resetAdm()}
 },true);
 document.addEventListener('change',function(e){var t=e.target;if(t&&(t.id==='prName'||t.id==='prYear'))loadExisting()});
+document.addEventListener('change',function(e){var t=e.target;if(t&&t.id==='orxAl'){try{localStorage.setItem('ori_alerta',t.checked?'1':'0')}catch(x){}if(t.checked)alertOk()}});
 
 /* ================= PARTICIPANTE ================= */
 var provasCache={t:0,list:[]};
 async function getProvas(force){
   if(!force&&Date.now()-provasCache.t<20000)return provasCache.list;
-  try{provasCache.list=await rest('percursos?tipo=eq.prova&select=id,nome,ano,slug,pontos,valores,limite_min,a_decorrer,inscricoes_abertas,data,cor,por_pontos');provasCache.t=Date.now()}catch(e){}
+  try{provasCache.list=await rest('percursos?tipo=eq.prova&select=id,nome,ano,slug,pontos,valores,limite_min,a_decorrer,inscricoes_abertas,data,cor,por_pontos,balizas');provasCache.t=Date.now()}catch(e){}
   return provasCache.list;
 }
 function me(){var u=state().user;return u&&u.code&&u.secret?u:null}
@@ -16309,7 +16309,14 @@ function totalOf(p){var s=0;Object.keys(p.valores||{}).forEach(function(k){s+=pa
 function ptInfo(ids){var by={};(state().points||[]).forEach(function(p){by[p.id]=p});return ids.map(function(id){var p=by[id];return {id:id,name:p?p.name:id,lat:p?p.lat:null,lng:p?p.lng:null}})}
 function RUN(){return lget('orx_run_v1')}
 function RES(){return lget('orx_res_v1')||{}}
-function extraOf(p){var o={};Object.keys(p.valores||{}).forEach(function(k){o[k]=p.valores[k]+' pts'});return o}
+function balOf(p,id){var b=(p.balizas||{})[id];return b?String(b):''}
+function extraOf(p){var o={};Object.keys(p.valores||{}).forEach(function(k){var b=balOf(p,k);o[k]=(b?'Baliza '+b+' · ':'')+p.valores[k]+' pts'});return o}
+/* aviso por vibração e som */
+var lastHit=null,aCtx=null;
+function alertOn(){try{return localStorage.getItem('ori_alerta')!=='0'}catch(e){return true}}
+function tone(f,d,t0){try{aCtx=aCtx||new(window.AudioContext||window.webkitAudioContext)();if(aCtx.state==='suspended')aCtx.resume();var o=aCtx.createOscillator(),g=aCtx.createGain();o.frequency.value=f;o.type='sine';g.gain.value=.25;o.connect(g);g.connect(aCtx.destination);var t=aCtx.currentTime+(t0||0);o.start(t);o.stop(t+d)}catch(e){}}
+function alertOk(){if(!alertOn())return;try{navigator.vibrate&&navigator.vibrate([200,90,200,90,200,90,200,90,200])}catch(e){}tone(880,.14,0);tone(1175,.2,.2)}
+function alertBad(){if(!alertOn())return;try{navigator.vibrate&&navigator.vibrate(700)}catch(e){}tone(220,.45,0)}
 
 /* ---- cartões na lista de provas ---- */
 async function ensureCards(){
@@ -16379,16 +16386,17 @@ function drawRun(p){
   var done=Object.keys(run.feitos),sc=0;done.forEach(function(id){sc+=parseInt((p.valores||{})[id],10)||0});
   var h='<div style="max-width:640px;margin:0 auto"><h2 style="margin:.2rem 0">'+esc(p.nome)+' '+esc(p.ano)+'</h2>'+
    '<div style="display:flex;justify-content:space-between;align-items:center;margin:.4rem 0"><div>⏱️ <b id="orxClk" style="font-size:1.6rem">0:00</b>'+(p.limite_min?' <small>de '+p.limite_min+' min</small>':'')+'</div><div style="text-align:right"><b>'+sc+'</b> / '+totalOf(p)+' pts<br><small>'+done.length+' de '+(p.pontos||[]).length+' pontos</small></div></div>'+
+   (lastHit&&lastHit.run===run.t0?'<div style="background:#dcfce7;color:#14532d;border-radius:12px;padding:.7rem;text-align:center;margin:.4rem 0"><div style="font-size:1.1rem">'+(lastHit.bal?'Baliza <b style="font-size:1.8rem">'+esc(lastHit.bal)+'</b> · ':'')+'Ponto '+esc(lastHit.id)+'</div><div style="font-size:1.6rem;font-weight:700">+'+lastHit.v+' pts</div><div>Total: <b>'+sc+'</b> pts</div></div>':'')+
    '<div id="orxLim" style="display:none;background:#fee2e2;color:#7f1d1d;padding:.4rem .6rem;border-radius:8px;margin:.4rem 0">⏰ Passou o tempo limite. Se terminares agora ficas desclassificado (o tempo e os pontos ficam registados).</div>'+
    '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0">'+btn('📷 Ler QR','','scan')+btn('🗺️ Mapa','sec','map')+'</div>'+
    '<label for="orxCode">Ou escreve o código do ponto (ex.: P05)</label><div style="display:flex;gap:.5rem"><input id="orxCode" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" style="flex:1">'+btn('Registar ponto','','reg')+'</div>'+
    '<div id="orxRunMsg" role="status" style="min-height:1.4rem;margin:.4rem 0;font-size:.9rem"></div>'+
-   '<ul style="list-style:none;padding:0;margin:.4rem 0">'+runPts(p).map(function(x){var ok=!!run.feitos[x.id];return '<li style="display:flex;gap:.5rem;align-items:center;padding:.45rem .2rem;border-bottom:1px solid #e5e7eb"><span style="font-size:1.2rem">'+(ok?'✅':'⬜')+'</span><span style="flex:1">'+esc(x.name)+' <small style="color:#64748b">'+esc(x.id)+'</small></span><b>'+(parseInt((p.valores||{})[x.id],10)||0)+' pts</b></li>'}).join('')+'</ul>'+
-   '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem">'+btn('🏁 Terminar prova','','fin')+btn('Sair (o tempo continua a contar)','sec','exit')+'</div></div>';
+   '<ul style="list-style:none;padding:0;margin:.4rem 0">'+runPts(p).map(function(x){var ok=!!run.feitos[x.id];return '<li style="display:flex;gap:.5rem;align-items:center;padding:.45rem .2rem;border-bottom:1px solid #e5e7eb"><span style="font-size:1.2rem">'+(ok?'✅':'⬜')+'</span><span style="flex:1">'+esc(x.name)+' <small style="color:#64748b">'+esc(x.id)+(balOf(p,x.id)?' · baliza '+esc(balOf(p,x.id)):'')+'</small></span><b>'+(parseInt((p.valores||{})[x.id],10)||0)+' pts</b></li>'}).join('')+'</ul>'+
+   '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem">'+'<label style="display:flex;gap:.4rem;align-items:center;width:100%;font-size:.9rem"><input type="checkbox" id="orxAl"'+(alertOn()?' checked':'')+'> 🔔 Som e vibração ao ler cada ponto</label>'+btn('🏁 Terminar prova','','fin')+btn('Sair (o tempo continua a contar)','sec','exit')+'</div></div>';
   var keep=$('orxCode')?$('orxCode').value:'';o.innerHTML=h;if($('orxCode'))$('orxCode').value=keep;tick(p)
 }
 function tick(p){var run=RUN();if(!run)return;var el=$('orxClk');if(!el)return;var ms=Date.now()-run.t0;el.textContent=mmss(ms);var l=$('orxLim');if(l&&p.limite_min&&ms>p.limite_min*60000)l.style.display='block'}
-function setMsg(t,bad){var m=$('orxRunMsg');if(m){m.textContent=t;m.style.color=bad?'#b91c1c':'#166534'}}
+function setMsg(t,bad){if(bad)alertBad();var m=$('orxRunMsg');if(m){m.textContent=t;m.style.color=bad?'#b91c1c':'#166534'}}
 function gps(){return new Promise(function(res,rej){if(!navigator.geolocation){rej('nogps');return}navigator.geolocation.getCurrentPosition(function(p){res(p.coords)},function(){rej('denied')},{enableHighAccuracy:true,timeout:12000,maximumAge:5000})})}
 async function regPoint(p,id){
   id=String(id||'').toUpperCase().trim();
@@ -16409,8 +16417,9 @@ async function regPoint(p,id){
   run=RUN();if(!run||run.id!==p.id||run.feitos[id])return;
   run.feitos[id]=Date.now();lset('orx_run_v1',run);
   var v=parseInt((p.valores||{})[id],10)||0;
-  drawRun(p);setMsg('✅ Ponto '+id+' registado: +'+v+' pontos.');
-  try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}
+  lastHit={run:run.t0,id:id,v:v,bal:balOf(p,id)};
+  drawRun(p);setMsg('✅ '+(balOf(p,id)?'Baliza '+balOf(p,id)+' · ':'')+'Ponto '+id+' registado: +'+v+' pontos.');
+  alertOk();
 }
 var scanStream=null;
 async function scan(p){
