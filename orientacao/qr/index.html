@@ -527,6 +527,8 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 #apoLink[hidden]{display:none!important}
 .apoios .apo img{filter:grayscale(1) contrast(1.3) brightness(.85)}
 #printArea:not(.res) .pq svg{width:5.4cm!important;height:5.4cm!important;flex:none;display:block;margin:0 auto}
+#printArea .pq .pqb{display:none}
+@media print{#printArea:not(.res) .pq .pqb{display:flex;flex-direction:column;position:absolute;top:.3cm;right:.3cm;width:1.8cm;height:1.8cm;border:1px solid #000;background:#fff;box-sizing:border-box;align-items:center;z-index:2}#printArea:not(.res) .pq .pqb span{font-size:6pt;line-height:1;margin-top:.08cm;color:#000;letter-spacing:.03em;text-transform:uppercase}}
 #printArea:not(.res) .pq>br{display:none}
 #printArea:not(.res) .pq>small{display:block;text-align:center;line-height:1.25}
 
@@ -649,7 +651,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.57</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.58</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -13922,7 +13924,7 @@ $('#btnQrWa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent
 $('#btnQrPrint').onclick=()=>printCards([{lines:qrCur.lines,url:qrCur.url}]);
 function pqApoios(){const L=apoiosOf();return L.length?'<div class="pqa">'+L.map(a=>`<img alt="" src="${esc(adSrc(a))}">`).join('')+'</div>':''}
 function printCards(items){
- $('#printArea').innerHTML=items.map(i=>`<div class="pq"><b>${esc(i.lines[0])}</b><br>${qrSvg(i.url)}<br><small>${esc(i.lines.slice(1).join(' · '))}</small><br><small>Lê o QR com a app Orientação · NFC: encostar aqui</small><div class="pqr"><img src="logo-arca.png?v=2" alt=""><span><b>ARCA d'Ajuda</b> · Projeto ARCA<br>Orientação por QR</span><i class="pqc">© Paulo Gonçalves 2026</i></div>${pqApoios()}</div>`).join('');
+ $('#printArea').innerHTML=items.map(i=>`<div class="pq"><b>${esc(i.lines[0])}</b><br>${qrSvg(i.url)}<br><small>${esc(i.lines.slice(1).join(' · '))}</small><br><small>Lê o QR com a app Orientação · NFC: encostar aqui</small><div class="pqb"><span>Baliza</span></div><div class="pqr"><img src="logo-arca.png?v=2" alt=""><span><b>ARCA d'Ajuda</b> · Projeto ARCA<br>Orientação por QR</span><i class="pqc">© Paulo Gonçalves 2026</i></div>${pqApoios()}</div>`).join('');
  apoFit($('#printArea'));
  try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}
 }
@@ -15522,7 +15524,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.57';
+ let shown=false;const APP_V='1.58';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
