@@ -511,6 +511,8 @@ nav.tabs button{min-width:0}
 #sosModal .big{font-size:1.4rem;padding:.7rem;margin:.5rem 0}
 
 /* apoios oficiais: uma só linha, sem fundo */
+/* entrada: tudo na mesma coluna, centrado, em ecrãs largos */
+@media (min-width:601px){#splashGo{width:min(100%,38rem)}#splashGo>span{width:100%;box-sizing:border-box;text-align:center}#splash .ads,#splash>.ads{width:min(100%,38rem)!important;max-width:38rem!important;margin-left:auto!important;margin-right:auto!important}#splash .apoios{width:min(100%,38rem);margin-left:auto;margin-right:auto;box-sizing:border-box;padding:0}#splash .apoios .apr{padding:0}}
 .apoios{margin:.6rem 0;text-align:center}.apoios[hidden]{display:none}
 .apoios>small{display:block;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#5b6f85);margin-bottom:.3rem}
 .apoios .apr{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:.3rem clamp(.4rem,2.6vw,1.1rem);width:100%;padding:0 .6rem;box-sizing:border-box}
@@ -651,7 +653,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.62</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.63</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15575,7 +15577,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.62';
+ let shown=false;const APP_V='1.63';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
