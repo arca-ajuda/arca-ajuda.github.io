@@ -521,6 +521,7 @@ nav.tabs button{min-width:0}
 @media (pointer:fine){html,body{overflow-x:hidden}}
 #printArea:not(.res) .pq .pqnum{font-weight:800;font-size:15pt;line-height:1;margin-top:.1cm}#printArea:not(.res) .pq .pqnum:empty{display:none}#printArea:not(.res) .pq .pqh{width:4.7cm;white-space:nowrap;overflow:hidden;text-align:center;font-weight:700;line-height:1.15;margin:.05cm auto .1cm}
 #printArea:not(.res) .pq{position:relative!important;display:block!important;width:9cm!important;height:10.4cm!important;padding:0!important;overflow:hidden}
+#printArea .pq .pqn{display:inline-block;background:#000;color:#fff;border-radius:.12cm;padding:0 .18cm;margin-right:.22cm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 #printArea:not(.res) .pq .pqh{position:absolute;top:.12cm;left:.3cm;width:8.4cm;margin:0;white-space:nowrap;overflow:hidden;text-align:center;font-weight:700;line-height:1.1;font-size:15pt}
 #printArea:not(.res) .pq svg{position:absolute;top:.55cm;left:1.15cm;width:6.7cm!important;height:6.7cm!important;margin:0}
 #printArea:not(.res) .pq .pqtx{position:absolute;top:7.3cm;left:.3cm;width:8.4cm;text-align:center;line-height:1.35}
@@ -670,7 +671,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.83</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.84</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -13950,7 +13951,10 @@ async function cardCanvas(lines,url,dpi){
  const F=(sz,b)=>(b?'bold ':'')+Math.round(sz*u)+'px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
  const pn=((lines.join(' ').match(/P\d{2,4}/)||[''])[0]);
  x.textAlign='center';
- {const nm=(pn?pn+' · ':'')+String(lines[0]||'');let sz=.4;do{x.font=F(sz,1);sz-=.01}while(x.measureText(nm).width>8.4*u&&sz>.2);x.fillText(nm,4.5*u,.48*u)}
+ {const nm=String(lines[0]||'');let sz=.42,bw=0,tw=0,pd,gp;do{pd=sz*.35*u;gp=sz*.5*u;x.font=F(sz,1);tw=x.measureText(nm).width;bw=pn?x.measureText(pn).width+2*pd:0;sz-=.01}while(bw+(pn?gp:0)+tw>8.4*u&&sz>.2);sz+=.01;
+  const x0=4.5*u-(bw+(pn?gp:0)+tw)/2,by=.48*u;x.textAlign='left';
+  if(pn){x.fillStyle='#000';const rx=x0,ry=by-sz*.95*u,rw=bw,rh=sz*1.35*u,r=rh*.25;x.beginPath();x.moveTo(rx+r,ry);x.arcTo(rx+rw,ry,rx+rw,ry+rh,r);x.arcTo(rx+rw,ry+rh,rx,ry+rh,r);x.arcTo(rx,ry+rh,rx,ry,r);x.arcTo(rx,ry,rx+rw,ry,r);x.fill();x.fillStyle='#fff';x.font=F(sz,1);x.fillText(pn,x0+pd,by);x.fillStyle='#000'}
+  x.font=F(sz,1);x.fillText(nm,x0+bw+(pn?gp:0),by);x.textAlign='center'}
  const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),cell=Math.floor(6.7*u/(n+4)),qs=(n+4)*cell,ox=Math.round((W-qs)/2),oy=Math.round(.55*u);
  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+(k+2)*cell,oy+(r+2)*cell,cell,cell);
  const cap=lines.slice(1).join(' · ').replace(/\bP\d{2,4}\b/g,'').replace(/(\s*·\s*){2,}/g,' · ').replace(/^\s*·\s*|\s*·\s*$/g,'').trim();
@@ -13999,7 +14003,7 @@ async function printCardsPhone(items){
 }
 function printCards(items){if(touchDev()){printCardsPhone(items);return}
  const pn=l=>(l.join(' ').match(/P\d{2,4}/)||[''])[0];
- $('#printArea').innerHTML=items.map(i=>`<div class="pq"><div class="pqh">${esc((pn(i.lines)?pn(i.lines)+' · ':'')+i.lines[0])}</div>${qrSvg(i.url)}<div class="pqtx"><small>${esc(i.lines.slice(1).join(' · ').replace(/\bP\d{2,4}\b/g,'').replace(/(\s*·\s*){2,}/g,' · ').replace(/^\s*·\s*|\s*·\s*$/g,'').trim())}</small><br><small>Lê o QR com a app Orientação · NFC: encostar aqui</small></div><div class="pqb"><span>Baliza</span></div><div class="pqr"><img src="logo-arca.png?v=2" alt=""><span><b>ARCA d'Ajuda</b><br>Projeto ARCA<br>Orientação por QR</span></div>${pqApoios()}<i class="pqc">© Paulo Gonçalves 2026</i></div>`).join('');
+ $('#printArea').innerHTML=items.map(i=>`<div class="pq"><div class="pqh">${pn(i.lines)?'<b class="pqn">'+esc(pn(i.lines))+'</b>':''}${esc(i.lines[0])}</div>${qrSvg(i.url)}<div class="pqtx"><small>${esc(i.lines.slice(1).join(' · ').replace(/\bP\d{2,4}\b/g,'').replace(/(\s*·\s*){2,}/g,' · ').replace(/^\s*·\s*|\s*·\s*$/g,'').trim())}</small><br><small>Lê o QR com a app Orientação · NFC: encostar aqui</small></div><div class="pqb"><span>Baliza</span></div><div class="pqr"><img src="logo-arca.png?v=2" alt=""><span><b>ARCA d'Ajuda</b><br>Projeto ARCA<br>Orientação por QR</span></div>${pqApoios()}<i class="pqc">© Paulo Gonçalves 2026</i></div>`).join('');
  apoFit($('#printArea'));
  $$('#printArea .pqh').forEach(e=>{let z=15;e.style.fontSize=z+'pt';while(e.scrollWidth>e.clientWidth+1&&z>8){z-=.5;e.style.fontSize=z+'pt'}});
  try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}
@@ -15601,7 +15605,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.83';
+ let shown=false;const APP_V='1.84';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
