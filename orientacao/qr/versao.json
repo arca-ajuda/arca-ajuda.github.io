@@ -1,7 +1,1 @@
-{
- "v": "1.65",
- "data": "2026-12-18",
- "notas": [
-  "Computador: entrada com tudo à mesma largura e sem scroll; página inicial com cartões, banner e barra de baixo alinhados."
- ]
-}
+{"v": "1.66", "data": "2026-12-18", "notas": ["Computador: ecrã de entrada e página inicial com tudo à mesma largura, banner incluído, e sem scroll."]}
