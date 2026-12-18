@@ -649,7 +649,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.52</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.53</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15522,7 +15522,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.52';
+ let shown=false;const APP_V='1.53';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -16278,7 +16278,7 @@ document.addEventListener('change',function(e){var t=e.target;if(t&&(t.id==='prN
 var provasCache={t:0,list:[]};
 async function getProvas(force){
   if(!force&&Date.now()-provasCache.t<20000)return provasCache.list;
-  try{provasCache.list=await rest('percursos?por_pontos=eq.true&tipo=eq.prova&select=id,nome,ano,slug,pontos,valores,limite_min,a_decorrer,inscricoes_abertas,data');provasCache.t=Date.now()}catch(e){}
+  try{provasCache.list=await rest('percursos?tipo=eq.prova&select=id,nome,ano,slug,pontos,valores,limite_min,a_decorrer,inscricoes_abertas,data,cor,por_pontos');provasCache.t=Date.now()}catch(e){}
   return provasCache.list;
 }
 function me(){var u=state().user;return u&&u.code&&u.secret?u:null}
@@ -16295,6 +16295,12 @@ async function ensureCards(){
   list.forEach(function(p){
     var cards=[].slice.call(v.querySelectorAll('.card')).filter(function(c){return c.textContent.replace(/\s+/g,' ').trim().indexOf(p.nome+' '+p.ano)===0&&!c.querySelector('.card')});
     cards.forEach(function(c){
+      if(!p.por_pontos){
+        var sg=['t',p.cor||''].join('|');if(c.dataset.orx===sg)return;c.dataset.orx=sg;
+        var o0=c.querySelector('.orxPPc');if(o0)o0.remove();
+        var d0=document.createElement('div');d0.className='orxPPc';d0.style.cssText='margin:.5rem 0';
+        d0.innerHTML='<button type="button" class="btn sec" data-orx-act="geral" data-id="'+esc(p.id)+'">🏆 Classificação geral'+(p.cor?' ('+esc(corNome(p.cor))+')':'')+'</button>';
+        c.appendChild(d0);return}
       var run=RUN(),res=RES()[p.id];
       var sig=[p.a_decorrer,run&&run.id===p.id,!!res,!!me(),totalOf(p),p.limite_min].join('|');
       if(c.dataset.orx===sig)return;
@@ -16319,10 +16325,10 @@ document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest&&e.target.closest('button');if(!b)return;
   var act=b.dataset&&b.dataset.orxAct;
   if(act){e.preventDefault();var p=provaById(b.dataset.id);if(!p)return;
-    if(act==='start')startRun(p);else if(act==='run')openRun(p);else if(act==='res')showSummary(p);else if(act==='map')mapOf(p);else if(act==='rank')openRank(p);return}
+    if(act==='start')startRun(p);else if(act==='run')openRun(p);else if(act==='res')showSummary(p);else if(act==='map')mapOf(p);else if(act==='rank')openRank(p);else if(act==='geral')openGeralProva(p);return}
   var card=b.closest('.card');
   if(card&&card.dataset&&card.dataset.orx&&/classifica/i.test(b.textContent)&&!b.closest('.orxPPc')){
-    var txt=card.textContent.replace(/\s+/g,' ').trim(),pp=provasCache.list.filter(function(p){return txt.indexOf(p.nome+' '+p.ano)===0})[0];
+    var txt=card.textContent.replace(/\s+/g,' ').trim(),pp=provasCache.list.filter(function(p){return p.por_pontos&&txt.indexOf(p.nome+' '+p.ano)===0})[0];
     if(pp){e.preventDefault();e.stopImmediatePropagation();openRank(pp)}
   }
 },true);
@@ -16423,19 +16429,22 @@ function showSummary(p){
    (r.fora?'<div style="background:#fee2e2;color:#7f1d1d;padding:.4rem .6rem;border-radius:8px;margin:.4rem 0">⏰ Passaste o tempo limite: na classificação ficas atrás de quem cumpriu.</div>':'')+
    '<h3>✅ Pontos feitos ('+feitos.length+')</h3><ul style="padding-left:1.2rem">'+(feitos.length?feitos.map(function(id){return '<li>'+esc(name[id]||id)+' <small>'+esc(id)+'</small> — <b>+'+val(id)+'</b></li>'}).join(''):'<li>Nenhum</li>')+'</ul>'+
    '<h3>⬜ Faltaram ('+falt.length+')</h3><ul style="padding-left:1.2rem">'+(falt.length?falt.map(function(id){return '<li>'+esc(name[id]||id)+' <small>'+esc(id)+'</small> — <span style="color:#64748b">'+val(id)+' pts</span></li>'}).join(''):'<li>Fizeste todos os pontos. 🎉</li>')+'</ul>'+
-   '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem">'+btn('🏆 Classificação','','rank')+btn('Fechar','sec','close')+'</div></div>';
-  o.dataset.id=p.id
+   '<div id="orxSG"></div><div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem">'+btn('🏆 Classificação da prova','','rank')+btn('Fechar','sec','close')+'</div></div>';
+  o.dataset.id=p.id;
+  fillGeral($('orxSG'),'p',p.cor||'','🏆 Classificação geral'+(p.cor?' · '+corNome(p.cor):''))
 }
 async function openRank(p){
   var o=ov();o.dataset.mode='rank';o.dataset.id=p.id;clearInterval(clk);
   o.innerHTML='<div style="max-width:640px;margin:0 auto"><h2 style="margin:.2rem 0">🏆 '+esc(p.nome)+' '+esc(p.ano)+'</h2><p>A carregar…</p></div>';
   try{
     var j=await rpc('resultados_prova',{p_slug:p.slug}),rs=(j&&j.resultados)||[],u=me();
-    o.innerHTML='<div style="max-width:640px;margin:0 auto"><h2 style="margin:.2rem 0">🏆 '+esc(p.nome)+' '+esc(p.ano)+'</h2><p class="mut" style="color:#64748b">Mais pontos primeiro; em empate, menor tempo.</p>'+
+    o.innerHTML='<div style="max-width:640px;margin:0 auto"><h2 style="margin:.2rem 0">🏆 '+esc(p.nome)+' '+esc(p.ano)+'</h2><p class="mut" style="color:#64748b">Mais pontos primeiro; em empate, mais pontos de controlo feitos e depois menor tempo. Quem passou o tempo limite (⏰) fica atrás.</p>'+
      (rs.length?'<table style="width:100%;border-collapse:collapse"><thead><tr style="text-align:left;border-bottom:2px solid #14213d"><th>#</th><th>Nome</th><th>Pontos</th><th>Pontos feitos</th><th>Tempo</th></tr></thead><tbody>'+rs.map(function(x,i){return '<tr style="border-bottom:1px solid #e5e7eb'+(u&&x.codigo===u.code?';background:#eff6ff;font-weight:600':'')+'"><td>'+(i+1)+'</td><td>'+esc(x.nome)+(x.fora_tempo?' ⏰':'')+'</td><td><b>'+(x.pontuacao==null?'-':x.pontuacao)+'</b></td><td>'+((x.feitos||[]).length)+'/'+(p.pontos||[]).length+'</td><td>'+mmss(x.tempo_ms)+'</td></tr>'}).join('')+'</tbody></table>':'<p>Ainda não há resultados.</p>')+
-     '<div style="margin-top:.8rem">'+btn('Fechar','sec','close')+'</div></div>';
+     '<div id="orxRG"></div><div style="margin-top:.8rem">'+btn('Fechar','sec','close')+'</div></div>';
+    fillGeral($('orxRG'),'p',p.cor||'','🏆 Classificação geral'+(p.cor?' · '+corNome(p.cor):''));
   }catch(e){o.innerHTML='<div style="max-width:640px;margin:0 auto"><p>Não consegui carregar a classificação.</p>'+btn('Fechar','sec','close')+'</div>'}
 }
+function openGeralProva(p){var o=ov();o.dataset.mode='geral';o.dataset.id=p.id;clearInterval(clk);o.innerHTML='<div style="max-width:640px;margin:0 auto"><h2 style="margin:.2rem 0">'+esc(p.nome)+' '+esc(p.ano)+'</h2><div id="orxRG"></div><div style="margin-top:.8rem">'+btn('Fechar','sec','close')+'</div></div>';fillGeral($('orxRG'),'t',p.cor||'','🏆 Classificação geral'+(p.cor?' · '+corNome(p.cor):''))}
 var finArm=0;
 document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest&&e.target.closest('[data-orx2]');if(!b)return;
@@ -16467,8 +16476,55 @@ async function resume(){
   if(!p||!p.a_decorrer){return}
   openRun(p)
 }
+/* ================= CLASSIFICAÇÃO GERAL (pontos e tempo) ================= */
+var CORES=[['','Todas as dificuldades'],['branco','⚪ Branco'],['verde','🟢 Verde'],['amarelo','🟡 Amarelo'],['vermelho','🔴 Vermelho'],['preto','⚫ Preto']];
+var gCor='',gModo='p';
+function nPts(x){var n=Number(x);return Number.isInteger(n)?String(n):n.toFixed(2).replace(/0+$/,'').replace('.',',')}
+var MULT='Branco ×1 · Verde ×1,25 · Amarelo ×1,5 · Vermelho ×1,75 · Preto ×2';
+function ruleHtml(modo){
+  var li=modo==='p'?
+   '<li><b>Pontos somados</b> (critério principal): soma dos pontos de todas as provas por pontos, cada prova multiplicada pela sua dificuldade ('+MULT+'). Quem soma mais fica à frente.</li><li><b>Mais pontos de controlo feitos</b> (QR registados): desempata quem tem os mesmos pontos somados.</li><li><b>Menor tempo total</b>: desempata se continuar igual.</li><li>Se tudo for igual, ficam no <b>mesmo lugar</b> (ex aequo).</li>':
+   '<li><b>Pontos de classificação</b> (critério principal): em cada prova, o melhor tempo vale 100 pontos e os restantes 100 × (melhor tempo ÷ o seu tempo), multiplicados pela dificuldade da prova ('+MULT+'). Soma de todas as provas por tempo.</li><li><b>Mais provas concluídas</b>: desempata quem tem os mesmos pontos.</li><li><b>Menor tempo total</b>: desempata se continuar igual.</li><li>Se tudo for igual, ficam no <b>mesmo lugar</b> (ex aequo).</li>';
+  return '<details open style="margin:.6rem 0;padding:.6rem;border:1px solid #cbd5e1;border-radius:10px"><summary><b>Como se atribui a classificação (do 1.º ao último)</b></summary><ol style="margin:.5rem 0 0 1.2rem;padding:0;font-size:.9rem">'+li+'</ol><p style="font-size:.85rem;margin:.5rem 0 0">'+(modo==='p'?'Provas em que se passou o tempo limite não somam pontos nem pontos de controlo, mas o tempo conta. ':'')+'Só entram provas concluídas. Com uma dificuldade escolhida, contam apenas as provas desse nível.</p></details>'
+}
+async function geralTable(modo,cor){
+  var rs=await rpc(modo==='p'?'classificacao_geral':'classificacao_geral_tempo',{p_cor:cor||null}),u=me();
+  if(!rs||!rs.length)return '<p>Ainda não há resultados'+(modo==='p'?' em provas por pontos':' em provas por tempo')+(cor?' desta dificuldade':'')+'.</p>';
+  return '<div style="overflow:auto"><table style="width:100%;border-collapse:collapse"><thead><tr style="text-align:left;border-bottom:2px solid currentColor"><th>#</th><th>Nome</th><th>Pontos</th><th>'+(modo==='p'?'Controlos':'—')+'</th><th>Tempo</th><th>Provas</th></tr></thead><tbody>'+rs.map(function(x){return '<tr style="border-bottom:1px solid #cbd5e1'+(u&&x.codigo===u.code?';font-weight:700;background:rgba(59,130,246,.12)':'')+'"><td>'+x.pos+'</td><td>'+esc(x.nome)+'</td><td><b>'+nPts(x.pontos)+'</b></td><td>'+(modo==='p'?x.controlos:'')+'</td><td>'+mmss(x.tempo_ms)+'</td><td>'+x.provas+'</td></tr>'}).join('')+'</tbody></table></div>'
+}
+async function fillGeral(el,modo,cor,title){
+  if(!el)return;
+  el.innerHTML='<h3 style="margin:.6rem 0 .3rem">'+(title||'🏆 Classificação geral')+'</h3><p>A carregar…</p>';
+  try{el.innerHTML='<h3 style="margin:.6rem 0 .3rem">'+(title||'🏆 Classificação geral')+'</h3>'+await geralTable(modo,cor)+ruleHtml(modo)}
+  catch(e){el.innerHTML='<h3 style="margin:.6rem 0 .3rem">'+(title||'🏆 Classificação geral')+'</h3><p>Não consegui carregar a classificação. Verifica a internet.</p>'}
+}
+function corNome(c){var f=CORES.filter(function(x){return x[0]===(c||'')})[0];return f?f[1]:''}
+async function showGeral(modo,cor){
+  gModo=modo||'p';gCor=cor||'';
+  var box=$('rkBox');if(!box)return;
+  var mc=[['p','Provas por pontos'],['t','Provas por tempo']].map(function(c){return '<button type="button" class="chip'+(c[0]===gModo?' on':'')+'" data-orx-gm="'+c[0]+'">'+c[1]+'</button>'}).join('');
+  var cc=CORES.map(function(c){return '<button type="button" class="chip'+(c[0]===gCor?' on':'')+'" data-orx-g="'+c[0]+'">'+c[1]+'</button>'}).join('');
+  box.innerHTML='<h3 style="margin:.4rem 0">🏆 Classificação geral das provas</h3><div class="chips" style="margin:.3rem 0">'+mc+'</div><div class="chips" style="margin:.3rem 0">'+cc+'</div><div id="orxGTab"></div>';
+  await fillGeral($('orxGTab'),gModo,gCor,gCor?'Dificuldade: '+corNome(gCor):'Todas as dificuldades');
+}
+function ensureRank(){
+  var tabs=$('rkTabs');if(!tabs||$('orxGBtn'))return;
+  var b=document.createElement('button');b.type='button';b.id='orxGBtn';b.className='chip';b.textContent='Geral das provas';
+  tabs.appendChild(b);
+}
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('button');if(!b)return;
+  if(b.id==='orxGBtn'){
+    e.preventDefault();
+    [].slice.call($('rkTabs').querySelectorAll('button')).forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');var sub=$('rkSub');if(sub)sub.style.display='none';showGeral(gModo,'');return}
+  if(b.dataset&&b.dataset.orxGm&&$('orxGTab')){e.preventDefault();showGeral(b.dataset.orxGm,gCor);return}
+  if(b.dataset&&b.dataset.orxG!==undefined&&$('orxGTab')){e.preventDefault();showGeral(gModo,b.dataset.orxG);return}
+  if(b.closest&&b.closest('#rkTabs')&&b.id!=='orxGBtn'){var g=$('orxGBtn');if(g)g.classList.remove('on');var sub2=$('rkSub');if(sub2)sub2.style.display=''}
+},true);
+
 var timer=0;
-function ensureAll(){try{ensureAdm()}catch(e){}try{loadExisting()}catch(e){}try{ensureCards()}catch(e){}}
+function ensureAll(){try{ensureAdm()}catch(e){}try{loadExisting()}catch(e){}try{ensureCards()}catch(e){}try{ensureRank()}catch(e){}}
 new MutationObserver(function(){clearTimeout(timer);timer=setTimeout(ensureAll,250)}).observe(document.documentElement,{childList:true,subtree:true});
 ensureAll();
 setTimeout(function(){if(/P\d{2,4}/.test(location.search+location.hash+location.pathname))fromUrl();else resume()},1500);
