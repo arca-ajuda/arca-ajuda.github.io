@@ -651,7 +651,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.61</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.62</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -13907,7 +13907,7 @@ function qrCanvas(url,lines){
  const ox=Math.round((W-qs)/2);for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+pad+k*m,pad+r*m,m,m);
  x.textAlign='center';lines.forEach((t,i)=>{x.font=(i?'24px':'bold 30px')+' system-ui,sans-serif';x.fillText(t,W/2,qs+40+i*38,W-20)});return c;
 }
-const qrBlob=()=>new Promise(res=>qrCanvas(qrCur.url,qrCur.lines).toBlob(res,'image/png'));
+const qrBlob=()=>/^QR-P/.test(qrCur.file||'')?cardBlob(qrCur.lines,qrCur.url,300):new Promise(res=>qrCanvas(qrCur.url,qrCur.lines).toBlob(res,'image/png'));
 $('#btnQrClose').onclick=()=>$('#qrModal').classList.remove('open');
 $('#btnQrCopy').onclick=async()=>{try{await navigator.clipboard.writeText(qrCur.url);toast('Endereço copiado.')}catch(e){toast('Copia manualmente o endereço.')}};
 $('#btnQrPng').onclick=async()=>{try{const b=await qrBlob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=qrCur.file+'.png';a.click();toast('Imagem descarregada.')}catch(e){toast('Não foi possível descarregar aqui.',true)}};
@@ -13923,7 +13923,57 @@ $('#btnQrMail').onclick=()=>{location.href='mailto:?subject='+encodeURIComponent
 $('#btnQrWa').onclick=()=>{window.open('https://wa.me/?text='+encodeURIComponent(qrCur.lines.join('\n')+'\n'+qrCur.url),'_blank','noopener')};
 $('#btnQrPrint').onclick=()=>printCards([{lines:qrCur.lines,url:qrCur.url}]);
 function pqApoios(){const L=apoiosOf();return L.length?'<div class="pqa">'+L.map(a=>`<img alt="" src="${esc(adSrc(a))}">`).join('')+'</div>':''}
-function printCards(items){
+
+const cardImg=src=>new Promise(res=>{try{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src}catch(e){res(null)}});
+async function cardCanvas(lines,url,dpi){
+ dpi=dpi||300;const u=dpi/2.54,W=Math.round(9*u),H=Math.round(10.4*u),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.textBaseline='alphabetic';
+ const F=(sz,b)=>(b?'bold ':'')+Math.round(sz*u)+'px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
+ x.textAlign='center';x.font=F(.42,1);x.fillText(String(lines[0]||''),4.0*u,1.1*u,5.3*u);
+ const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),cell=Math.floor(5.4*u/(n+4)),qs=(n+4)*cell,ox=Math.round((W-qs)/2),oy=Math.round(1.7*u);
+ for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+(k+2)*cell,oy+(r+2)*cell,cell,cell);
+ x.font=F(.3);x.fillText(lines.slice(1).join(' · '),4.5*u,7.55*u,8.4*u);
+ x.font=F(.28);x.fillText('Lê o QR com a app Orientação · NFC: encostar aqui',4.5*u,8.05*u,8.4*u);
+ x.lineWidth=Math.max(1,Math.round(.02*u));x.strokeStyle='#000';x.strokeRect(6.9*u,.3*u,1.8*u,1.8*u);x.font=F(.2);x.fillText('BALIZA',7.8*u,.58*u);
+ x.strokeStyle='#999';x.beginPath();x.moveTo(.3*u,8.4*u);x.lineTo(8.7*u,8.4*u);x.stroke();
+ const lg=await cardImg('logo-arca.png?v=2');if(lg){const h=1.2*u,w=lg.naturalWidth/lg.naturalHeight*h;x.drawImage(lg,.3*u,8.55*u,w,h)}
+ x.textAlign='left';x.fillStyle='#000';x.font=F(.28,1);x.fillText("ARCA d'Ajuda · Projeto ARCA",1.9*u,9.05*u);x.font=F(.28);x.fillText('Orientação por QR',1.9*u,9.4*u);
+ x.textAlign='right';x.font=F(.22);x.fillText('© Paulo Gonçalves 2026',8.7*u,9.7*u);
+ try{const L=apoiosOf();if(L.length){const ims=(await Promise.all(L.map(a=>cardImg(adSrc(a))))).filter(Boolean);
+  if(ims.length){x.strokeStyle='#999';x.beginPath();x.moveTo(.3*u,9.75*u);x.lineTo(8.7*u,9.75*u);x.stroke();
+   let h=.6*u;const gap=.3*u,avail=8.4*u,tot=()=>ims.reduce((a,i)=>a+i.naturalWidth/i.naturalHeight*h,0)+gap*(ims.length-1);
+   if(tot()>avail)h=h*(avail-gap*(ims.length-1))/(tot()-gap*(ims.length-1));
+   let px=(W-tot())/2;try{x.filter='grayscale(1) contrast(1.35) brightness(.8)'}catch(e){}
+   ims.forEach(i=>{const w=i.naturalWidth/i.naturalHeight*h;x.drawImage(i,px,10.05*u-h/2,w,h);px+=w+gap});try{x.filter='none'}catch(e){}}}}catch(e){}
+ return c;
+}
+const cardBlob=(lines,url,dpi)=>cardCanvas(lines,url,dpi).then(c=>new Promise(res=>c.toBlob(res,'image/png')));
+async function sheetBlobs(items){
+ const dpi=200,u=dpi/2.54,W=Math.round(21*u),H=Math.round(29.7*u),cw=Math.round(9*u),ch=Math.round(10.4*u),x0=Math.round((W-2*cw)/2),y0=Math.round(2.6*u),out=[];
+ for(let i=0;i<items.length;i+=4){
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  x.textAlign='center';x.fillStyle='#04355c';x.font='bold '+Math.round(.5*u)+'px system-ui,sans-serif';x.fillText('Orientação por QR · Projeto ARCA',W/2,1.6*u);
+  x.fillStyle='#333';x.font=Math.round(.34*u)+'px system-ui,sans-serif';x.fillText('arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda',W/2,H-1.0*u);
+  for(let k=0;k<4&&i+k<items.length;k++){const it=items[i+k],cv=await cardCanvas(it.lines,it.url,dpi),cx=x0+(k%2)*cw,cy=y0+Math.floor(k/2)*ch;x.drawImage(cv,cx,cy,cw,ch);x.setLineDash([8,6]);x.strokeStyle='#444';x.lineWidth=2;x.strokeRect(cx,cy,cw,ch);x.setLineDash([])}
+  out.push(await new Promise(res=>c.toBlob(res,'image/png')));
+ }
+ return out;
+}
+function touchDev(){try{return matchMedia('(pointer:coarse)').matches||/Android|iPhone|iPad/i.test(navigator.userAgent)}catch(e){return false}}
+async function saveImgs(blobs,names,title){
+ const files=blobs.map((b,i)=>new File([b],names[i],{type:'image/png'}));
+ try{if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files,title});return 'share'}}catch(e){if(e&&e.name==='AbortError')return 'abort'}
+ for(let i=0;i<blobs.length;i++){const a=document.createElement('a');a.href=URL.createObjectURL(blobs[i]);a.download=names[i];document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);await new Promise(r=>setTimeout(r,500))}
+ return 'down';
+}
+async function printCardsPhone(items){
+ toast('A preparar as imagens para imprimir…');
+ try{
+  if(items.length===1){const it=items[0],id=(String(it.lines[0]).match(/P\d{2,4}/)||['QR'])[0];const r=await saveImgs([await cardBlob(it.lines,it.url,300)],['QR-'+id+'.png'],'QR '+id);if(r!=='abort')toast(r==='share'?'Escolhe a impressora ou guarda a imagem.':'Imagem guardada. Abre-a e imprime (tamanho real, 9 cm de largura).')}
+  else{const bl=await sheetBlobs(items);const r=await saveImgs(bl,bl.map((b,i)=>'QR-folha-'+(i+1)+'.png'),'Folhas de QR');if(r!=='abort')toast(bl.length+' folha(s) A4 prontas. Imprime a 100% (sem ajustar à página) e corta pelas linhas.')}
+ }catch(e){toast('Não consegui preparar a imagem aqui. Usa o computador para imprimir.',true)}
+}
+function printCards(items){if(touchDev()){printCardsPhone(items);return}
  $('#printArea').innerHTML=items.map(i=>`<div class="pq"><b>${esc(i.lines[0])}</b><br>${qrSvg(i.url)}<br><small>${esc(i.lines.slice(1).join(' · '))}</small><br><small>Lê o QR com a app Orientação · NFC: encostar aqui</small><div class="pqb"><span>Baliza</span></div><div class="pqr"><img src="logo-arca.png?v=2" alt=""><span><b>ARCA d'Ajuda</b> · Projeto ARCA<br>Orientação por QR</span><i class="pqc">© Paulo Gonçalves 2026</i></div>${pqApoios()}</div>`).join('');
  apoFit($('#printArea'));
  try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}
@@ -15525,7 +15575,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.61';
+ let shown=false;const APP_V='1.62';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
