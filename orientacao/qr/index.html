@@ -649,7 +649,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.51</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.52</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15522,7 +15522,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.51';
+ let shown=false;const APP_V='1.52';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -16019,7 +16019,8 @@ function ensurePr(){
 /* ---------- mapa em imagem ---------- */
 function idsFromCode(code){return code.split('-').filter(Boolean).map(function(x){return 'P'+x})}
 function niceLen(m){var a=[10,20,25,50,100,200,250,500,1000,2000,5000];for(var i=0;i<a.length;i++)if(a[i]>=m)return a[i];return 5000}
-function mapCanvas(ids,title,sub){
+function mapCanvas(ids,title,sub,opts){
+  opts=opts||{};var free=!!opts.free,extra=opts.extra||{};
   var P=pts(),by={};P.forEach(function(p){by[p.id]=p});
   var L=ids.map(function(id){return by[id]}).filter(Boolean);
   if(L.length<1)return null;
@@ -16042,8 +16043,8 @@ function mapCanvas(ids,title,sub){
   var gx0=Math.floor((cx-mw/2/sc)/step)*step,gy0=Math.floor((cy-mh/2/sc)/step)*step;
   for(var gx=gx0;gx<cx+mw/2/sc;gx+=step){g.beginPath();g.moveTo(X(gx),my);g.lineTo(X(gx),my+mh);g.stroke()}
   for(var gy=gy0;gy<cy+mh/2/sc;gy+=step){g.beginPath();g.moveTo(mx,Y(gy));g.lineTo(mx+mw,Y(gy));g.stroke()}
-  g.setLineDash([22,14]);g.strokeStyle='#1d4ed8';g.lineWidth=7;g.lineJoin='round';g.beginPath();
-  L.forEach(function(p,k){var px=X(p.lng*kx),py=Y(-p.lat*ky);k?g.lineTo(px,py):g.moveTo(px,py)});g.stroke();g.setLineDash([]);
+  if(!free){g.setLineDash([22,14]);g.strokeStyle='#1d4ed8';g.lineWidth=7;g.lineJoin='round';g.beginPath();
+  L.forEach(function(p,k){var px=X(p.lng*kx),py=Y(-p.lat*ky);k?g.lineTo(px,py):g.moveTo(px,py)});g.stroke();g.setLineDash([])}
   var mk=[],offs=[[0,0],[48,48],[-48,48],[48,-48],[-48,-48],[0,76],[76,0],[-76,0],[0,-76]];
   L.forEach(function(p,k){
     var bx=X(p.lng*kx),by=Y(-p.lat*ky),pick=[bx,by];
@@ -16057,8 +16058,8 @@ function mapCanvas(ids,title,sub){
   });
   L.forEach(function(p,k){
     var px=mk[k][0],py=mk[k][1],first=k===0,last=k===L.length-1;
-    var col=first?'#16a34a':last?'#dc2626':'#1d4ed8';
-    if(last&&!first){g.beginPath();g.arc(px,py,42,0,7);g.strokeStyle='#dc2626';g.lineWidth=5;g.stroke()}
+    var col=free?'#1d4ed8':first?'#16a34a':last?'#dc2626':'#1d4ed8';
+    if(!free&&last&&!first){g.beginPath();g.arc(px,py,42,0,7);g.strokeStyle='#dc2626';g.lineWidth=5;g.stroke()}
     g.beginPath();g.arc(px,py,32,0,7);g.fillStyle=col;g.fill();g.lineWidth=5;g.strokeStyle='#fff';g.stroke();
     g.fillStyle='#fff';g.font='bold 34px sans-serif';g.textAlign='center';g.textBaseline='middle';
     g.fillText(String(k+1),px,py+1);
@@ -16083,15 +16084,15 @@ function mapCanvas(ids,title,sub){
   g.fillStyle='#14213d';g.beginPath();g.moveTo(nx,ny-32);g.lineTo(nx+14,ny+14);g.lineTo(nx,ny+4);g.lineTo(nx-14,ny+14);g.closePath();g.fill();
   g.font='bold 22px sans-serif';g.textAlign='center';g.fillText('N',nx,ny+34);g.textAlign='left';
   var ly0=mh+my+50,n=L.length,cols=n>7?2:1,rows=Math.ceil(n/cols),fh=Math.min(46,Math.floor(430/rows));
-  g.fillStyle='#14213d';g.font='bold 32px sans-serif';g.fillText('Pontos pela ordem do percurso',40,ly0);
+  g.fillStyle='#14213d';g.font='bold 32px sans-serif';g.fillText(free?'Pontos da prova (qualquer ordem)':'Pontos pela ordem do percurso',40,ly0);
   g.font=Math.max(22,fh-14)+'px sans-serif';
   L.forEach(function(p,k){
     var col=Math.floor(k/rows),row=k%rows,x=40+col*520,y=ly0+50+row*fh;
-    var colr=k===0?'#16a34a':k===n-1?'#dc2626':'#1d4ed8';
+    var colr=free?'#1d4ed8':k===0?'#16a34a':k===n-1?'#dc2626':'#1d4ed8';
     g.fillStyle=colr;g.beginPath();g.arc(x+16,y-9,15,0,7);g.fill();
     g.fillStyle='#fff';g.font='bold '+Math.max(16,fh-24)+'px sans-serif';g.textAlign='center';g.fillText(String(k+1),x+16,y-3);g.textAlign='left';
     g.fillStyle='#14213d';g.font=Math.max(22,fh-14)+'px sans-serif';
-    var t=(p.name||p.id)+' ('+p.id+')'+(k===0?' · partida':k===n-1?' · chegada':'');
+    var t=(p.name||p.id)+' ('+p.id+')'+(free?(extra[p.id]?' · '+extra[p.id]:''):(k===0?' · partida':k===n-1?' · chegada':''));
     g.fillText(t.length>(cols>1?30:52)?t.slice(0,(cols>1?29:51))+'…':t,x+42,y);
   });
   g.fillStyle='#475569';g.font='24px sans-serif';
@@ -16174,6 +16175,303 @@ function ensureAll(){try{ensureLud()}catch(e){}try{ensurePr()}catch(e){}try{ensu
 new MutationObserver(function(){clearTimeout(timer);timer=setTimeout(ensureAll,250)}).observe(document.documentElement,{childList:true,subtree:true});
 ensureAll();
 window.orxMapPng=mapCanvas;
+window.orxMapShow=function(ids,title,sub,opts){var cv=mapCanvas(ids,title,sub,opts);if(!cv){alert('Não encontrei os pontos desta prova neste telemóvel. Abre a app com ligação à internet e tenta outra vez.');return}showMap(cv,'mapa-prova-arca.png')};
+})();
+</script>
+<script id="orx-pp">
+(function(){
+'use strict';
+if(window.__orxPP)return;window.__orxPP=1;
+var SB='https://ttztxardjwkwfpspleso.supabase.co';
+var KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR0enR4YXJkandrd2Zwc3BsZXNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5ODIzMTQsImV4cCI6MjExMjU1ODMxNH0.LzQa9BqFIUFCbPgWQ8QoWRNvmElcqsHoth-i1S24xFg';
+var $=function(id){return document.getElementById(id)};
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function state(){try{return JSON.parse(localStorage.getItem('ori_qr_live_v1'))||{}}catch(e){return {}}}
+function lget(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function lset(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function hav(a,b,c,d){var R=6371000,t=Math.PI/180,x=(c-a)*t,y=(d-b)*t,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*t)*Math.cos(c*t)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h))}
+function mmss(ms){var s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60),r=s%60;return m+':'+(r<10?'0':'')+r}
+function toast(t){var d=$('orxToast');if(!d){d=document.createElement('div');d.id='orxToast';d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;bottom:92px;transform:translateX(-50%);max-width:90vw;background:#14213d;color:#fff;padding:.6rem 1rem;border-radius:10px;z-index:100000;font-size:.9rem;box-shadow:0 4px 16px rgba(0,0,0,.3)';document.body.appendChild(d)}
+  d.textContent=t;d.style.display='block';clearTimeout(d._t);d._t=setTimeout(function(){d.style.display='none'},4200)}
+function rest(path,o){o=o||{};var h={apikey:KEY,Authorization:'Bearer '+(o.tok||KEY),'Content-Type':'application/json'};if(o.prefer)h.Prefer=o.prefer;
+  return fetch(SB+'/rest/v1/'+path,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){j=t}if(!r.ok)throw {status:r.status,body:j};return j})})}
+function rpc(n,a){return rest('rpc/'+n,{method:'POST',body:a})}
+function errMsg(e){var m=e&&e.body&&e.body.message?String(e.body.message):'';
+  var T={nao_inscrito:'Não estás inscrito nesta prova. Toca em «Inscrever-me» primeiro.',prova_fechada:'A prova ainda não está aberta (ou já fechou).',prova_ja_feita:'Já tens resultado nesta prova.',credenciais_invalidas:'O teu registo não é válido neste telemóvel. Volta a registar-te.',sem_pontos:'Ainda não registaste nenhum ponto.',tempo_invalido:'Tempo inválido. Tenta outra vez.',prova_invalida:'Esta prova já não existe.',ponto_indisponivel:'Há um ponto desativado. Fala com a organização.',ponto_invalido:'Há um ponto que não pertence à prova.'};
+  return T[m]||'Não consegui ligar ao servidor. Verifica a internet e tenta outra vez.'}
+
+/* ================= ADMINISTRAÇÃO: botão «Prova por pontos» ================= */
+var A={on:false,val:{},lim:'',key:'',sig:''};
+function admTok(){try{var t=sessionStorage.getItem('ori_at');if(!t)return null;try{var j=JSON.parse(t);if(j&&j.access_token)return j.access_token;if(typeof j==='string')return j}catch(e){}return /^eyJ/.test(t)?t:null}catch(e){return null}}
+function selIds(){var p=$('prPts');if(!p)return [];return [].slice.call(p.querySelectorAll('button')).filter(function(b){return /\bon\b/.test(b.className)&&b.dataset.sel}).map(function(b){return b.dataset.sel})}
+function selName(id){var p=$('prPts');if(!p)return id;var b=[].slice.call(p.querySelectorAll('button')).filter(function(x){return x.dataset.sel===id})[0];return b?b.textContent.replace(/\s+/g,' ').trim():id}
+function admTotal(ids){return ids.reduce(function(a,id){var v=parseInt(A.val[id],10);return a+(isNaN(v)?0:v)},0)}
+function ensureAdm(){
+  var n=$('prNums');if(!n)return;
+  var box=$('orxPP');
+  if(!box){
+    box=document.createElement('div');box.id='orxPP';box.style.cssText='margin:.8rem 0;padding:.7rem;border:1px dashed currentColor;border-radius:12px';
+    box.innerHTML='<label class="chk" style="display:flex;gap:.5rem;align-items:center"><input type="checkbox" id="orxPPon"> <span><b>Prova por pontos</b> <small class="mut">(cada ponto vale um número de pontos; ordem livre)</small></span></label>'+
+      '<div id="orxPPbody" hidden><label for="orxPPlim">Tempo limite em minutos (opcional)</label><input id="orxPPlim" type="number" min="1" max="600" inputmode="numeric" placeholder="ex.: 60" style="max-width:8rem">'+
+      '<div id="orxPPlist" style="margin-top:.5rem"></div><div class="mut" style="font-size:.85rem;margin-top:.4rem">Máximo possível: <b id="orxPPtot">0</b> pontos. Quem passar o tempo limite fica atrás de quem cumpriu. Se desligares este botão, os campos de pontos desaparecem e a prova volta ao normal.</div></div>';
+    n.insertAdjacentElement('afterend',box);
+    $('orxPPon').addEventListener('change',function(){A.on=this.checked;A.sig='';ensureAdm()});
+    $('orxPPlim').addEventListener('input',function(){A.lim=this.value});
+    $('orxPPlist').addEventListener('input',function(e){var t=e.target;if(t&&t.dataset&&t.dataset.orxv){A.val[t.dataset.orxv]=t.value===''?'':parseInt(t.value,10);$('orxPPtot').textContent=admTotal(selIds())}});
+    A.sig='';
+  }
+  $('orxPPon').checked=A.on;$('orxPPbody').hidden=!A.on;
+  if(A.on){
+    var ids=selIds(),sig=ids.join(',');
+    if($('orxPPlim')!==document.activeElement)$('orxPPlim').value=A.lim||'';
+    if(sig!==A.sig||!$('orxPPlist').children.length){
+      A.sig=sig;
+      $('orxPPlist').innerHTML=ids.length?ids.map(function(id){return '<div class="row" style="align-items:center;gap:.5rem;margin:.2rem 0"><span style="flex:1">'+esc(selName(id))+' <small class="mut">'+esc(id)+'</small></span><input type="number" min="0" max="999" inputmode="numeric" data-orxv="'+esc(id)+'" placeholder="10" value="'+(A.val[id]==null||A.val[id]===''?'':esc(A.val[id]))+'" style="max-width:6rem" aria-label="Pontos do ponto '+esc(id)+'"></div>'}).join(''):'<small class="mut">Escolhe primeiro os pontos da prova.</small>';
+    }
+    $('orxPPtot').textContent=admTotal(selIds());
+  }
+}
+var loadBusy=false;
+async function loadExisting(){
+  var nm=$('prName'),an=$('prYear');if(!nm||!an||loadBusy)return;
+  var nome=nm.value.trim(),ano=an.value;if(nome.length<3||!ano)return;
+  var key=nome+'|'+ano;if(key===A.key)return;
+  loadBusy=true;
+  try{
+    var r=await rest('percursos?nome=eq.'+encodeURIComponent(nome)+'&ano=eq.'+encodeURIComponent(ano)+'&select=id,por_pontos,valores,limite_min');
+    A.key=key;
+    if(r&&r[0]){A.on=!!r[0].por_pontos;A.val=r[0].valores||{};A.lim=r[0].limite_min||''}
+    A.sig='';ensureAdm();
+  }catch(e){}
+  loadBusy=false;
+}
+function resetAdm(){A.on=false;A.val={};A.lim='';A.key='';A.sig=''}
+async function afterSave(snap){
+  var tok=admTok();if(!tok)return;
+  var patched='';
+  try{
+    for(var t=0;t<4;t++){
+      await sleep(t===0?1200:1400);
+      var r=await rest('percursos?nome=eq.'+encodeURIComponent(snap.nome)+'&ano=eq.'+encodeURIComponent(snap.ano)+'&select=id,pontos');
+      var row=r&&r[0];if(!row)continue;
+      var sg=row.id+'|'+(row.pontos||[]).join(',');if(sg===patched)continue;
+      var body={por_pontos:snap.on};
+      if(snap.on){var val={},tot=0;(row.pontos||[]).forEach(function(id){var v=parseInt(snap.val[id],10);if(isNaN(v))v=10;val[id]=v;tot+=v});body.valores=val;var l=parseInt(snap.lim,10);body.limite_min=isNaN(l)?null:l;snap.tot=tot}
+      await rest('percursos?id=eq.'+encodeURIComponent(row.id),{method:'PATCH',tok:tok,body:body,prefer:'return=minimal'});
+      patched=sg;
+    }
+    if(patched)toast(snap.on?'Prova por pontos guardada ('+snap.tot+' pontos no máximo).':'Prova guardada (sem pontos).');
+  }catch(e){toast('Não consegui guardar os pontos desta prova. Abre a prova e tenta outra vez.')}
+}
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('button');if(!b)return;
+  if(b.id==='btnSavePr'){
+    var nm=$('prName'),an=$('prYear');if(!nm||!an)return;
+    var snap={nome:nm.value.trim(),ano:an.value,on:A.on,val:JSON.parse(JSON.stringify(A.val)),lim:A.lim};
+    if(snap.nome.length>=3){afterSave(snap);setTimeout(resetAdm,300)}
+  }else if(b.id==='btnNewPr'||b.id==='btnCancelPr'){resetAdm()}
+},true);
+document.addEventListener('change',function(e){var t=e.target;if(t&&(t.id==='prName'||t.id==='prYear'))loadExisting()});
+
+/* ================= PARTICIPANTE ================= */
+var provasCache={t:0,list:[]};
+async function getProvas(force){
+  if(!force&&Date.now()-provasCache.t<20000)return provasCache.list;
+  try{provasCache.list=await rest('percursos?por_pontos=eq.true&tipo=eq.prova&select=id,nome,ano,slug,pontos,valores,limite_min,a_decorrer,inscricoes_abertas,data');provasCache.t=Date.now()}catch(e){}
+  return provasCache.list;
+}
+function me(){var u=state().user;return u&&u.code&&u.secret?u:null}
+function totalOf(p){var s=0;Object.keys(p.valores||{}).forEach(function(k){s+=parseInt(p.valores[k],10)||0});return s}
+function ptInfo(ids){var by={};(state().points||[]).forEach(function(p){by[p.id]=p});return ids.map(function(id){var p=by[id];return {id:id,name:p?p.name:id,lat:p?p.lat:null,lng:p?p.lng:null}})}
+function RUN(){return lget('orx_run_v1')}
+function RES(){return lget('orx_res_v1')||{}}
+function extraOf(p){var o={};Object.keys(p.valores||{}).forEach(function(k){o[k]=p.valores[k]+' pts'});return o}
+
+/* ---- cartões na lista de provas ---- */
+async function ensureCards(){
+  var v=$('provaBox');if(!v)return;
+  var list=await getProvas();
+  list.forEach(function(p){
+    var cards=[].slice.call(v.querySelectorAll('.card')).filter(function(c){return c.textContent.replace(/\s+/g,' ').trim().indexOf(p.nome+' '+p.ano)===0&&!c.querySelector('.card')});
+    cards.forEach(function(c){
+      var run=RUN(),res=RES()[p.id];
+      var sig=[p.a_decorrer,run&&run.id===p.id,!!res,!!me(),totalOf(p),p.limite_min].join('|');
+      if(c.dataset.orx===sig)return;
+      c.dataset.orx=sig;
+      [].slice.call(c.querySelectorAll('button')).forEach(function(b){if(/Começar a prova|Mapa/.test(b.textContent)&&!b.closest('.orxPPc'))b.style.display='none'});
+      [].slice.call(c.children).forEach(function(k){if(/pontos\s*·\s*[\d.,]+\s*km/.test(k.textContent)&&!k.querySelector('button')&&!k.classList.contains('orxPPc'))k.style.display='none'});
+      var old=c.querySelector('.orxPPc');if(old)old.remove();
+      var d=document.createElement('div');d.className='orxPPc';d.style.cssText='margin:.5rem 0';
+      var h='<div style="font-weight:600">💯 Prova por pontos · '+(p.pontos||[]).length+' pontos · máximo '+totalOf(p)+' pts'+(p.limite_min?' · limite '+p.limite_min+' min':'')+'</div>'+
+        '<div class="mut" style="font-size:.85rem">Fazes os pontos pela ordem que quiseres. Ganha quem somar mais pontos; em caso de empate, vence o menor tempo.</div><div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.4rem">';
+      if(res)h+='<button type="button" class="btn" data-orx-act="res" data-id="'+esc(p.id)+'">📋 O meu resultado</button>';
+      else if(run&&run.id===p.id)h+='<button type="button" class="btn" data-orx-act="run" data-id="'+esc(p.id)+'">▶ Continuar a prova</button>';
+      else if(p.a_decorrer)h+='<button type="button" class="btn" data-orx-act="start" data-id="'+esc(p.id)+'">▶ Começar a prova</button>';
+      else h+='<span class="mut">A prova ainda não está aberta.</span>';
+      h+='<button type="button" class="btn sec" data-orx-act="map" data-id="'+esc(p.id)+'">🗺️ Mapa dos pontos</button><button type="button" class="btn sec" data-orx-act="rank" data-id="'+esc(p.id)+'">🏆 Classificação</button></div>';
+      d.innerHTML=h;c.appendChild(d);
+    });
+  });
+}
+function provaById(id){return provasCache.list.filter(function(p){return p.id===id})[0]}
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('button');if(!b)return;
+  var act=b.dataset&&b.dataset.orxAct;
+  if(act){e.preventDefault();var p=provaById(b.dataset.id);if(!p)return;
+    if(act==='start')startRun(p);else if(act==='run')openRun(p);else if(act==='res')showSummary(p);else if(act==='map')mapOf(p);else if(act==='rank')openRank(p);return}
+  var card=b.closest('.card');
+  if(card&&card.dataset&&card.dataset.orx&&/classifica/i.test(b.textContent)&&!b.closest('.orxPPc')){
+    var txt=card.textContent.replace(/\s+/g,' ').trim(),pp=provasCache.list.filter(function(p){return txt.indexOf(p.nome+' '+p.ano)===0})[0];
+    if(pp){e.preventDefault();e.stopImmediatePropagation();openRank(pp)}
+  }
+},true);
+function mapOf(p){if(window.orxMapShow)window.orxMapShow(p.pontos,p.nome+' '+p.ano,'Prova por pontos · máximo '+totalOf(p)+' pts'+(p.limite_min?' · limite '+p.limite_min+' min':''),{free:true,extra:extraOf(p)});else toast('O mapa ainda não está disponível.')}
+
+/* ---- sobreposição ---- */
+function ov(){var o=$('orxOv2');if(!o){o=document.createElement('div');o.id='orxOv2';o.style.cssText='position:fixed;inset:0;z-index:99990;background:#fff;color:#14213d;overflow:auto;padding:14px 14px 110px;font-family:inherit';document.body.appendChild(o)}return o}
+function closeOv(){var o=$('orxOv2');if(o)o.remove();clearInterval(clk);clk=0}
+var clk=0;
+function btn(t,cls,act){return '<button type="button" class="btn '+(cls||'')+'" data-orx2="'+act+'">'+t+'</button>'}
+
+/* ---- começar / correr ---- */
+function startRun(p){
+  if(!me()){toast('Regista-te primeiro (botão «Registar»).');return}
+  lset('orx_run_v1',{id:p.id,t0:Date.now(),feitos:{}});provasCache.t=0;openRun(p)
+}
+function openRun(p){
+  var run=RUN();if(!run||run.id!==p.id){toast('Não há prova a decorrer.');return}
+  var o=ov();o.dataset.mode='run';o.dataset.id=p.id;drawRun(p);
+  clearInterval(clk);clk=setInterval(function(){tick(p)},1000)
+}
+function runPts(p){return ptInfo(p.pontos)}
+function drawRun(p){
+  var o=ov(),run=RUN();if(!run)return;
+  var done=Object.keys(run.feitos),sc=0;done.forEach(function(id){sc+=parseInt((p.valores||{})[id],10)||0});
+  var h='<div style="max-width:640px;margin:0 auto"><h2 style="margin:.2rem 0">'+esc(p.nome)+' '+esc(p.ano)+'</h2>'+
+   '<div style="display:flex;justify-content:space-between;align-items:center;margin:.4rem 0"><div>⏱️ <b id="orxClk" style="font-size:1.6rem">0:00</b>'+(p.limite_min?' <small>de '+p.limite_min+' min</small>':'')+'</div><div style="text-align:right"><b>'+sc+'</b> / '+totalOf(p)+' pts<br><small>'+done.length+' de '+(p.pontos||[]).length+' pontos</small></div></div>'+
+   '<div id="orxLim" style="display:none;background:#fee2e2;color:#7f1d1d;padding:.4rem .6rem;border-radius:8px;margin:.4rem 0">⏰ Passou o tempo limite. Termina a prova agora.</div>'+
+   '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0">'+btn('📷 Ler QR','','scan')+btn('🗺️ Mapa','sec','map')+'</div>'+
+   '<label for="orxCode">Ou escreve o código do ponto (ex.: P05)</label><div style="display:flex;gap:.5rem"><input id="orxCode" type="text" maxlength="6" autocapitalize="characters" autocomplete="off" style="flex:1">'+btn('Registar ponto','','reg')+'</div>'+
+   '<div id="orxRunMsg" role="status" style="min-height:1.4rem;margin:.4rem 0;font-size:.9rem"></div>'+
+   '<ul style="list-style:none;padding:0;margin:.4rem 0">'+runPts(p).map(function(x){var ok=!!run.feitos[x.id];return '<li style="display:flex;gap:.5rem;align-items:center;padding:.45rem .2rem;border-bottom:1px solid #e5e7eb"><span style="font-size:1.2rem">'+(ok?'✅':'⬜')+'</span><span style="flex:1">'+esc(x.name)+' <small style="color:#64748b">'+esc(x.id)+'</small></span><b>'+(parseInt((p.valores||{})[x.id],10)||0)+' pts</b></li>'}).join('')+'</ul>'+
+   '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem">'+btn('🏁 Terminar prova','','fin')+btn('Sair (o tempo continua a contar)','sec','exit')+'</div></div>';
+  var keep=$('orxCode')?$('orxCode').value:'';o.innerHTML=h;if($('orxCode'))$('orxCode').value=keep;tick(p)
+}
+function tick(p){var run=RUN();if(!run)return;var el=$('orxClk');if(!el)return;var ms=Date.now()-run.t0;el.textContent=mmss(ms);var l=$('orxLim');if(l&&p.limite_min&&ms>p.limite_min*60000)l.style.display='block'}
+function setMsg(t,bad){var m=$('orxRunMsg');if(m){m.textContent=t;m.style.color=bad?'#b91c1c':'#166534'}}
+function gps(){return new Promise(function(res,rej){if(!navigator.geolocation){rej('nogps');return}navigator.geolocation.getCurrentPosition(function(p){res(p.coords)},function(){rej('denied')},{enableHighAccuracy:true,timeout:12000,maximumAge:5000})})}
+async function regPoint(p,id){
+  id=String(id||'').toUpperCase().trim();
+  if(!/^P\d{2,4}$/.test(id)){setMsg('Código inválido. Exemplo: P05.',true);return}
+  if((p.pontos||[]).indexOf(id)<0){setMsg('Esse ponto não faz parte desta prova.',true);return}
+  var run=RUN();if(!run||run.id!==p.id)return;
+  if(run.feitos[id]){setMsg('Já registaste o ponto '+id+'.',true);return}
+  var st=state(),rad=(st.settings&&st.settings.radius)||50,ign=st.settings&&st.settings.ignoreGps;
+  if(!ign){
+    var pi=ptInfo([id])[0];
+    if(pi.lat!=null){
+      setMsg('A confirmar a tua posição…');
+      try{var c=await gps(),d=hav(c.latitude,c.longitude,pi.lat,pi.lng),acc=Math.min(c.accuracy||0,30);
+        if(d-acc>rad){setMsg('Estás a cerca de '+Math.round(d)+' m do ponto. Aproxima-te (máx. '+rad+' m) e tenta outra vez.',true);return}
+      }catch(e){setMsg('Não consegui ver a tua posição. Ativa a localização e tenta outra vez.',true);return}
+    }
+  }
+  run=RUN();if(!run||run.id!==p.id||run.feitos[id])return;
+  run.feitos[id]=Date.now();lset('orx_run_v1',run);
+  var v=parseInt((p.valores||{})[id],10)||0;
+  drawRun(p);setMsg('✅ Ponto '+id+' registado: +'+v+' pontos.');
+  try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}
+}
+var scanStream=null;
+async function scan(p){
+  if(!('BarcodeDetector' in window)||!navigator.mediaDevices){setMsg('Este telemóvel não lê QR dentro da app. Lê o QR com a câmara do telemóvel (abre a app e regista o ponto) ou escreve o código.',true);return}
+  var w=document.createElement('div');w.id='orxScan';w.style.cssText='position:fixed;inset:0;z-index:99995;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px';
+  w.innerHTML='<video id="orxVid" playsinline muted style="max-width:100%;max-height:70vh"></video><button type="button" class="btn sec" id="orxScanX">Fechar câmara</button>';
+  document.body.appendChild(w);var stop=false;
+  function close(){stop=true;if(scanStream){scanStream.getTracks().forEach(function(t){t.stop()});scanStream=null}w.remove()}
+  $('orxScanX').addEventListener('click',close);
+  try{
+    scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    var v=$('orxVid');v.srcObject=scanStream;await v.play();
+    var det=new BarcodeDetector({formats:['qr_code']});
+    while(!stop){
+      var r=[];try{r=await det.detect(v)}catch(e){}
+      if(r&&r.length){var m=String(r[0].rawValue||'').match(/P\d{2,4}/);if(m){close();regPoint(p,m[0]);return}}
+      await sleep(250)
+    }
+  }catch(e){close();setMsg('Não consegui abrir a câmara. Escreve o código do ponto.',true)}
+}
+async function finish(p){
+  var run=RUN(),u=me();if(!run||!u)return;
+  var ids=Object.keys(run.feitos);
+  if(!ids.length){setMsg('Ainda não registaste nenhum ponto.',true);return}
+  var ms=Date.now()-run.t0;
+  setMsg('A enviar o resultado…');
+  try{
+    var j=await rpc('submeter_pontos',{p_percurso:p.id,p_codigo:u.code,p_chave:u.secret,p_tempo_ms:ms,p_feitos:ids});
+    var all=RES();all[p.id]={pont:j.pontuacao,total:j.total,feitos:j.feitos,t:ms,fora:!!j.fora_tempo};lset('orx_res_v1',all);
+    lset('orx_run_v1',null);provasCache.t=0;showSummary(p)
+  }catch(e){setMsg(errMsg(e),true)}
+}
+function showSummary(p){
+  var r=RES()[p.id];if(!r){toast('Ainda não tens resultado nesta prova.');return}
+  var o=ov();o.dataset.mode='sum';clearInterval(clk);
+  var feitos=r.feitos||[],falt=(p.pontos||[]).filter(function(id){return feitos.indexOf(id)<0}),inf=ptInfo(p.pontos),name={};inf.forEach(function(x){name[x.id]=x.name});
+  var val=function(id){return parseInt((p.valores||{})[id],10)||0};
+  o.innerHTML='<div style="max-width:640px;margin:0 auto"><h2 style="margin:.2rem 0">'+esc(p.nome)+' '+esc(p.ano)+'</h2><div style="text-align:center;margin:.8rem 0"><div style="font-size:2.4rem;font-weight:700">'+r.pont+' <small style="font-size:1rem;font-weight:400">de '+r.total+' pontos</small></div><div style="font-size:1.3rem">⏱️ '+mmss(r.t)+'</div></div>'+
+   (r.fora?'<div style="background:#fee2e2;color:#7f1d1d;padding:.4rem .6rem;border-radius:8px;margin:.4rem 0">⏰ Passaste o tempo limite: na classificação ficas atrás de quem cumpriu.</div>':'')+
+   '<h3>✅ Pontos feitos ('+feitos.length+')</h3><ul style="padding-left:1.2rem">'+(feitos.length?feitos.map(function(id){return '<li>'+esc(name[id]||id)+' <small>'+esc(id)+'</small> — <b>+'+val(id)+'</b></li>'}).join(''):'<li>Nenhum</li>')+'</ul>'+
+   '<h3>⬜ Faltaram ('+falt.length+')</h3><ul style="padding-left:1.2rem">'+(falt.length?falt.map(function(id){return '<li>'+esc(name[id]||id)+' <small>'+esc(id)+'</small> — <span style="color:#64748b">'+val(id)+' pts</span></li>'}).join(''):'<li>Fizeste todos os pontos. 🎉</li>')+'</ul>'+
+   '<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem">'+btn('🏆 Classificação','','rank')+btn('Fechar','sec','close')+'</div></div>';
+  o.dataset.id=p.id
+}
+async function openRank(p){
+  var o=ov();o.dataset.mode='rank';o.dataset.id=p.id;clearInterval(clk);
+  o.innerHTML='<div style="max-width:640px;margin:0 auto"><h2 style="margin:.2rem 0">🏆 '+esc(p.nome)+' '+esc(p.ano)+'</h2><p>A carregar…</p></div>';
+  try{
+    var j=await rpc('resultados_prova',{p_slug:p.slug}),rs=(j&&j.resultados)||[],u=me();
+    o.innerHTML='<div style="max-width:640px;margin:0 auto"><h2 style="margin:.2rem 0">🏆 '+esc(p.nome)+' '+esc(p.ano)+'</h2><p class="mut" style="color:#64748b">Mais pontos primeiro; em empate, menor tempo.</p>'+
+     (rs.length?'<table style="width:100%;border-collapse:collapse"><thead><tr style="text-align:left;border-bottom:2px solid #14213d"><th>#</th><th>Nome</th><th>Pontos</th><th>Pontos feitos</th><th>Tempo</th></tr></thead><tbody>'+rs.map(function(x,i){return '<tr style="border-bottom:1px solid #e5e7eb'+(u&&x.codigo===u.code?';background:#eff6ff;font-weight:600':'')+'"><td>'+(i+1)+'</td><td>'+esc(x.nome)+(x.fora_tempo?' ⏰':'')+'</td><td><b>'+(x.pontuacao==null?'-':x.pontuacao)+'</b></td><td>'+((x.feitos||[]).length)+'/'+(p.pontos||[]).length+'</td><td>'+mmss(x.tempo_ms)+'</td></tr>'}).join('')+'</tbody></table>':'<p>Ainda não há resultados.</p>')+
+     '<div style="margin-top:.8rem">'+btn('Fechar','sec','close')+'</div></div>';
+  }catch(e){o.innerHTML='<div style="max-width:640px;margin:0 auto"><p>Não consegui carregar a classificação.</p>'+btn('Fechar','sec','close')+'</div>'}
+}
+var finArm=0;
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('[data-orx2]');if(!b)return;
+  var o=$('orxOv2'),p=o&&provaById(o.dataset.id),a=b.dataset.orx2;
+  if(a==='close'){closeOv();return}
+  if(!p)return;
+  if(a==='exit'){closeOv();return}
+  if(a==='map'){mapOf(p);return}
+  if(a==='rank'){openRank(p);return}
+  if(a==='scan'){scan(p);return}
+  if(a==='reg'){var c=$('orxCode');regPoint(p,c&&c.value);if(c)c.value='';return}
+  if(a==='fin'){
+    if(!finArm||Date.now()-finArm>6000){finArm=Date.now();b.textContent='Confirmar: terminar agora?';setMsg('Toca outra vez para terminar e enviar o resultado.');return}
+    finArm=0;finish(p)
+  }
+});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='orxCode'){var o=$('orxOv2'),p=o&&provaById(o.dataset.id);if(p){regPoint(p,e.target.value);e.target.value=''}}});
+
+/* ---- ler QR com a câmara do telemóvel: a app abre com o ponto no endereço ---- */
+async function fromUrl(){
+  var run=RUN();if(!run)return;
+  var m=(location.search+location.hash+location.pathname).match(/P\d{2,4}/);if(!m)return;
+  await getProvas(true);var p=provaById(run.id);if(!p)return;
+  openRun(p);regPoint(p,m[0]);
+}
+async function resume(){
+  var run=RUN();if(!run)return;
+  await getProvas(true);var p=provaById(run.id);
+  if(!p||!p.a_decorrer){return}
+  openRun(p)
+}
+var timer=0;
+function ensureAll(){try{ensureAdm()}catch(e){}try{loadExisting()}catch(e){}try{ensureCards()}catch(e){}}
+new MutationObserver(function(){clearTimeout(timer);timer=setTimeout(ensureAll,250)}).observe(document.documentElement,{childList:true,subtree:true});
+ensureAll();
+setTimeout(function(){if(/P\d{2,4}/.test(location.search+location.hash+location.pathname))fromUrl();else resume()},1500);
 })();
 </script>
 </body>
