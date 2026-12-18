@@ -1,1 +1,1 @@
-{"v": "1.59", "data": "2026-12-18", "notas": ["Código da baliza por ponto em cada prova (editável no Admin), visível ao atleta.", "Prova por pontos: ao ler o ponto aparece a baliza, os pontos ganhos e o total; vibra 5 vezes e faz um som (pode desligar).", "Ponto errado ou repetido: vibração longa e som grave."]}
+{"v": "1.60", "data": "2026-12-18", "notas": ["Manual do Admin atualizado: prova por pontos, tempo limite, balizas e aviso ao ler."]}
