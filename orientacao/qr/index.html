@@ -649,7 +649,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.50</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.51</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15522,7 +15522,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.50';
+ let shown=false;const APP_V='1.51';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -15876,5 +15876,305 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#apoBox').classLi
 
 </script>
 <script id="cam-ponto">document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("#btnCamPh");if(b){var c=document.getElementById("edPhCam");if(c)c.click();}});document.addEventListener("change",function(e){var t=e.target;if(t&&t.id==="edPhCam"){var f=t.files&&t.files[0],o=document.getElementById("edPhFile");if(f&&o){try{var d=new DataTransfer();d.items.add(f);o.files=d.files;o.dispatchEvent(new Event("change",{bubbles:true}));}catch(x){}}t.value="";}});</script>
+<script id="orx-ext">
+(function(){
+'use strict';
+if(window.__orxExt)return;window.__orxExt=1;
+var $=function(id){return document.getElementById(id)};
+var COR=['Branco','Verde','Amarelo','Vermelho','Preto'];
+var busy=false;
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function num(s){return parseFloat(String(s).replace(',','.'))}
+function setVal(el,v){try{var d=Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value');d.set.call(el,String(v))}catch(e){el.value=String(v)}el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}
+function state(){try{return JSON.parse(localStorage.getItem('ori_qr_live_v1'))||{}}catch(e){return {}}}
+function pts(){var s=state();return Array.isArray(s.points)?s.points:[]}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ---------- procura por tentativas (usa o gerador da própria app) ---------- */
+async function search(o){
+  var t0=Date.now(),best=null,hit=null,max=o.max;
+  outer:for(var n=o.min;n<=max;n++){
+    for(var r=0;r<o.tries;r++){
+      if(Date.now()-t0>o.ms)break outer;
+      o.setN(n);o.click();await sleep(30);
+      var i=o.read();
+      if(!i)continue;
+      if(i.pool&&i.pool<max)max=i.pool;
+      i.n=n;
+      if(i.bad)continue;
+      var s=o.score(i);
+      if(!best||s<best.s)best={s:s,i:i};
+      if(o.accept(i)){hit=i;break outer}
+    }
+  }
+  if(!hit&&best){
+    for(var k=0;k<40&&Date.now()-t0<o.ms+5000;k++){
+      o.setN(best.i.n);o.click();await sleep(30);
+      var j=o.read();
+      if(j&&!j.bad&&o.score(j)<=best.s){best={s:o.score(j),i:j};break}
+    }
+  }
+  return {hit:hit,best:best&&best.i};
+}
+
+/* ---------- Passear (modo lúdico) ---------- */
+function readLud(){
+  var el=$('genOut');if(!el)return null;
+  var m=el.innerText.match(/(Branco|Verde|Amarelo|Vermelho|Preto)\s+(\d+)\s+pontos\s*·\s*([\d.,]+)\s*km\s*·\s*\+(\d+)\s*m/);
+  if(!m)return null;
+  return {cor:m[1],lvl:COR.indexOf(m[1])+1,km:num(m[3]),sub:+m[4]};
+}
+function fmt(i){return i.cor+' · '+i.km.toFixed(1)+' km · +'+i.sub+' m'}
+async function runLud(mode){
+  var msg=$('orxMsg'),gn=$('genN');
+  var min=+(gn.min||1),max=+(gn.max||7);
+  busy=true;msg.textContent='A procurar o melhor percurso…';
+  try{
+    var o={min:min,max:max,tries:7,ms:9000,
+      setN:function(n){setVal(gn,n)},click:function(){$('btnGen').click()},read:readLud};
+    var T,L;
+    if(mode==='km'){
+      T=num($('orxKm').value);
+      if(!(T>0)){msg.textContent='Escreve a distância em km (por exemplo 0.5).';busy=false;return}
+      var tol=Math.max(T*0.12,0.05);
+      o.score=function(i){return Math.abs(i.km-T)};
+      o.accept=function(i){return Math.abs(i.km-T)<=tol};
+    }else{
+      L=COR.indexOf($('orxCor').value)+1;
+      o.score=function(i){return Math.abs(i.lvl-L)*100-i.km};
+      o.accept=function(i){return i.lvl===L};
+    }
+    var r=await search(o);
+    var cur=readLud();
+    if(mode==='km'){
+      if(r.hit)msg.textContent='Pedido ~'+T+' km → obtido: '+fmt(cur||r.hit)+'. Se quiseres outro trajeto, toca outra vez em «Gerar percurso».';
+      else msg.textContent='Com os pontos atuais o mais perto de '+T+' km foi: '+fmt(r.best||cur)+'. Para distâncias maiores ou menores são precisos mais pontos espalhados.';
+    }else{
+      if(r.hit)msg.textContent='Dificuldade '+COR[L-1]+' (distância + desnível): '+fmt(cur||r.hit)+'. Toca outra vez para ver outro trajeto.';
+      else msg.textContent='Com os pontos atuais não há percurso '+COR[L-1]+'. O mais perto que encontrei foi: '+fmt(r.best||cur)+'. Níveis mais altos pedem pontos mais afastados e com mais desnível.';
+    }
+  }catch(e){msg.textContent='Não consegui procurar por este critério. Usa o número de pontos.'}
+  busy=false;
+}
+function ensureLud(){
+  var gn=$('genN');if(!gn||$('orxBox'))return;
+  var lab=gn.previousElementSibling;if(!lab||!lab.parentElement)return;
+  var box=document.createElement('div');box.id='orxBox';
+  box.style.cssText='margin:.7rem 0;padding:.7rem;border:1px dashed currentColor;border-radius:12px';
+  box.innerHTML='<label for="orxMode"><b>Escolher o percurso por</b></label>'+
+   '<select id="orxMode"><option value="n">Número de pontos</option><option value="km">Distância (km)</option><option value="cor">Dificuldade (distância + desnível)</option></select>'+
+   '<div id="orxKmRow" hidden><label for="orxKm">Distância aproximada (km)</label><input id="orxKm" type="number" min="0.1" max="12" step="0.1" value="0.5" inputmode="decimal"></div>'+
+   '<div id="orxCorRow" hidden><label for="orxCor">Dificuldade</label><select id="orxCor">'+COR.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select></div>'+
+   '<div id="orxMsg" class="mut" style="font-size:.85rem;margin-top:.4rem" role="status"></div>';
+  lab.parentElement.insertBefore(box,lab);
+  $('orxMode').addEventListener('change',function(){
+    var m=this.value;$('orxKmRow').hidden=m!=='km';$('orxCorRow').hidden=m!=='cor';
+    $('orxMsg').textContent=m==='n'?'':'Toca em «Gerar percurso»: a app procura um percurso que corresponda ao pedido.';
+  });
+}
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest&&e.target.closest('#btnGen');
+  if(!t||busy)return;
+  var md=$('orxMode');if(!md||md.value==='n')return;
+  e.preventDefault();e.stopImmediatePropagation();
+  runLud(md.value);
+},true);
+
+/* ---------- Provas (administração): gerar por distância ---------- */
+function readPr(){
+  var m=$('prGenMsg');if(!m)return null;
+  var t=m.innerText;
+  if(/Escolhe primeiro/.test(t))return {pool:0,bad:true,need:true,txt:t.trim()};
+  var x=t.match(/com\s+(\d+)\s+dos\s+(\d+)\s+pontos:\s*([\d.,]+)\s*km/);
+  if(!x)return null;
+  return {km:num(x[3]),pool:+x[2],bad:/Passa o limite/.test(t)};
+}
+async function runPr(){
+  var msg=$('orxPrMsg'),T=num($('orxPrKm').value);
+  if(!(T>0)){msg.textContent='Escreve a distância em km (por exemplo 0.5).';return}
+  var gn=$('prGenN');busy=true;msg.textContent='A procurar…';
+  try{
+    var first=null;gn&&setVal(gn,3);$('btnPrGen').click();await sleep(40);first=readPr();
+    if(!first||first.need){msg.textContent=(first&&first.txt)||'Escolhe primeiro a cor e os pontos disponíveis (pelo menos 3).';busy=false;return}
+    var tol=Math.max(T*0.12,0.05);
+    var r=await search({min:3,max:first.pool,tries:7,ms:9000,
+      setN:function(n){setVal(gn,n)},click:function(){$('btnPrGen').click()},read:readPr,
+      score:function(i){return Math.abs(i.km-T)},accept:function(i){return Math.abs(i.km-T)<=tol}});
+    var cur=readPr()||r.best;
+    msg.textContent=(r.hit?'Pedido ~'+T+' km → trajeto gerado com ':'O mais perto de '+T+' km foi ')+(cur?cur.km.toFixed(1)+' km':'')+'. Toca outra vez para ver outro trajeto.';
+  }catch(e){msg.textContent='Não consegui procurar por distância. Usa o número de pontos.'}
+  busy=false;
+}
+function ensurePr(){
+  var b=$('btnPrGen');if(!b||$('orxPrBox'))return;
+  var d=document.createElement('div');d.id='orxPrBox';d.style.cssText='margin:.5rem 0';
+  d.innerHTML='<label for="orxPrKm">Ou escolhe a distância aproximada (km)</label>'+
+   '<div class="row" style="align-items:center;gap:.5rem"><input id="orxPrKm" type="number" min="0.1" max="12" step="0.1" value="0.5" inputmode="decimal" style="max-width:7rem">'+
+   '<button type="button" id="orxPrGo" class="btn sec sm">📏 Gerar por distância</button></div>'+
+   '<div id="orxPrMsg" class="mut" style="font-size:.85rem" role="status"></div>';
+  b.insertAdjacentElement('afterend',d);
+  $('orxPrGo').addEventListener('click',function(){if(!busy)runPr()});
+}
+
+/* ---------- mapa em imagem ---------- */
+function idsFromCode(code){return code.split('-').filter(Boolean).map(function(x){return 'P'+x})}
+function niceLen(m){var a=[10,20,25,50,100,200,250,500,1000,2000,5000];for(var i=0;i<a.length;i++)if(a[i]>=m)return a[i];return 5000}
+function mapCanvas(ids,title,sub){
+  var P=pts(),by={};P.forEach(function(p){by[p.id]=p});
+  var L=ids.map(function(id){return by[id]}).filter(Boolean);
+  if(L.length<1)return null;
+  var W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
+  g.fillStyle='#ffffff';g.fillRect(0,0,W,H);
+  g.fillStyle='#0f4c81';g.fillRect(0,0,W,150);
+  g.fillStyle='#fff';g.font='bold 46px sans-serif';g.textBaseline='alphabetic';g.fillText('ARCA · Orientação por QR',40,70);
+  g.font='32px sans-serif';g.fillText(title||'Percurso',40,118);
+  var mx=40,my=170,mw=1000,mh=1150;
+  var lat0=L.reduce(function(a,p){return a+p.lat},0)/L.length,kx=111320*Math.cos(lat0*Math.PI/180),ky=110574;
+  var xs=L.map(function(p){return p.lng*kx}),ys=L.map(function(p){return -p.lat*ky});
+  var x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
+  var sx=Math.max(x1-x0,120),sy=Math.max(y1-y0,120),pad=0.18;
+  var sc=Math.min(mw/(sx*(1+2*pad)),mh/(sy*(1+2*pad)));
+  var cx=(x0+x1)/2,cy=(y0+y1)/2;
+  function X(v){return mx+mw/2+(v-cx)*sc}function Y(v){return my+mh/2+(v-cy)*sc}
+  g.fillStyle='#eef4e6';g.fillRect(mx,my,mw,mh);
+  g.save();g.beginPath();g.rect(mx,my,mw,mh);g.clip();
+  var step=niceLen(120/sc);g.strokeStyle='#d5dfc9';g.lineWidth=2;
+  var gx0=Math.floor((cx-mw/2/sc)/step)*step,gy0=Math.floor((cy-mh/2/sc)/step)*step;
+  for(var gx=gx0;gx<cx+mw/2/sc;gx+=step){g.beginPath();g.moveTo(X(gx),my);g.lineTo(X(gx),my+mh);g.stroke()}
+  for(var gy=gy0;gy<cy+mh/2/sc;gy+=step){g.beginPath();g.moveTo(mx,Y(gy));g.lineTo(mx+mw,Y(gy));g.stroke()}
+  g.setLineDash([22,14]);g.strokeStyle='#1d4ed8';g.lineWidth=7;g.lineJoin='round';g.beginPath();
+  L.forEach(function(p,k){var px=X(p.lng*kx),py=Y(-p.lat*ky);k?g.lineTo(px,py):g.moveTo(px,py)});g.stroke();g.setLineDash([]);
+  var mk=[],offs=[[0,0],[48,48],[-48,48],[48,-48],[-48,-48],[0,76],[76,0],[-76,0],[0,-76]];
+  L.forEach(function(p,k){
+    var bx=X(p.lng*kx),by=Y(-p.lat*ky),pick=[bx,by];
+    for(var o=0;o<offs.length;o++){
+      var qx=bx+offs[o][0],qy=by+offs[o][1],ok=true;
+      for(var j=0;j<mk.length;j++){if(Math.hypot(mk[j][0]-qx,mk[j][1]-qy)<66){ok=false;break}}
+      if(ok){pick=[qx,qy];break}
+    }
+    mk.push(pick);
+    if(pick[0]!==bx||pick[1]!==by){g.strokeStyle='#64748b';g.lineWidth=3;g.beginPath();g.moveTo(bx,by);g.lineTo(pick[0],pick[1]);g.stroke();g.beginPath();g.arc(bx,by,6,0,7);g.fillStyle='#64748b';g.fill()}
+  });
+  L.forEach(function(p,k){
+    var px=mk[k][0],py=mk[k][1],first=k===0,last=k===L.length-1;
+    var col=first?'#16a34a':last?'#dc2626':'#1d4ed8';
+    if(last&&!first){g.beginPath();g.arc(px,py,42,0,7);g.strokeStyle='#dc2626';g.lineWidth=5;g.stroke()}
+    g.beginPath();g.arc(px,py,32,0,7);g.fillStyle=col;g.fill();g.lineWidth=5;g.strokeStyle='#fff';g.stroke();
+    g.fillStyle='#fff';g.font='bold 34px sans-serif';g.textAlign='center';g.textBaseline='middle';
+    g.fillText(String(k+1),px,py+1);
+  });
+  g.textAlign='left';g.textBaseline='alphabetic';g.font='bold 27px sans-serif';g.lineJoin='round';
+  var done={};
+  L.forEach(function(p,k){
+    if(done[p.id])return;done[p.id]=1;
+    var px=mk[k][0],py=mk[k][1],t=p.id,tw=g.measureText(t).width;
+    var lx=px+44;if(lx+tw>mx+mw-6)lx=px-44-tw;if(lx<mx+6)lx=mx+6;
+    var ly=py+(k%2?36:-24);
+    g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=7;g.strokeText(t,lx,ly);g.fillStyle='#14213d';g.fillText(t,lx,ly);
+  });
+  g.restore();
+  g.strokeStyle='#0f4c81';g.lineWidth=4;g.strokeRect(mx,my,mw,mh);
+  var bar=niceLen(mw*0.2/sc),bw=bar*sc,bx=mx+24,by0=my+mh-34;
+  g.fillStyle='rgba(255,255,255,.9)';g.fillRect(bx-10,by0-34,bw+20,64);
+  g.fillStyle='#14213d';g.fillRect(bx,by0,bw,8);g.fillRect(bx,by0-12,4,20);g.fillRect(bx+bw-4,by0-12,4,20);
+  g.font='bold 24px sans-serif';g.fillText((bar>=1000?bar/1000+' km':bar+' m'),bx,by0-16);
+  var nx=mx+mw-60,ny=my+60;
+  g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(nx,ny,42,0,7);g.fill();
+  g.fillStyle='#14213d';g.beginPath();g.moveTo(nx,ny-32);g.lineTo(nx+14,ny+14);g.lineTo(nx,ny+4);g.lineTo(nx-14,ny+14);g.closePath();g.fill();
+  g.font='bold 22px sans-serif';g.textAlign='center';g.fillText('N',nx,ny+34);g.textAlign='left';
+  var ly0=mh+my+50,n=L.length,cols=n>7?2:1,rows=Math.ceil(n/cols),fh=Math.min(46,Math.floor(430/rows));
+  g.fillStyle='#14213d';g.font='bold 32px sans-serif';g.fillText('Pontos pela ordem do percurso',40,ly0);
+  g.font=Math.max(22,fh-14)+'px sans-serif';
+  L.forEach(function(p,k){
+    var col=Math.floor(k/rows),row=k%rows,x=40+col*520,y=ly0+50+row*fh;
+    var colr=k===0?'#16a34a':k===n-1?'#dc2626':'#1d4ed8';
+    g.fillStyle=colr;g.beginPath();g.arc(x+16,y-9,15,0,7);g.fill();
+    g.fillStyle='#fff';g.font='bold '+Math.max(16,fh-24)+'px sans-serif';g.textAlign='center';g.fillText(String(k+1),x+16,y-3);g.textAlign='left';
+    g.fillStyle='#14213d';g.font=Math.max(22,fh-14)+'px sans-serif';
+    var t=(p.name||p.id)+' ('+p.id+')'+(k===0?' · partida':k===n-1?' · chegada':'');
+    g.fillText(t.length>(cols>1?30:52)?t.slice(0,(cols>1?29:51))+'…':t,x+42,y);
+  });
+  g.fillStyle='#475569';g.font='24px sans-serif';
+  g.fillText(sub||'',40,H-86);
+  g.font='22px sans-serif';
+  g.fillText('Mapa esquemático feito com a posição GPS dos pontos. Não mostra ruas.',40,H-48);
+  g.fillText('arcadajuda.pt · Projeto ARCA · Orientação por QR',40,H-18);
+  return c;
+}
+function dl(b,name){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},3000)}
+function showMap(cv,name){
+  var old=$('orxMapOv');if(old)old.remove();
+  var ov=document.createElement('div');ov.id='orxMapOv';
+  ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.8);display:flex;flex-direction:column;align-items:center;padding:12px;overflow:auto';
+  var img=new Image();img.alt='Mapa do percurso';img.src=cv.toDataURL('image/png');
+  img.style.cssText='max-width:100%;max-height:72vh;object-fit:contain;background:#fff;border-radius:8px';
+  var bar=document.createElement('div');bar.style.cssText='display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center;margin:12px 0';
+  var b1=document.createElement('button');b1.type='button';b1.className='btn';b1.textContent='💾 Guardar / partilhar';
+  var b2=document.createElement('button');b2.type='button';b2.className='btn sec';b2.textContent='Fechar';
+  var tip=document.createElement('p');tip.style.cssText='color:#fff;font-size:.85rem;margin:0;text-align:center';tip.textContent='Dica: no telemóvel, se o botão não guardar, mantém o dedo na imagem e escolhe «Guardar imagem».';
+  bar.appendChild(b1);bar.appendChild(b2);ov.appendChild(img);ov.appendChild(bar);ov.appendChild(tip);document.body.appendChild(ov);
+  b2.addEventListener('click',function(){ov.remove()});
+  b1.addEventListener('click',function(){
+    cv.toBlob(function(b){
+      var f;try{f=new File([b],name,{type:'image/png'})}catch(e){f=null}
+      if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(function(){dl(b,name)})}
+      else dl(b,name);
+    },'image/png');
+  });
+}
+function openMapImage(ids,title,sub){
+  var cv=mapCanvas(ids,title,sub);
+  if(!cv){alert('Não encontrei os pontos deste percurso neste telemóvel. Abre a app com ligação à internet e tenta outra vez.');return}
+  showMap(cv,'mapa-percurso-arca.png');
+}
+function ensureMapLud(){
+  var o=$('genOut');if(!o||$('orxMapBtn'))return;
+  var t=o.innerText,m=t.match(/C[óo]digo do percurso:\s*([0-9-]+)/);
+  if(!m)return;
+  var d=document.createElement('div');d.style.cssText='margin:.6rem 0';
+  d.innerHTML='<button type="button" id="orxMapBtn" class="btn sec">🖼️ Mapa com os pontos (imagem)</button>';
+  var go=$('btnGenGo');
+  if(go&&go.parentElement)go.parentElement.insertBefore(d,go);else o.appendChild(d);
+  $('orxMapBtn').addEventListener('click',function(){
+    var cur=$('genOut').innerText,mm=cur.match(/C[óo]digo do percurso:\s*([0-9-]+)/);
+    if(!mm)return;
+    var inf=cur.match(/(Branco|Verde|Amarelo|Vermelho|Preto)\s+(\d+)\s+pontos\s*·\s*([\d.,]+)\s*km\s*·\s*\+(\d+)\s*m/);
+    openMapImage(idsFromCode(mm[1]),inf?'Percurso '+inf[1]:'Percurso',inf?inf[3]+' km · +'+inf[4]+' m de subida · código '+mm[1]:'Código '+mm[1]);
+  });
+}
+/* mapa que a própria app abre (provas/percurso em curso): guardar o desenho como imagem */
+function ensureAppMap(){
+  var btns=[].slice.call(document.querySelectorAll('button')).filter(function(b){return /Imprimir mapa/.test(b.textContent)&&!b.dataset.orx});
+  btns.forEach(function(b){
+    b.dataset.orx='1';
+    var box=b.closest('.box,.modal,[role=dialog],.card')||b.parentElement;
+    var x=document.createElement('button');x.type='button';x.className='btn sec';x.textContent='💾 Guardar mapa (imagem)';x.style.marginLeft='.4rem';
+    b.insertAdjacentElement('afterend',x);
+    x.addEventListener('click',function(){
+      var svg=box&&box.querySelector('svg');
+      if(!svg){alert('Não encontrei o mapa para guardar.');return}
+      try{
+        var vb=(svg.getAttribute('viewBox')||'').split(/[ ,]+/).map(Number),w=vb[2]||svg.clientWidth||1000,h=vb[3]||svg.clientHeight||1000;
+        var s=new XMLSerializer().serializeToString(svg);
+        if(!/xmlns=/.test(s))s=s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');
+        var im=new Image();
+        im.onload=function(){
+          var k=Math.min(2,2000/Math.max(w,h)),cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);
+          var g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);
+          showMap(cv,'mapa-percurso-arca.png');
+        };
+        im.onerror=function(){alert('Não consegui criar a imagem deste mapa.')};
+        im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+      }catch(e){alert('Não consegui criar a imagem deste mapa.')}
+    });
+  });
+}
+var timer=0;
+function ensureAll(){try{ensureLud()}catch(e){}try{ensurePr()}catch(e){}try{ensureMapLud()}catch(e){}try{ensureAppMap()}catch(e){}}
+new MutationObserver(function(){clearTimeout(timer);timer=setTimeout(ensureAll,250)}).observe(document.documentElement,{childList:true,subtree:true});
+ensureAll();
+window.orxMapPng=mapCanvas;
+})();
+</script>
 </body>
 </html>
