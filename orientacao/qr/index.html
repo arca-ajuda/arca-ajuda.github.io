@@ -677,7 +677,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.88</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.89</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15613,7 +15613,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.88';
+ let shown=false;const APP_V='1.89';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -16042,7 +16042,11 @@ async function runLud(mode){
       else msg.textContent='Com os pontos atuais o mais perto de '+T+' km foi: '+fmt(r.best||cur)+'. Para distâncias maiores ou menores são precisos mais pontos espalhados.';
     }else{
       if(r.hit)msg.textContent='Dificuldade '+COR[L-1]+' (distância + desnível): '+fmt(cur||r.hit)+'. Toca outra vez para ver outro trajeto.';
-      else msg.textContent='Com os pontos atuais não há percurso '+COR[L-1]+'. O mais perto que encontrei foi: '+fmt(r.best||cur)+'. Níveis mais altos pedem pontos mais afastados e com mais desnível.';
+      else{
+        var near=r.best||cur,go=$('genOut');if(go)go.innerHTML='';
+        msg.innerHTML='<b>Não há percurso '+COR[L-1]+' com estes pontos.</b> Níveis mais altos pedem pontos mais afastados e com mais desnível.'+(near?' O mais perto seria '+near.cor+' · '+near.km.toFixed(1)+' km · +'+near.sub+' m. <button type="button" id="orxNear" class="btn sec sm" style="margin-top:.4rem">Gerar '+near.cor+'</button>':'');
+        var nb=$('orxNear');if(nb)nb.addEventListener('click',function(){if(busy)return;$('orxCor').value=near.cor;runLud('cor')});
+      }
     }
   }catch(e){msg.textContent='Não consegui procurar por este critério. Usa o número de pontos.'}
   busy=false;

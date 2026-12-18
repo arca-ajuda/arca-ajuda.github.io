@@ -1,1 +1,1 @@
-{"v": "1.88", "data": "2026-12-18", "notas": ["Cartão do QR: texto mais acima e baliza mais alta."]}
+{"v": "1.89", "data": "2026-12-18", "notas": ["Percurso por dificuldade: se não existe a cor pedida, não gera outra em silêncio; avisa e oferece a mais próxima."]}
