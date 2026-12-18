@@ -520,6 +520,16 @@ nav.tabs button{min-width:0}
 @media (display-mode:standalone) and (pointer:fine){main{max-width:432px}nav.tabs{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(calc(432px - 1.8rem),100%)!important;border-radius:16px 16px 0 0;border:1px solid var(--line);border-bottom:0}#adsBar{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(calc(432px - 1.8rem),100%)!important}#splash{--w:min(400px,calc(100vw - 2rem))!important}}
 @media (pointer:fine){html,body{overflow-x:hidden}}
 #printArea:not(.res) .pq .pqnum{font-weight:800;font-size:15pt;line-height:1;margin-top:.1cm}#printArea:not(.res) .pq .pqnum:empty{display:none}#printArea:not(.res) .pq .pqh{width:4.7cm;white-space:nowrap;overflow:hidden;text-align:center;font-weight:700;line-height:1.15;margin:.05cm auto .1cm}
+#printArea:not(.res) .pq{position:relative!important;display:block!important;width:9cm!important;height:10.4cm!important;padding:0!important;overflow:hidden}
+#printArea:not(.res) .pq .pqh{position:absolute;top:.12cm;left:.3cm;width:8.4cm;margin:0;white-space:nowrap;overflow:hidden;text-align:center;font-weight:700;line-height:1.1;font-size:15pt}
+#printArea:not(.res) .pq svg{position:absolute;top:.62cm;left:1.35cm;width:6.3cm!important;height:6.3cm!important;margin:0}
+#printArea:not(.res) .pq .pqtx{position:absolute;top:6.95cm;left:.3cm;width:8.4cm;text-align:center;line-height:1.35}
+#printArea:not(.res) .pq .pqtx small{font-size:9pt}
+#printArea:not(.res) .pq .pqb{display:flex!important;flex-direction:column;align-items:center;position:absolute!important;top:7.95cm!important;right:.3cm!important;bottom:auto!important;width:2.2cm!important;height:2.2cm!important;border:1px solid #000;box-sizing:border-box;background:#fff;font-size:6pt}
+#printArea:not(.res) .pq .pqr{position:absolute;left:.3cm;top:7.8cm;width:6cm;margin:0;padding-top:.15cm;border-top:1px solid #999;display:flex;align-items:center;gap:.2cm;font-size:8pt;line-height:1.3}
+#printArea:not(.res) .pq .pqr img{height:1.0cm;width:auto}
+#printArea:not(.res) .pq .pqa{position:absolute;left:.3cm;top:9.25cm;width:6cm;margin:0;padding:.05cm 0;border:0;box-sizing:border-box}
+#printArea:not(.res) .pq .pqc{position:absolute;left:0;right:0;bottom:.08cm;text-align:center;font-size:5.5pt;font-style:normal;margin:0}
 .apoios{margin:.6rem 0;text-align:center}.apoios[hidden]{display:none}
 .apoios>small{display:block;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#5b6f85);margin-bottom:.3rem}
 .apoios .apr{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:.3rem clamp(.4rem,2.6vw,1.1rem);width:100%;padding:0 .6rem;box-sizing:border-box}
@@ -660,7 +670,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.79</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.80</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -13938,24 +13948,23 @@ async function cardCanvas(lines,url,dpi){
  dpi=dpi||300;const u=dpi/2.54,W=Math.round(9*u),H=Math.round(10.4*u),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#000';x.textBaseline='alphabetic';
  const F=(sz,b)=>(b?'bold ':'')+Math.round(sz*u)+'px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
- const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),cell=Math.floor(5.4*u/(n+4)),qs=(n+4)*cell,ox=Math.round((W-qs)/2),oy=Math.round(1.7*u);
- const pn=((lines.join(' ').match(/P\d{2,4}/)||[''])[0]),dk=n*cell,cxq=ox+qs/2;
- x.textAlign='center';if(pn){x.font=F(.5,1);x.fillText(pn,cxq,.82*u)}
- {let sz=.7;const nm=String(lines[0]||'');do{x.font=F(sz,1);sz-=.02}while(x.measureText(nm).width>dk&&sz>.2);x.fillText(nm,cxq,1.5*u)}
+ const pn=((lines.join(' ').match(/P\d{2,4}/)||[''])[0]);
+ x.textAlign='center';
+ {const nm=(pn?pn+' · ':'')+String(lines[0]||'');let sz=.4;do{x.font=F(sz,1);sz-=.01}while(x.measureText(nm).width>8.4*u&&sz>.2);x.fillText(nm,4.5*u,.5*u)}
+ const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),cell=Math.floor(6.3*u/(n+4)),qs=(n+4)*cell,ox=Math.round((W-qs)/2),oy=Math.round(.62*u);
  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+(k+2)*cell,oy+(r+2)*cell,cell,cell);
- x.font=F(.3);x.fillText(lines.slice(1).filter(t=>!/^P\d{2,4}$/.test(String(t).trim())).join(' · '),4.5*u,7.55*u,8.4*u);
- x.font=F(.28);x.fillText('Lê o QR com a app Orientação · NFC: encostar aqui',4.5*u,8.05*u,8.4*u);
- x.lineWidth=Math.max(1,Math.round(.02*u));x.strokeStyle='#000';x.strokeRect(6.9*u,.3*u,1.8*u,1.8*u);x.font=F(.2);x.fillText('BALIZA',7.8*u,.58*u);
- x.strokeStyle='#999';x.beginPath();x.moveTo(.3*u,8.4*u);x.lineTo(8.7*u,8.4*u);x.stroke();
- const lg=await cardImg('logo-arca.png?v=2');if(lg){const h=1.2*u,w=lg.naturalWidth/lg.naturalHeight*h;x.drawImage(lg,.3*u,8.55*u,w,h)}
- x.textAlign='left';x.fillStyle='#000';x.font=F(.28,1);x.fillText("ARCA d'Ajuda · Projeto ARCA",1.9*u,9.05*u);x.font=F(.28);x.fillText('Orientação por QR',1.9*u,9.4*u);
- x.textAlign='right';x.font=F(.22);x.fillText('© Paulo Gonçalves 2026',8.7*u,9.7*u);
+ x.font=F(.3);x.fillText(lines.slice(1).filter(t=>!/^P\d{2,4}$/.test(String(t).trim())).join(' · '),4.5*u,7.25*u,8.4*u);
+ x.font=F(.26);x.fillText('Lê o QR com a app Orientação · NFC: encostar aqui',4.5*u,7.62*u,8.4*u);
+ x.strokeStyle='#999';x.lineWidth=Math.max(1,Math.round(.015*u));x.beginPath();x.moveTo(.3*u,7.8*u);x.lineTo(8.7*u,7.8*u);x.stroke();
+ x.lineWidth=Math.max(1,Math.round(.02*u));x.strokeStyle='#000';x.strokeRect(6.5*u,7.95*u,2.2*u,2.2*u);x.font=F(.2);x.fillText('BALIZA',7.6*u,8.2*u);
+ const lg=await cardImg('logo-arca.png?v=2');if(lg){const h=1.0*u,w=lg.naturalWidth/lg.naturalHeight*h;x.drawImage(lg,.3*u,8.0*u,w,h)}
+ x.textAlign='left';x.fillStyle='#000';x.font=F(.26,1);x.fillText("ARCA d'Ajuda · Projeto ARCA",1.5*u,8.45*u);x.font=F(.26);x.fillText('Orientação por QR',1.5*u,8.78*u);
+ x.textAlign='center';x.font=F(.18);x.fillText('© Paulo Gonçalves 2026',4.5*u,10.3*u);
  try{const L=apoiosOf();if(L.length){const ims=(await Promise.all(L.map(a=>cardImg(adSrc(a))))).filter(Boolean);
-  if(ims.length){x.strokeStyle='#999';x.beginPath();x.moveTo(.3*u,9.75*u);x.lineTo(8.7*u,9.75*u);x.stroke();
-   let h=.6*u;const gap=.3*u,avail=8.4*u,tot=()=>ims.reduce((a,i)=>a+i.naturalWidth/i.naturalHeight*h,0)+gap*(ims.length-1);
+  if(ims.length){let h=.55*u;const gap=.2*u,avail=6.0*u,tot=()=>ims.reduce((a,i)=>a+i.naturalWidth/i.naturalHeight*h,0)+gap*(ims.length-1);
    if(tot()>avail)h=h*(avail-gap*(ims.length-1))/(tot()-gap*(ims.length-1));
-   let px=(W-tot())/2;try{x.filter='grayscale(1) contrast(1.35) brightness(.8)'}catch(e){}
-   ims.forEach(i=>{const w=i.naturalWidth/i.naturalHeight*h;x.drawImage(i,px,10.05*u-h/2,w,h);px+=w+gap});try{x.filter='none'}catch(e){}}}}catch(e){}
+   let px=.3*u+(avail-tot())/2;try{x.filter='grayscale(1) contrast(1.35) brightness(.8)'}catch(e){}
+   ims.forEach(i=>{const w=i.naturalWidth/i.naturalHeight*h;x.drawImage(i,px,9.55*u-h/2,w,h);px+=w+gap});try{x.filter='none'}catch(e){}}}}catch(e){}
  return c;
 }
 const cardBlob=(lines,url,dpi)=>cardCanvas(lines,url,dpi).then(c=>new Promise(res=>c.toBlob(res,'image/png')));
@@ -13985,9 +13994,10 @@ async function printCardsPhone(items){
  }catch(e){toast('Não consegui preparar a imagem aqui. Usa o computador para imprimir.',true)}
 }
 function printCards(items){if(touchDev()){printCardsPhone(items);return}
- $('#printArea').innerHTML=items.map(i=>`<div class="pq"><div class="pqnum">${esc((i.lines.join(' ').match(/P\d{2,4}/)||[''])[0])}</div><div class="pqh">${esc(i.lines[0])}</div>${qrSvg(i.url)}<small>${esc(i.lines.slice(1).filter(t=>!/^P\d{2,4}$/.test(String(t).trim())).join(' · '))}</small><br><small>Lê o QR com a app Orientação · NFC: encostar aqui</small><div class="pqb"><span>Baliza</span></div><div class="pqr"><img src="logo-arca.png?v=2" alt=""><span><b>ARCA d'Ajuda</b> · Projeto ARCA<br>Orientação por QR</span><i class="pqc">© Paulo Gonçalves 2026</i></div>${pqApoios()}</div>`).join('');
+ const pn=l=>(l.join(' ').match(/P\d{2,4}/)||[''])[0];
+ $('#printArea').innerHTML=items.map(i=>`<div class="pq"><div class="pqh">${esc((pn(i.lines)?pn(i.lines)+' · ':'')+i.lines[0])}</div>${qrSvg(i.url)}<div class="pqtx"><small>${esc(i.lines.slice(1).filter(t=>!/^P\d{2,4}$/.test(String(t).trim())).join(' · '))}</small><br><small>Lê o QR com a app Orientação · NFC: encostar aqui</small></div><div class="pqb"><span>Baliza</span></div><div class="pqr"><img src="logo-arca.png?v=2" alt=""><span><b>ARCA d'Ajuda</b> · Projeto ARCA<br>Orientação por QR</span></div>${pqApoios()}<i class="pqc">© Paulo Gonçalves 2026</i></div>`).join('');
  apoFit($('#printArea'));
- $$('#printArea .pqh').forEach(e=>{let z=26;e.style.fontSize=z+'pt';while(e.scrollWidth>e.clientWidth+1&&z>8){z-=.5;e.style.fontSize=z+'pt'}});
+ $$('#printArea .pqh').forEach(e=>{let z=15;e.style.fontSize=z+'pt';while(e.scrollWidth>e.clientWidth+1&&z>8){z-=.5;e.style.fontSize=z+'pt'}});
  try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}
 }
 $('#btnPrintAll').onclick=()=>{const ps=S.points.filter(p=>p.state!=='arquivado'&&pointComplete(p));if(!ps.length){toast('Não há pontos com os dados completos.',true);return}printCards(ps.map(p=>({lines:pointCaption(p),url:pointUrl(p.id)})))};
@@ -15587,7 +15597,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.79';
+ let shown=false;const APP_V='1.80';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
