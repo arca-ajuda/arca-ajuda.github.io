@@ -658,7 +658,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.74</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.75</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15582,7 +15582,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.74';
+ let shown=false;const APP_V='1.75';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -16621,8 +16621,8 @@ setTimeout(function(){if(/P\d{2,4}/.test(location.search+location.hash+location.
 })();
 </script>
 <script>
-/* app instalada no computador: abre com o tamanho de um telemóvel */
-(function(){try{var st=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches;if(!st||matchMedia('(pointer: coarse)').matches)return;var W=400,t;function fit(){var dw=outerWidth-innerWidth,dh=outerHeight-innerHeight,H=Math.min(860,screen.availHeight);window.resizeTo(W+dw,H);window.moveTo(Math.max(0,Math.round((screen.availWidth-(W+dw))/2)),0)}if(innerWidth>460)fit();addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){if(innerWidth>460)fit()},350)})}catch(e){}})();
+/* app instalada no computador: pede uma única vez o tamanho de um telemóvel ao abrir */
+(function(){try{var st=matchMedia('(display-mode: standalone)').matches;if(!st||matchMedia('(pointer: coarse)').matches)return;if(sessionStorage.getItem('ori_fit'))return;sessionStorage.setItem('ori_fit','1');if(innerWidth<=620)return;var W=520,dw=outerWidth-innerWidth,H=Math.min(900,screen.availHeight);window.resizeTo(W+dw,H);window.moveTo(Math.max(0,Math.round((screen.availWidth-(W+dw))/2)),0)}catch(e){}})();
 </script>
 </body>
 </html>
