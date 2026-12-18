@@ -677,7 +677,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.92</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.93</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15613,7 +15613,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.92';
+ let shown=false;const APP_V='1.93';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -16263,13 +16263,26 @@ function showMap(cv,name,regen){
     var mv=function(txt,dx,dy,t){var bt=mk(txt,t);bt.addEventListener('click',function(){pan.x+=dx;pan.y+=dy;redo()});return bt};
     modes.appendChild(mv('◀',-.3,0,'Mover para a esquerda'));modes.appendChild(mv('▲',0,-.3,'Mover para cima'));
     modes.appendChild(mv('▼',0,.3,'Mover para baixo'));modes.appendChild(mv('▶',.3,0,'Mover para a direita'));
-    var dr=null;img.style.touchAction='none';img.style.cursor='grab';
-    img.addEventListener('pointerdown',function(e){dr={x:e.clientX,y:e.clientY};try{img.setPointerCapture(e.pointerId)}catch(_){}});
-    img.addEventListener('pointermove',function(e){if(dr){img.style.transform='translate('+(e.clientX-dr.x)+'px,'+(e.clientY-dr.y)+'px)'}});
-    var endDr=function(e){if(!dr)return;var dx=e.clientX-dr.x,dy=e.clientY-dr.y;dr=null;img.style.transform='';
-      var q=1080/(img.clientWidth||1);if(Math.abs(dx)+Math.abs(dy)<6)return;
-      pan.x-=dx*q/1000;pan.y-=dy*q/1150;redo()};
-    img.addEventListener('pointerup',endDr);img.addEventListener('pointercancel',function(){dr=null;img.style.transform=''});
+    img.style.touchAction='none';img.style.cursor='grab';img.style.transformOrigin='50% 50%';
+    var ptr={},g0=null,ctr=null;
+    var cen=function(){var k=Object.keys(ptr),n=k.length,sx=0,sy=0;k.forEach(function(i){sx+=ptr[i].x;sy+=ptr[i].y});return{x:sx/n-ctr.x,y:sy/n-ctr.y}};
+    var dist=function(){var k=Object.keys(ptr);if(k.length<2)return 0;return Math.hypot(ptr[k[0]].x-ptr[k[1]].x,ptr[k[0]].y-ptr[k[1]].y)};
+    var gs=1,gt={x:0,y:0};
+    var live=function(){var c=cen(),d=dist(),s=g0.d&&d?d/g0.d:1;s=Math.max(.5/zoom,Math.min(16/zoom,s));gs=s;
+      gt={x:c.x-s*g0.c.x,y:c.y-s*g0.c.y};img.style.transform='translate('+gt.x+'px,'+gt.y+'px) scale('+s+')'};
+    var begin=function(){g0={c:cen(),d:dist()};gs=1;gt={x:0,y:0}};
+    img.addEventListener('pointerdown',function(e){if(busyZ)return;var r=img.getBoundingClientRect();
+      if(!Object.keys(ptr).length)ctr={x:r.left+r.width/2,y:r.top+r.height/2};
+      ptr[e.pointerId]={x:e.clientX,y:e.clientY};try{img.setPointerCapture(e.pointerId)}catch(_){}begin();e.preventDefault()});
+    img.addEventListener('pointermove',function(e){if(!ptr[e.pointerId])return;ptr[e.pointerId]={x:e.clientX,y:e.clientY};live()});
+    var endP=function(e){if(!ptr[e.pointerId]||!g0)return;ptr={};
+      var q=1080/(img.clientWidth||1),c0=g0.c,s=gs,t=gt;img.style.transform='';g0=null;
+      if(Math.abs(t.x)+Math.abs(t.y)<6&&Math.abs(s-1)<.03)return;
+      var c1={x:t.x+s*c0.x,y:t.y+s*c0.y};
+      pan.x+=(c0.x-c1.x/s)*q/1000;pan.y+=(c0.y-c1.y/s)*q/1150;
+      zoom=Math.max(.5,Math.min(16,zoom*s));redo()};
+    img.addEventListener('pointerup',endP);img.addEventListener('pointercancel',endP);
+    img.addEventListener('wheel',function(e){e.preventDefault();zoom=Math.max(.5,Math.min(16,zoom*(e.deltaY<0?1.3:1/1.3)));clearTimeout(img._wt);img._wt=setTimeout(redo,250)},{passive:false});
     [['rua','Ruas'],['sat','Satélite'],['esq','Esquema']].forEach(function(m){
       var bt=mk(m[1]);bt.dataset.m=m[0];
       bt.addEventListener('click',function(){
