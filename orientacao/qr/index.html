@@ -677,7 +677,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.96</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.97</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -14219,11 +14219,11 @@ function deactivatePoint(p,pre){
 function openPosPicker(lat0,lng0,others,onApply){
  var old=document.getElementById('posPick');if(old)old.remove();
  var ov=document.createElement('div');ov.id='posPick';ov.style.cssText='position:fixed;inset:0;z-index:100001;background:#111;display:flex;flex-direction:column;touch-action:none';
- var top=document.createElement('div');top.style.cssText='background:#0f4c81;color:#fff;padding:.5rem .8rem;font-size:.95rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap';
+ var top=document.createElement('div');top.style.cssText='background:#0f4c81;color:#fff;padding:max(env(safe-area-inset-top),30px) .8rem .5rem;font-size:.95rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap';
  top.innerHTML='<b>Arrasta o mapa até a mira ficar no sítio certo</b><span id="ppInfo" style="margin-left:auto;font-size:.85rem"></span>';
  var wrap=document.createElement('div');wrap.style.cssText='position:relative;flex:1;min-height:0';
  var cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab';wrap.appendChild(cv);
- var bar=document.createElement('div');bar.style.cssText='background:#fff;padding:.5rem;display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;align-items:center';
+ var bar=document.createElement('div');bar.style.cssText='background:#fff;padding:.6rem .5rem max(env(safe-area-inset-bottom),44px);display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;align-items:center';
  function B(t,c){var b=document.createElement('button');b.type='button';b.className='btn '+(c||'sec')+' sm';b.innerHTML=t;return b}
  var bR=B('Ruas'),bS=B('Satélite'),bO=B('⌖ Posição original'),bP=B('➕'),bM=B('➖'),bC=B('Cancelar'),bA=B('✔ Aplicar posição','');
  [bM,bP,bR,bS,bO,bC,bA].forEach(function(b){bar.appendChild(b)});
@@ -15679,7 +15679,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.96';
+ let shown=false;const APP_V='1.97';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
