@@ -677,7 +677,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.89</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.90</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15613,7 +15613,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.89';
+ let shown=false;const APP_V='1.90';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -16131,6 +16131,7 @@ function mapCanvas(ids,title,sub,opts){
   var sx=Math.max(x1-x0,120),sy=Math.max(y1-y0,120),pad=0.18;
   var sc=Math.min(mw/(sx*(1+2*pad)),mh/(sy*(1+2*pad)));
   var cx=(x0+x1)/2,cy=(y0+y1)/2;
+  if(opts.onGeo)opts.onGeo({kx:kx,ky:ky,cx:cx,cy:cy,sc:sc,mx:mx,my:my,mw:mw,mh:mh,lat0:lat0});
   function X(v){return mx+mw/2+(v-cx)*sc}function Y(v){return my+mh/2+(v-cy)*sc}
   g.fillStyle='#eef4e6';g.fillRect(mx,my,mw,mh);
   g.save();g.beginPath();g.rect(mx,my,mw,mh);g.clip();
@@ -16138,6 +16139,8 @@ function mapCanvas(ids,title,sub,opts){
   var gx0=Math.floor((cx-mw/2/sc)/step)*step,gy0=Math.floor((cy-mh/2/sc)/step)*step;
   for(var gx=gx0;gx<cx+mw/2/sc;gx+=step){g.beginPath();g.moveTo(X(gx),my);g.lineTo(X(gx),my+mh);g.stroke()}
   for(var gy=gy0;gy<cy+mh/2/sc;gy+=step){g.beginPath();g.moveTo(mx,Y(gy));g.lineTo(mx+mw,Y(gy));g.stroke()}
+  if(opts.bg)opts.bg(g,X,Y);
+  if(!free&&opts.bg){g.setLineDash([]);g.strokeStyle='rgba(255,255,255,.92)';g.lineWidth=14;g.lineJoin='round';g.beginPath();L.forEach(function(p,k){var px=X(p.lng*kx),py=Y(-p.lat*ky);k?g.lineTo(px,py):g.moveTo(px,py)});g.stroke()}
   if(!free){g.setLineDash([22,14]);g.strokeStyle='#1d4ed8';g.lineWidth=7;g.lineJoin='round';g.beginPath();
   L.forEach(function(p,k){var px=X(p.lng*kx),py=Y(-p.lat*ky);k?g.lineTo(px,py):g.moveTo(px,py)});g.stroke();g.setLineDash([])}
   var mk=[],offs=[[0,0],[48,48],[-48,48],[48,-48],[-48,-48],[0,76],[76,0],[-76,0],[0,-76]];
@@ -16170,6 +16173,7 @@ function mapCanvas(ids,title,sub,opts){
   });
   g.restore();
   g.strokeStyle='#0f4c81';g.lineWidth=4;g.strokeRect(mx,my,mw,mh);
+  if(opts.attr){g.font='20px sans-serif';var aw=g.measureText(opts.attr).width;g.fillStyle='rgba(255,255,255,.85)';g.fillRect(mx+mw-aw-18,my+mh-34,aw+16,30);g.fillStyle='#14213d';g.textAlign='left';g.fillText(opts.attr,mx+mw-aw-10,my+mh-12)}
   var bar=niceLen(mw*0.2/sc),bw=bar*sc,bx=mx+24,by0=my+mh-34;
   g.fillStyle='rgba(255,255,255,.9)';g.fillRect(bx-10,by0-34,bw+20,64);
   g.fillStyle='#14213d';g.fillRect(bx,by0,bw,8);g.fillRect(bx,by0-12,4,20);g.fillRect(bx+bw-4,by0-12,4,20);
@@ -16193,12 +16197,45 @@ function mapCanvas(ids,title,sub,opts){
   g.fillStyle='#475569';g.font='24px sans-serif';
   g.fillText(sub||'',40,H-86);
   g.font='22px sans-serif';
-  g.fillText('Mapa esquemático feito com a posição GPS dos pontos. Não mostra ruas.',40,H-48);
+  g.fillText(opts.attr?'Posição GPS dos pontos sobre mapa de fundo. '+opts.attr:'Mapa esquemático feito com a posição GPS dos pontos. Não mostra ruas.',40,H-48);
   g.fillText('arcadajuda.pt · Projeto ARCA · Orientação por QR',40,H-18);
   return c;
 }
+
+/* mapa de fundo (ruas ou satélite) por baixo do percurso */
+var MAPMODE='';try{MAPMODE=localStorage.getItem('orx_mapmode')||''}catch(e){}
+function tileUrl(m,z,x,y){return m==='sat'?'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x:'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'}
+function loadImgCors(u){return new Promise(function(res){try{var im=new Image();im.crossOrigin='anonymous';var t=setTimeout(function(){res(null)},12000);im.onload=function(){clearTimeout(t);res(im)};im.onerror=function(){clearTimeout(t);res(null)};im.src=u}catch(e){res(null)}})}
+async function mapWithBg(ids,title,sub,opts,mode){
+  opts=opts||{};
+  if(mode!=='sat'&&mode!=='rua')return mapCanvas(ids,title,sub,opts);
+  var geo=null;mapCanvas(ids,title,sub,Object.assign({},opts,{onGeo:function(o){geo=o}}));
+  if(!geo||!navigator.onLine)return mapCanvas(ids,title,sub,opts);
+  var n,z=Math.round(Math.log2(156543.03*Math.cos(geo.lat0*Math.PI/180)*geo.sc));z=Math.max(14,Math.min(19,z));
+  var lw=(geo.cx-geo.mw/2/geo.sc)/geo.kx,le=(geo.cx+geo.mw/2/geo.sc)/geo.kx,ln=-(geo.cy-geo.mh/2/geo.sc)/geo.ky,ls=-(geo.cy+geo.mh/2/geo.sc)/geo.ky;
+  function tx(l){return Math.floor((l+180)/360*n)}
+  function ty(a){var r=a*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n)}
+  var x0,x1,y0,y1;
+  for(;;){n=Math.pow(2,z);x0=tx(lw);x1=tx(le);y0=ty(ln);y1=ty(ls);if((x1-x0+1)*(y1-y0+1)<=64||z<=14)break;z--}
+  var jobs=[];
+  for(var a=x0;a<=x1;a++)for(var b=y0;b<=y1;b++)jobs.push({x:a,y:b});
+  await Promise.all(jobs.map(function(j){return loadImgCors(tileUrl(mode,z,j.x,j.y)).then(function(im){j.im=im})}));
+  var ok=jobs.filter(function(j){return j.im});
+  if(!ok.length)return mapCanvas(ids,title,sub,opts);
+  function lonOf(x){return x/n*360-180}
+  function latOf(y){return Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI}
+  var attr=mode==='sat'?'Imagem: Esri, Maxar, Earthstar Geographics':'© OpenStreetMap contributors';
+  var cv=mapCanvas(ids,title,sub,Object.assign({},opts,{attr:attr,bg:function(g,X,Y){
+    ok.forEach(function(j){
+      var xa=Math.floor(X(lonOf(j.x)*geo.kx)),xb=Math.ceil(X(lonOf(j.x+1)*geo.kx)),ya=Math.floor(Y(-latOf(j.y)*geo.ky)),yb=Math.ceil(Y(-latOf(j.y+1)*geo.ky));
+      g.drawImage(j.im,xa,ya,xb-xa,yb-ya);
+    });
+  }}));
+  try{cv.toDataURL('image/png')}catch(e){return mapCanvas(ids,title,sub,opts)}
+  return cv;
+}
 function dl(b,name){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},3000)}
-function showMap(cv,name){
+function showMap(cv,name,regen){
   var old=$('orxMapOv');if(old)old.remove();
   var ov=document.createElement('div');ov.id='orxMapOv';
   ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.8);display:flex;flex-direction:column;align-items:center;padding:12px;overflow:auto';
@@ -16208,7 +16245,23 @@ function showMap(cv,name){
   var b1=document.createElement('button');b1.type='button';b1.className='btn';b1.textContent='💾 Guardar / partilhar';
   var b2=document.createElement('button');b2.type='button';b2.className='btn sec';b2.textContent='Fechar';
   var tip=document.createElement('p');tip.style.cssText='color:#fff;font-size:.85rem;margin:0;text-align:center';tip.textContent='Dica: no telemóvel, se o botão não guardar, mantém o dedo na imagem e escolhe «Guardar imagem».';
-  bar.appendChild(b1);bar.appendChild(b2);ov.appendChild(img);ov.appendChild(bar);ov.appendChild(tip);document.body.appendChild(ov);
+  var modes=null;
+  if(regen){
+    modes=document.createElement('div');modes.style.cssText='display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin:10px 0 0';
+    [['rua','Ruas'],['sat','Satélite'],['esq','Esquema']].forEach(function(m){
+      var bt=document.createElement('button');bt.type='button';bt.className='btn sec sm';bt.textContent=m[1];bt.dataset.m=m[0];
+      bt.addEventListener('click',async function(){
+        modes.querySelectorAll('button').forEach(function(x){x.style.outline=''});bt.style.outline='3px solid #fff';
+        img.style.opacity='.5';
+        try{var nc=await regen(m[0]);if(nc){cv=nc;img.src=cv.toDataURL('image/png')}}catch(e){}
+        img.style.opacity='';
+        try{MAPMODE=m[0];localStorage.setItem('orx_mapmode',m[0])}catch(e){}
+      });
+      modes.appendChild(bt);
+    });
+    var cur=modes.querySelector('button[data-m="'+(MAPMODE||'rua')+'"]');if(cur)cur.style.outline='3px solid #fff';
+  }
+  bar.appendChild(b1);bar.appendChild(b2);ov.appendChild(img);if(modes)ov.appendChild(modes);ov.appendChild(bar);ov.appendChild(tip);document.body.appendChild(ov);
   b2.addEventListener('click',function(){ov.remove()});
   b1.addEventListener('click',function(){
     cv.toBlob(function(b){
@@ -16218,10 +16271,11 @@ function showMap(cv,name){
     },'image/png');
   });
 }
-function openMapImage(ids,title,sub){
-  var cv=mapCanvas(ids,title,sub);
+async function openMapImage(ids,title,sub){
+  var mode=MAPMODE||'rua',cv=mapCanvas(ids,title,sub);
   if(!cv){alert('Não encontrei os pontos deste percurso neste telemóvel. Abre a app com ligação à internet e tenta outra vez.');return}
-  showMap(cv,'mapa-percurso-arca.png');
+  try{var b=await mapWithBg(ids,title,sub,{},mode);if(b)cv=b}catch(e){}
+  showMap(cv,'mapa-percurso-arca.png',function(m){return mapWithBg(ids,title,sub,{},m)});
 }
 function ensureMapLud(){
   var o=$('genOut');if(!o||$('orxMapBtn'))return;
@@ -16270,7 +16324,7 @@ function ensureAll(){try{ensureLud()}catch(e){}try{ensurePr()}catch(e){}try{ensu
 new MutationObserver(function(){clearTimeout(timer);timer=setTimeout(ensureAll,250)}).observe(document.documentElement,{childList:true,subtree:true});
 ensureAll();
 window.orxMapPng=mapCanvas;
-window.orxMapShow=function(ids,title,sub,opts){var cv=mapCanvas(ids,title,sub,opts);if(!cv){alert('Não encontrei os pontos desta prova neste telemóvel. Abre a app com ligação à internet e tenta outra vez.');return}showMap(cv,'mapa-prova-arca.png')};
+window.orxMapShow=async function(ids,title,sub,opts){var cv=mapCanvas(ids,title,sub,opts);if(!cv){alert('Não encontrei os pontos desta prova neste telemóvel. Abre a app com ligação à internet e tenta outra vez.');return}try{var b=await mapWithBg(ids,title,sub,opts,MAPMODE||'rua');if(b)cv=b}catch(e){}showMap(cv,'mapa-prova-arca.png',function(m){return mapWithBg(ids,title,sub,opts,m)})};
 /* instalar app: o botao do app fica escondido em ecras baixos (ex. PC com janela <=860px). Mostra-o quando o browser permite instalar e esconde-o quando ja esta instalada. */
 try{
 var ist=document.createElement('style');ist.id='orxInstCss';
