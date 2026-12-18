@@ -677,7 +677,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.94</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.95</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15613,7 +15613,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.94';
+ let shown=false;const APP_V='1.95';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -16264,6 +16264,7 @@ function showMap(cv,name,regen){
     zo.addEventListener('click',function(){zoom=Math.max(.5,zoom/1.5);redo()});
     zi.addEventListener('click',function(){zoom=Math.min(16,zoom*1.5);redo()});
     modes.appendChild(zo);modes.appendChild(zi);
+    var rc=mk('⌖','Recentrar o mapa');rc.style.fontSize='1.3rem';rc.addEventListener('click',function(){zoom=1;pan={x:0,y:0};redo()});modes.appendChild(rc);
     var mv=function(txt,dx,dy,t){var bt=mk(txt,t);bt.addEventListener('click',function(){pan.x+=dx;pan.y+=dy;redo()});return bt};
     modes.appendChild(mv('◀',-.3,0,'Mover para a esquerda'));modes.appendChild(mv('▲',0,-.3,'Mover para cima'));
     modes.appendChild(mv('▼',0,.3,'Mover para baixo'));modes.appendChild(mv('▶',.3,0,'Mover para a direita'));
