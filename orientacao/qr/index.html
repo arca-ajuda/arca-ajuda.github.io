@@ -677,7 +677,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.95</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.96</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -14214,6 +14214,66 @@ function deactivatePoint(p,pre){
   $('#motivoModal').classList.remove('open');masterChanged('Ponto desativado. As apps deixam de o usar assim que atualizarem a lista.');
  };
 }
+
+/* ---------- ajustar a posição do ponto no mapa ---------- */
+function openPosPicker(lat0,lng0,others,onApply){
+ var old=document.getElementById('posPick');if(old)old.remove();
+ var ov=document.createElement('div');ov.id='posPick';ov.style.cssText='position:fixed;inset:0;z-index:100001;background:#111;display:flex;flex-direction:column;touch-action:none';
+ var top=document.createElement('div');top.style.cssText='background:#0f4c81;color:#fff;padding:.5rem .8rem;font-size:.95rem;display:flex;gap:.5rem;align-items:center;flex-wrap:wrap';
+ top.innerHTML='<b>Arrasta o mapa até a mira ficar no sítio certo</b><span id="ppInfo" style="margin-left:auto;font-size:.85rem"></span>';
+ var wrap=document.createElement('div');wrap.style.cssText='position:relative;flex:1;min-height:0';
+ var cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab';wrap.appendChild(cv);
+ var bar=document.createElement('div');bar.style.cssText='background:#fff;padding:.5rem;display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;align-items:center';
+ function B(t,c){var b=document.createElement('button');b.type='button';b.className='btn '+(c||'sec')+' sm';b.innerHTML=t;return b}
+ var bR=B('Ruas'),bS=B('Satélite'),bO=B('⌖ Posição original'),bP=B('➕'),bM=B('➖'),bC=B('Cancelar'),bA=B('✔ Aplicar posição','');
+ [bM,bP,bR,bS,bO,bC,bA].forEach(function(b){bar.appendChild(b)});
+ ov.appendChild(top);ov.appendChild(wrap);ov.appendChild(bar);document.body.appendChild(ov);
+ var mode='sat';try{mode=localStorage.getItem('orx_pickmode')||'sat'}catch(e){}
+ var zf=19,cx=0,cy=0,W=0,H=0,dpr=window.devicePixelRatio||1,g=cv.getContext('2d'),cache={};
+ function toW(la,lo){var s=Math.sin(la*Math.PI/180);return{x:(lo+180)/360,y:.5-Math.log((1+s)/(1-s))/(4*Math.PI)}}
+ function fromW(x,y){var n=Math.PI-2*Math.PI*y;return{lat:180/Math.PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n))),lng:x*360-180}}
+ var o=toW(lat0,lng0);cx=o.x;cy=o.y;
+ function url(z,x,y){return mode==='sat'?'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+y+'/'+x:'https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'}
+ function tile(z,x,y){var k=mode+z+'/'+x+'/'+y,t=cache[k];if(t)return t;t=cache[k]=new Image();t.onload=function(){t._ok=1;draw()};t.src=url(z,x,y);return t}
+ function size(){var r=wrap.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);draw()}
+ function draw(){
+  if(!W)return;g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#d9d9d9';g.fillRect(0,0,W,H);
+  var S=256*Math.pow(2,zf),zt=Math.max(1,Math.min(19,Math.round(zf))),n=Math.pow(2,zt),ts=S/n;
+  var x0=Math.floor((cx-W/2/S)*n),x1=Math.floor((cx+W/2/S)*n),y0=Math.max(0,Math.floor((cy-H/2/S)*n)),y1=Math.min(n-1,Math.floor((cy+H/2/S)*n));
+  for(var x=x0;x<=x1;x++)for(var y=y0;y<=y1;y++){
+   var xx=((x%n)+n)%n,t=tile(zt,xx,y);if(!t._ok)continue;
+   g.drawImage(t,Math.round(W/2+(x/n-cx)*S),Math.round(H/2+(y/n-cy)*S),Math.ceil(ts)+1,Math.ceil(ts)+1)}
+  function P(la,lo){var w=toW(la,lo);return[W/2+(w.x-cx)*S,H/2+(w.y-cy)*S]}
+  g.font='bold 12px sans-serif';g.textBaseline='middle';
+  (others||[]).forEach(function(q){var p=P(q.lat,q.lng);if(p[0]<-20||p[1]<-20||p[0]>W+20||p[1]>H+20)return;g.beginPath();g.arc(p[0],p[1],6,0,7);g.fillStyle='#2563eb';g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.stroke();g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=3;g.strokeText(q.id,p[0]+9,p[1]);g.fillText(q.id,p[0]+9,p[1])});
+  var po=P(lat0,lng0);g.beginPath();g.arc(po[0],po[1],7,0,7);g.fillStyle='rgba(120,120,120,.85)';g.fill();g.lineWidth=2;g.strokeStyle='#fff';g.stroke();
+  g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=3;g.strokeText('original',po[0]+10,po[1]);g.fillText('original',po[0]+10,po[1]);
+  var mx=W/2,my=H/2;g.lineWidth=3;g.strokeStyle='#fff';g.beginPath();g.arc(mx,my,14,0,7);g.stroke();g.strokeStyle='#e11d48';g.lineWidth=2;g.beginPath();g.arc(mx,my,14,0,7);g.moveTo(mx-24,my);g.lineTo(mx-6,my);g.moveTo(mx+6,my);g.lineTo(mx+24,my);g.moveTo(mx,my-24);g.lineTo(mx,my-6);g.moveTo(mx,my+6);g.lineTo(mx,my+24);g.stroke();
+  g.fillStyle='rgba(255,255,255,.85)';g.fillRect(W-250,H-18,250,18);g.fillStyle='#000';g.font='11px sans-serif';g.textBaseline='middle';g.fillText(mode==='sat'?'Imagem: Esri, Maxar, Earthstar Geographics':'© OpenStreetMap contributors',W-246,H-9);
+  var c=fromW(cx,cy),d=Math.hypot((c.lat-lat0)*110574,(c.lng-lng0)*111320*Math.cos(lat0*Math.PI/180));
+  document.getElementById('ppInfo').textContent=c.lat.toFixed(6)+', '+c.lng.toFixed(6)+' · '+(d<1?'sem alteração':'deslocado '+Math.round(d)+' m')}
+ var ptr={},last=null;
+ function cen(){var k=Object.keys(ptr),sx=0,sy=0;k.forEach(function(i){sx+=ptr[i].x;sy+=ptr[i].y});return{x:sx/k.length,y:sy/k.length}}
+ function dist(){var k=Object.keys(ptr);return k.length<2?0:Math.hypot(ptr[k[0]].x-ptr[k[1]].x,ptr[k[0]].y-ptr[k[1]].y)}
+ cv.addEventListener('pointerdown',function(e){ptr[e.pointerId]={x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}last={c:cen(),d:dist()};e.preventDefault()});
+ cv.addEventListener('pointermove',function(e){if(!ptr[e.pointerId])return;ptr[e.pointerId]={x:e.clientX,y:e.clientY};
+  var c=cen(),d=dist(),S=256*Math.pow(2,zf);cx-=(c.x-last.c.x)/S;cy-=(c.y-last.c.y)/S;
+  if(d&&last.d){var r=wrap.getBoundingClientRect(),mx=c.x-r.left-W/2,my=c.y-r.top-H/2,nz=Math.max(3,Math.min(21,zf+Math.log2(d/last.d))),S2=256*Math.pow(2,nz);
+   cx+=mx/S-mx/S2;cy+=my/S-my/S2;zf=nz}
+  cy=Math.max(0,Math.min(1,cy));last={c:c,d:d};draw()});
+ function up(e){delete ptr[e.pointerId];last={c:Object.keys(ptr).length?cen():{x:0,y:0},d:dist()}}
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+ cv.addEventListener('wheel',function(e){e.preventDefault();zf=Math.max(3,Math.min(21,zf+(e.deltaY<0?.5:-.5)));draw()},{passive:false});
+ function zoomBy(v){zf=Math.max(3,Math.min(21,zf+v));draw()}
+ bP.onclick=function(){zoomBy(1)};bM.onclick=function(){zoomBy(-1)};
+ function setMode(m){mode=m;try{localStorage.setItem('orx_pickmode',m)}catch(e){}bR.style.outline=m==='rua'?'3px solid #0f4c81':'';bS.style.outline=m==='sat'?'3px solid #0f4c81':'';draw()}
+ bR.onclick=function(){setMode('rua')};bS.onclick=function(){setMode('sat')};
+ bO.onclick=function(){var w=toW(lat0,lng0);cx=w.x;cy=w.y;draw()};
+ function close(){window.removeEventListener('resize',size);ov.remove()}
+ bC.onclick=close;
+ bA.onclick=function(){var c=fromW(cx,cy);close();onApply(c.lat,c.lng)};
+ window.addEventListener('resize',size);setMode(mode);size();
+}
 function pointFormHtml(p){
  const n=!p,v=p||{name:'',local:'',concelho:'',freguesia:'',lat:'',lng:'',alt:0,nfc:'',state:'ativo',content:{pt:{text:''},en:{title:'',text:''}}};
  const opt=a=>a.map(x=>`<option value="${esc(x)}">`).join('');
@@ -14221,7 +14281,7 @@ function pointFormHtml(p){
  <p class="mut">${n?`O ID e o QR são gerados ao guardar, quando o nome, o local, o concelho, a freguesia e o GPS estiverem preenchidos: <b>P${String(S.nextPoint).padStart(2,'0')}</b>. O ID nunca muda e nunca é reutilizado.`:`ID <b>${p.id}</b> (fixo, é o que está no QR). Mudar o nome ou a freguesia não altera o QR, mas convém imprimir a etiqueta de novo. Se o ponto mudar mesmo de sítio, arquiva-o e cria outro.`}</p>
  <label for="edName">Nome do local</label><input type="text" id="edName" maxlength="60" value="${esc(v.name)}" placeholder="ex.: Miradouro do Sol">
  <label for="edLocal">Local (onde está o ponto, escrito por ti)</label><input type="text" id="edLocal" maxlength="100" value="${esc(v.local||'')}" placeholder="ex.: junto ao marco, à porta da capela">
- <div class="card" style="background:var(--soft,#eef3fb);margin:.6rem 0"><b>📍 Localização GPS</b><div class="mut" id="gpsSt" role="status" style="margin:.3rem 0">${n?'⏳ A obter a posição GPS deste local…':''}</div><button class="btn sec sm" id="btnGps">📍 Atualizar com a minha posição</button></div>
+ <div class="card" style="background:var(--soft,#eef3fb);margin:.6rem 0"><b>📍 Localização GPS</b><div class="mut" id="gpsSt" role="status" style="margin:.3rem 0">${n?'⏳ A obter a posição GPS deste local…':''}</div><button class="btn sec sm" id="btnGps">📍 Atualizar com a minha posição</button> <button class="btn sec sm" id="btnMapPick" type="button">🗺️ Ajustar no mapa</button></div>
  <label for="edConc">Concelho</label><input type="text" id="edConc" list="dlConc" maxlength="40" value="${esc(v.concelho)}" autocomplete="off" placeholder="escreve ou escolhe">
  <datalist id="dlConc">${opt(concList())}</datalist>
  <label for="edFreg">Freguesia</label><input type="text" id="edFreg" list="dlFreg" maxlength="50" value="${esc(v.freguesia)}" autocomplete="off" placeholder="escreve ou escolhe uma já usada">
@@ -14296,6 +14356,12 @@ function renderAdmForm(){
   },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
  };
  $('#btnGps').onclick=()=>fillGps(false);
+ $('#btnMapPick').onclick=()=>{
+  let la=num($('#edLat').value),lo=num($('#edLng').value);
+  if(!isFinite(la)||!isFinite(lo)||(!la&&!lo)){if(lastPos){la=lastPos.lat;lo=lastPos.lng}else{la=32.6469;lo=-16.9137}}
+  const oth=(S.points||[]).filter(q=>(!p||q.id!==p.id)&&isFinite(q.lat)&&isFinite(q.lng)&&q.lat&&q.lng).map(q=>({id:q.id,lat:q.lat,lng:q.lng}));
+  openPosPicker(la,lo,oth,(a,b)=>{$('#edLat').value=a.toFixed(6);$('#edLng').value=b.toFixed(6);gpsSt('✅ Posição ajustada no mapa. Carrega em «Guardar» (em baixo) para a gravar.');toast('Posição aplicada: carrega em Guardar.')});
+ };
  if(adding&&!$('#edLat').value.trim()&&!$('#edLng').value.trim())fillGps(true);
 }
 function readPointForm(){
@@ -15613,7 +15679,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.95';
+ let shown=false;const APP_V='1.96';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
