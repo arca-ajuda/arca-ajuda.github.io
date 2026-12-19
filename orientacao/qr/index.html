@@ -563,13 +563,13 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 #printArea:not(.res) .pq .pqtx small{font-size:6.5pt!important;white-space:nowrap;line-height:1.15!important}
 #printArea:not(.res) .pq .pqtx small:first-child{font-size:9pt!important;display:block;overflow:hidden;line-height:1.2!important}
 #printArea:not(.res) .pq .pqtx br{display:none}
-#printArea:not(.res) .pq .pqb{top:8.65cm!important;right:.3cm!important;width:4.1cm!important;height:1.62cm!important}
-#printArea:not(.res) .pq .pqr{left:.3cm!important;top:8.64cm!important;width:4.1cm!important;height:.88cm!important;padding:0!important;border:0!important;display:flex!important;justify-content:center}
-#printArea:not(.res) .pq .pqr img{display:block!important;height:.88cm!important;width:auto!important}
+#printArea:not(.res) .pq .pqb{top:8.65cm!important;right:.3cm!important;width:4.1cm!important;height:1.05cm!important}
+#printArea:not(.res) .pq .pqr{left:.3cm!important;top:8.64cm!important;width:4.1cm!important;height:1.05cm!important;padding:0!important;border:0!important;display:flex!important;justify-content:center}
+#printArea:not(.res) .pq .pqr img{display:block!important;height:1.05cm!important;width:auto!important}
 #printArea:not(.res) .pq .pqc{top:4.35cm!important}
-#printArea:not(.res) .pq .pqal{left:.3cm!important;top:9.6cm!important;width:4.1cm!important;height:.2cm!important}
-#printArea:not(.res) .pq .pqa.pqa{left:.3cm!important;top:9.8cm!important;width:4.1cm!important;height:.56cm!important;display:flex!important;flex-wrap:wrap!important;gap:.03cm .12cm!important;justify-content:center;align-content:flex-start}
-#printArea:not(.res) .pq .pqa.pqa img,#printArea:not(.res) .pq .pqa img{flex:0 0 auto!important;height:.25cm!important;width:auto!important;max-height:.25cm!important;filter:none!important}
+#printArea:not(.res) .pq .pqal{left:.3cm!important;top:9.75cm!important;width:8.4cm!important;height:.2cm!important}
+#printArea:not(.res) .pq .pqa.pqa{left:.3cm!important;top:9.95cm!important;width:8.4cm!important;height:.42cm!important;display:flex!important;flex-wrap:nowrap!important;gap:.3cm!important;justify-content:center;align-items:center}
+#printArea:not(.res) .pq .pqa.pqa img,#printArea:not(.res) .pq .pqa img{flex:1 1 0!important;min-width:0;height:auto!important;max-height:.42cm!important;object-fit:contain;filter:none!important}
 #printArea:not(.res) .pq>br{display:none}
 #printArea:not(.res) .pq>small{display:block;text-align:center;line-height:1.25}
 
@@ -692,7 +692,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>2.00</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>2.01</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -13986,14 +13986,14 @@ async function cardCanvas(lines,url,dpi){
  x.textAlign='center';{let cz=.3;do{x.font=F(cz);cz-=.01}while(x.measureText(cap).width>7.1*u&&cz>.16);x.fillText(cap,4.5*u,8.18*u)}
  {let hz=.24;const ht='Lê o QR com a app Orientação · NFC: encostar aqui';do{x.font=F(hz);hz-=.01}while(x.measureText(ht).width>7.1*u&&hz>.14);x.fillText(ht,4.5*u,8.45*u)}
  x.strokeStyle='#999';x.lineWidth=Math.max(1,Math.round(.015*u));x.beginPath();x.moveTo(.3*u,8.55*u);x.lineTo(8.7*u,8.55*u);x.stroke();
- x.lineWidth=Math.max(1,Math.round(.02*u));x.strokeStyle='#000';x.strokeRect(4.6*u,8.65*u,4.1*u,1.62*u);x.font=F(.2);x.fillText('BALIZA',6.65*u,8.9*u);
- {const pj=await cardImg('logo-projeto.jpg?v=1');if(pj){const ph=.88*u,pw=pj.naturalWidth/pj.naturalHeight*ph;x.drawImage(pj,2.35*u-pw/2,8.64*u,pw,ph)}}
+ x.lineWidth=Math.max(1,Math.round(.02*u));x.strokeStyle='#000';x.strokeRect(4.6*u,8.65*u,4.1*u,1.05*u);x.font=F(.2);x.fillText('BALIZA',6.65*u,8.9*u);
+ {const pj=await cardImg('logo-projeto.jpg?v=1');if(pj){const ph=1.05*u,pw=pj.naturalWidth/pj.naturalHeight*ph;x.drawImage(pj,2.35*u-pw/2,8.64*u,pw,ph)}}
  x.save();x.translate(.42*u,4.35*u);x.rotate(-Math.PI/2);x.textAlign='center';x.font=F(.18);x.fillText('© Paulo Gonçalves 2026',0,0);x.restore();
- try{const L=apoiosOf();if(L.length){x.textAlign='left';x.font=F(.17,1);x.fillStyle='#000';const lt='Apoios institucionais',lw=x.measureText(lt).width;x.fillText(lt,.3*u,9.76*u);x.strokeStyle='#999';x.lineWidth=Math.max(1,Math.round(.015*u));x.beginPath();x.moveTo(.3*u+lw+.12*u,9.71*u);x.lineTo(4.4*u,9.71*u);x.stroke();
+ try{const L=apoiosOf();if(L.length){x.textAlign='left';x.font=F(.2,1);x.fillStyle='#000';const lt='Apoios institucionais',lw=x.measureText(lt).width;x.fillText(lt,.3*u,9.93*u);x.strokeStyle='#999';x.lineWidth=Math.max(1,Math.round(.015*u));x.beginPath();x.moveTo(.3*u+lw+.15*u,9.86*u);x.lineTo(8.7*u,9.86*u);x.stroke();
   const ims=(await Promise.all(L.map(a=>cardImg(adSrc(a))))).filter(Boolean);
-  if(ims.length){const gap=.12*u,avail=4.1*u,half=Math.ceil(ims.length/2),rows=[ims.slice(0,half),ims.slice(half)].filter(r=>r.length);
-   const wsum=r=>r.reduce((a,i)=>a+i.naturalWidth/i.naturalHeight,0);let h=.25*u;rows.forEach(r=>{const mh=(avail-gap*(r.length-1))/wsum(r);if(mh<h)h=mh});
-   rows.forEach((r,ri)=>{const tw=wsum(r)*h+gap*(r.length-1);let px=.3*u+(avail-tw)/2;const cy=(9.93+ri*.28)*u;r.forEach(i=>{const w=i.naturalWidth/i.naturalHeight*h;x.drawImage(i,px,cy-h/2,w,h);px+=w+gap})})}}}catch(e){} return c;
+  if(ims.length){let h=.42*u;const gap=.3*u,avail=8.2*u,tot=()=>ims.reduce((a,i)=>a+i.naturalWidth/i.naturalHeight*h,0)+gap*(ims.length-1);
+   if(tot()>avail)h=h*(avail-gap*(ims.length-1))/(tot()-gap*(ims.length-1));
+   let px=(W-tot())/2;ims.forEach(i=>{const w=i.naturalWidth/i.naturalHeight*h;x.drawImage(i,px,10.17*u-h/2,w,h);px+=w+gap})}}}catch(e){} return c;
 }
 const cardBlob=(lines,url,dpi)=>cardCanvas(lines,url,dpi).then(c=>new Promise(res=>c.toBlob(res,'image/png')));
 async function sheetBlobs(items){
@@ -15692,7 +15692,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='2.00';
+ let shown=false;const APP_V='2.01';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
