@@ -555,21 +555,21 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 #printArea:not(.res) .pq svg{width:5.4cm!important;height:5.4cm!important;flex:none;display:block;margin:0 auto}
 #printArea .pq .pqb,#printArea .pq .pqal{display:none}
 @media print{#printArea:not(.res) .pq .pqb{display:flex;flex-direction:column;position:absolute;top:.3cm;right:.3cm;width:1.8cm;height:1.8cm;border:1px solid #000;background:#fff;box-sizing:border-box;align-items:center;z-index:2}#printArea:not(.res) .pq .pqb span{font-size:6pt;line-height:1;margin-top:.08cm;color:#000;letter-spacing:.03em;text-transform:uppercase}}
-/* cartão 1.99 */
+/* cartão 2.00 */
 #printArea:not(.res) .pq svg{top:.8cm!important;left:.95cm!important;width:7.1cm!important;height:7.1cm!important}
 #printArea:not(.res) .pq .pqlg{position:absolute;left:3.5cm;top:3.35cm;width:2cm;height:2cm;padding:.14cm;box-sizing:border-box;background:#fff;border-radius:.2cm;object-fit:contain;z-index:2;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-#printArea:not(.res) .pq .pqtx{top:7.9cm!important;left:.3cm!important;width:8.4cm!important;text-align:center!important;line-height:1.3!important}
-#printArea:not(.res) .pq .pqtx small{font-size:6.5pt!important;white-space:nowrap;line-height:1.1!important}
+#printArea:not(.res) .pq::before{content:'';position:absolute;left:.3cm;right:.3cm;top:8.58cm;border-top:1px solid #999}
+#printArea:not(.res) .pq .pqtx{top:7.82cm!important;left:.95cm!important;width:7.1cm!important;text-align:center!important;line-height:1.2!important}
+#printArea:not(.res) .pq .pqtx small{font-size:6.5pt!important;white-space:nowrap;line-height:1.15!important}
 #printArea:not(.res) .pq .pqtx small:first-child{font-size:9pt!important;display:block;overflow:hidden;line-height:1.2!important}
 #printArea:not(.res) .pq .pqtx br{display:none}
-#printArea:not(.res) .pq .pqb{top:8.65cm!important;right:.3cm!important;width:4.2cm!important;height:1cm!important}
-#printArea:not(.res) .pq .pqr{left:.3cm!important;top:8.7cm!important;width:4.1cm!important;height:.95cm!important;padding:0!important;border:0!important;font-size:6pt!important;line-height:1.1!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center!important}
-#printArea:not(.res) .pq .pqr img{display:none!important}
-#printArea .pq .pqm{font-size:15pt!important}
+#printArea:not(.res) .pq .pqb{top:8.65cm!important;right:.3cm!important;width:4.1cm!important;height:1.62cm!important}
+#printArea:not(.res) .pq .pqr{left:.3cm!important;top:8.64cm!important;width:4.1cm!important;height:.88cm!important;padding:0!important;border:0!important;display:flex!important;justify-content:center}
+#printArea:not(.res) .pq .pqr img{display:block!important;height:.88cm!important;width:auto!important}
 #printArea:not(.res) .pq .pqc{top:4.35cm!important}
-#printArea:not(.res) .pq .pqal{top:9.75cm!important}
-#printArea:not(.res) .pq .pqa.pqa{top:9.95cm!important;height:.42cm!important}
-#printArea:not(.res) .pq .pqa.pqa img,#printArea:not(.res) .pq .pqa img{max-height:.42cm!important;filter:none!important}
+#printArea:not(.res) .pq .pqal{left:.3cm!important;top:9.6cm!important;width:4.1cm!important;height:.2cm!important}
+#printArea:not(.res) .pq .pqa.pqa{left:.3cm!important;top:9.8cm!important;width:4.1cm!important;height:.56cm!important;display:flex!important;flex-wrap:wrap!important;gap:.03cm .12cm!important;justify-content:center;align-content:flex-start}
+#printArea:not(.res) .pq .pqa.pqa img,#printArea:not(.res) .pq .pqa img{flex:0 0 auto!important;height:.25cm!important;width:auto!important;max-height:.25cm!important;filter:none!important}
 #printArea:not(.res) .pq>br{display:none}
 #printArea:not(.res) .pq>small{display:block;text-align:center;line-height:1.25}
 
@@ -692,7 +692,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.99</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>2.00</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -13983,18 +13983,17 @@ async function cardCanvas(lines,url,dpi){
  if(lg){const pl=2.0*u,px0=W/2-pl/2,py0=oy+qs/2-pl/2,rr=.22*u;x.fillStyle='#fff';x.beginPath();x.moveTo(px0+rr,py0);x.arcTo(px0+pl,py0,px0+pl,py0+pl,rr);x.arcTo(px0+pl,py0+pl,px0,py0+pl,rr);x.arcTo(px0,py0+pl,px0,py0,rr);x.arcTo(px0,py0,px0+pl,py0,rr);x.fill();
   const li=1.7*u,lh=li,lw=lg.naturalWidth/lg.naturalHeight*lh,sc=lw>li?li/lw:1;x.drawImage(lg,W/2-lw*sc/2,oy+qs/2-lh*sc/2,lw*sc,lh*sc);x.fillStyle='#000'}
  const cap=lines.slice(1).join(' · ').replace(/\bP\d{2,4}\b/g,'').replace(/(\s*·\s*){2,}/g,' · ').replace(/^\s*·\s*|\s*·\s*$/g,'').trim();
- x.textAlign='center';x.font=F(.3);x.fillText(cap,4.5*u,8.2*u,8.4*u);
- x.font=F(.25);x.fillText('Lê o QR com a app Orientação · NFC: encostar aqui',4.5*u,8.5*u,8.4*u);
- x.lineWidth=Math.max(1,Math.round(.02*u));x.strokeStyle='#000';x.strokeRect(4.5*u,8.65*u,4.2*u,1.0*u);x.font=F(.2);x.fillText('BALIZA',6.6*u,8.88*u);
- {const N="ARCA d'Ajuda",T2='Orientação por QR';try{await document.fonts.load('40px ArcaMistral',N)}catch(e){}
-  let nz=.62;do{x.font=nz*u+'px ArcaMistral,"Segoe Script",cursive';nz-=.02}while(x.measureText(N).width>3.8*u&&nz>.3);
-  x.textAlign='center';x.fillStyle='#0b2a5b';x.fillText(N,2.5*u,9.2*u);x.fillStyle='#000';x.font=F(.24);x.fillText(T2,2.5*u,9.52*u,3.8*u)}
+ x.textAlign='center';{let cz=.3;do{x.font=F(cz);cz-=.01}while(x.measureText(cap).width>7.1*u&&cz>.16);x.fillText(cap,4.5*u,8.18*u)}
+ {let hz=.24;const ht='Lê o QR com a app Orientação · NFC: encostar aqui';do{x.font=F(hz);hz-=.01}while(x.measureText(ht).width>7.1*u&&hz>.14);x.fillText(ht,4.5*u,8.45*u)}
+ x.strokeStyle='#999';x.lineWidth=Math.max(1,Math.round(.015*u));x.beginPath();x.moveTo(.3*u,8.55*u);x.lineTo(8.7*u,8.55*u);x.stroke();
+ x.lineWidth=Math.max(1,Math.round(.02*u));x.strokeStyle='#000';x.strokeRect(4.6*u,8.65*u,4.1*u,1.62*u);x.font=F(.2);x.fillText('BALIZA',6.65*u,8.9*u);
+ {const pj=await cardImg('logo-projeto.jpg?v=1');if(pj){const ph=.88*u,pw=pj.naturalWidth/pj.naturalHeight*ph;x.drawImage(pj,2.35*u-pw/2,8.64*u,pw,ph)}}
  x.save();x.translate(.42*u,4.35*u);x.rotate(-Math.PI/2);x.textAlign='center';x.font=F(.18);x.fillText('© Paulo Gonçalves 2026',0,0);x.restore();
- try{const L=apoiosOf();if(L.length){x.textAlign='left';x.font=F(.2,1);x.fillStyle='#000';const lt='Apoios institucionais',lw=x.measureText(lt).width;x.fillText(lt,.3*u,9.92*u);x.strokeStyle='#999';x.lineWidth=Math.max(1,Math.round(.015*u));x.beginPath();x.moveTo(.3*u+lw+.15*u,9.85*u);x.lineTo(8.7*u,9.85*u);x.stroke();x.textAlign='center';const ims=(await Promise.all(L.map(a=>cardImg(adSrc(a))))).filter(Boolean);
-  if(ims.length){let h=.42*u;const gap=.3*u,avail=8.2*u,tot=()=>ims.reduce((a,i)=>a+i.naturalWidth/i.naturalHeight*h,0)+gap*(ims.length-1);
-   if(tot()>avail)h=h*(avail-gap*(ims.length-1))/(tot()-gap*(ims.length-1));
-   let px=(W-tot())/2;   ims.forEach(i=>{const w=i.naturalWidth/i.naturalHeight*h;x.drawImage(i,px,10.16*u-h/2,w,h);px+=w+gap})}}}catch(e){}
- return c;
+ try{const L=apoiosOf();if(L.length){x.textAlign='left';x.font=F(.17,1);x.fillStyle='#000';const lt='Apoios institucionais',lw=x.measureText(lt).width;x.fillText(lt,.3*u,9.76*u);x.strokeStyle='#999';x.lineWidth=Math.max(1,Math.round(.015*u));x.beginPath();x.moveTo(.3*u+lw+.12*u,9.71*u);x.lineTo(4.4*u,9.71*u);x.stroke();
+  const ims=(await Promise.all(L.map(a=>cardImg(adSrc(a))))).filter(Boolean);
+  if(ims.length){const gap=.12*u,avail=4.1*u,half=Math.ceil(ims.length/2),rows=[ims.slice(0,half),ims.slice(half)].filter(r=>r.length);
+   const wsum=r=>r.reduce((a,i)=>a+i.naturalWidth/i.naturalHeight,0);let h=.25*u;rows.forEach(r=>{const mh=(avail-gap*(r.length-1))/wsum(r);if(mh<h)h=mh});
+   rows.forEach((r,ri)=>{const tw=wsum(r)*h+gap*(r.length-1);let px=.3*u+(avail-tw)/2;const cy=(9.93+ri*.28)*u;r.forEach(i=>{const w=i.naturalWidth/i.naturalHeight*h;x.drawImage(i,px,cy-h/2,w,h);px+=w+gap})})}}}catch(e){} return c;
 }
 const cardBlob=(lines,url,dpi)=>cardCanvas(lines,url,dpi).then(c=>new Promise(res=>c.toBlob(res,'image/png')));
 async function sheetBlobs(items){
@@ -14026,7 +14025,7 @@ function printCards(items){if(touchDev()){printCardsPhone(items);return}
  const pn=l=>(l.join(' ').match(/P\d{2,4}/)||[''])[0];
  const fitPt=(t,wcm,mx,mn,f)=>Math.max(mn,Math.min(mx,Math.floor(wcm*28.35/(Math.max(1,String(t).length)*f)*4)/4));
  const capOf=i=>i.lines.slice(1).join(' · ').replace(/\bP\d{2,4}\b/g,'').replace(/(\s*·\s*){2,}/g,' · ').replace(/^\s*·\s*|\s*·\s*$/g,'').trim();
- $('#printArea').innerHTML=items.map(i=>`<div class="pq"><div class="pqh" style="font-size:${fitPt(pn(i.lines)+' '+i.lines[0],8.2,15,8,.62)}pt">${pn(i.lines)?'<b class="pqn">'+esc(pn(i.lines))+'</b>':''}${esc(i.lines[0])}</div>${qrSvgCard(i.url)}<img class="pqlg" src="logo-arca.png?v=2" alt=""><div class="pqtx"><small style="font-size:${fitPt(capOf(i),8.2,9,5.5,.52)}pt!important">${esc(i.lines.slice(1).join(' · ').replace(/\bP\d{2,4}\b/g,'').replace(/(\s*·\s*){2,}/g,' · ').replace(/^\s*·\s*|\s*·\s*$/g,'').trim())}</small><br><small>Lê o QR com a app Orientação · NFC: encostar aqui</small></div><div class="pqb"><span>Baliza</span></div><div class="pqr"><img src="logo-arca.png?v=2" alt=""><span><b class="pqm">ARCA d'Ajuda</b><br>Orientação por QR</span></div>${pqApoios()}<i class="pqc">© Paulo Gonçalves 2026</i></div>`).join('');
+ $('#printArea').innerHTML=items.map(i=>`<div class="pq"><div class="pqh" style="font-size:${fitPt(pn(i.lines)+' '+i.lines[0],8.2,15,8,.62)}pt">${pn(i.lines)?'<b class="pqn">'+esc(pn(i.lines))+'</b>':''}${esc(i.lines[0])}</div>${qrSvgCard(i.url)}<img class="pqlg" src="logo-arca.png?v=2" alt=""><div class="pqtx"><small style="font-size:${fitPt(capOf(i),7.1,9,5.5,.52)}pt!important">${esc(i.lines.slice(1).join(' · ').replace(/\bP\d{2,4}\b/g,'').replace(/(\s*·\s*){2,}/g,' · ').replace(/^\s*·\s*|\s*·\s*$/g,'').trim())}</small><br><small>Lê o QR com a app Orientação · NFC: encostar aqui</small></div><div class="pqb"><span>Baliza</span></div><div class="pqr"><img src="logo-projeto.jpg?v=1" alt=""></div>${pqApoios()}<i class="pqc">© Paulo Gonçalves 2026</i></div>`).join('');
  apoFit($('#printArea'));
  try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}
 }
@@ -15693,7 +15692,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.99';
+ let shown=false;const APP_V='2.00';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
