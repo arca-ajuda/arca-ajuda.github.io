@@ -567,6 +567,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 #printArea:not(.res) .pq .pqr{left:.3cm!important;top:8.64cm!important;width:4.1cm!important;height:1.72cm!important;padding:0!important;border:0!important;display:flex!important;justify-content:center}
 #printArea:not(.res) .pq .pqr img{display:block!important;width:4.1cm!important;height:auto!important}
 #printArea:not(.res) .pq .pqc{top:4.35cm!important}
+#printArea:not(.res) .pq .pqh{left:.95cm!important;width:7.1cm!important;font-size:15pt!important}
 #printArea:not(.res) .pq .pqal{left:.3cm!important;top:10.42cm!important;width:8.4cm!important;height:.2cm!important}
 #printArea:not(.res) .pq .pqa.pqa{left:.3cm!important;top:10.62cm!important;width:8.4cm!important;height:.42cm!important;display:flex!important;flex-wrap:nowrap!important;gap:.3cm!important;justify-content:center;align-items:center}
 #printArea:not(.res) .pq .pqa.pqa img,#printArea:not(.res) .pq .pqa img{flex:1 1 0!important;min-width:0;height:auto!important;max-height:.42cm!important;object-fit:contain;filter:none!important}
@@ -692,7 +693,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>2.02</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>2.03</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -13973,11 +13974,12 @@ async function cardCanvas(lines,url,dpi){
  const F=(sz,b)=>(b?'bold ':'')+Math.round(sz*u)+'px system-ui,-apple-system,Segoe UI,Roboto,sans-serif';
  const pn=((lines.join(' ').match(/P\d{2,4}/)||[''])[0]);
  x.textAlign='center';
- {const nm=String(lines[0]||'');let sz=.42,bw=0,tw=0,pd,gp;do{pd=sz*.35*u;gp=sz*.5*u;x.font=F(sz,1);tw=x.measureText(nm).width;bw=pn?x.measureText(pn).width+2*pd:0;sz-=.01}while(bw+(pn?gp:0)+tw>8.4*u&&sz>.2);sz+=.01;
-  const x0=4.5*u-(bw+(pn?gp:0)+tw)/2,by=.48*u;x.textAlign='left';
-  if(pn){x.fillStyle='#000';const rx=x0,ry=by-sz*.95*u,rw=bw,rh=sz*1.35*u,r=rh*.25;x.beginPath();x.moveTo(rx+r,ry);x.arcTo(rx+rw,ry,rx+rw,ry+rh,r);x.arcTo(rx+rw,ry+rh,rx,ry+rh,r);x.arcTo(rx,ry+rh,rx,ry,r);x.arcTo(rx,ry,rx+rw,ry,r);x.fill();x.fillStyle='#fff';x.font=F(sz,1);x.fillText(pn,x0+pd,by);x.fillStyle='#000'}
-  x.font=F(sz,1);x.fillText(nm,x0+bw+(pn?gp:0),by);x.textAlign='center'}
  const q=qrcode(0,'H');q.addData(url);q.make();const n=q.getModuleCount(),cell=Math.floor(7.1*u/n),qs=n*cell,ox=Math.round((W-qs)/2),oy=Math.round(.8*u);
+ {const nm=String(lines[0]||''),bs=.42,pd=bs*.35*u,gp=bs*.5*u;x.font=F(bs,1);const bw=pn?x.measureText(pn).width+2*pd:0;
+  let nz=.42,tw=0;do{x.font=F(nz,1);tw=x.measureText(nm).width;nz-=.01}while(bw+(pn?gp:0)+tw>qs&&nz>.16);nz+=.01;
+  const x0=ox+(qs-(bw+(pn?gp:0)+tw))/2,by=.48*u;x.textAlign='left';
+  if(pn){x.fillStyle='#000';const rx=x0,ry=by-bs*.95*u,rw=bw,rh=bs*1.35*u,r=rh*.25;x.beginPath();x.moveTo(rx+r,ry);x.arcTo(rx+rw,ry,rx+rw,ry+rh,r);x.arcTo(rx+rw,ry+rh,rx,ry+rh,r);x.arcTo(rx,ry+rh,rx,ry,r);x.arcTo(rx,ry,rx+rw,ry,r);x.fill();x.fillStyle='#fff';x.font=F(bs,1);x.fillText(pn,x0+pd,by);x.fillStyle='#000'}
+  x.font=F(nz,1);x.fillText(nm,x0+bw+(pn?gp:0),by);x.textAlign='center'}
  for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+k*cell,oy+r*cell,cell,cell);
  const lg=await cardImg('logo-arca.png?v=2');
  if(lg){const pl=2.0*u,px0=W/2-pl/2,py0=oy+qs/2-pl/2,rr=.22*u;x.fillStyle='#fff';x.beginPath();x.moveTo(px0+rr,py0);x.arcTo(px0+pl,py0,px0+pl,py0+pl,rr);x.arcTo(px0+pl,py0+pl,px0,py0+pl,rr);x.arcTo(px0,py0+pl,px0,py0,rr);x.arcTo(px0,py0,px0+pl,py0,rr);x.fill();
@@ -14025,7 +14027,7 @@ function printCards(items){if(touchDev()){printCardsPhone(items);return}
  const pn=l=>(l.join(' ').match(/P\d{2,4}/)||[''])[0];
  const fitPt=(t,wcm,mx,mn,f)=>Math.max(mn,Math.min(mx,Math.floor(wcm*28.35/(Math.max(1,String(t).length)*f)*4)/4));
  const capOf=i=>i.lines.slice(1).join(' · ').replace(/\bP\d{2,4}\b/g,'').replace(/(\s*·\s*){2,}/g,' · ').replace(/^\s*·\s*|\s*·\s*$/g,'').trim();
- $('#printArea').innerHTML=items.map(i=>`<div class="pq"><div class="pqh" style="font-size:${fitPt(pn(i.lines)+' '+i.lines[0],8.2,15,8,.62)}pt">${pn(i.lines)?'<b class="pqn">'+esc(pn(i.lines))+'</b>':''}${esc(i.lines[0])}</div>${qrSvgCard(i.url)}<img class="pqlg" src="logo-arca.png?v=2" alt=""><div class="pqtx"><small style="font-size:${fitPt(capOf(i),7.1,9,5.5,.52)}pt!important">${esc(i.lines.slice(1).join(' · ').replace(/\bP\d{2,4}\b/g,'').replace(/(\s*·\s*){2,}/g,' · ').replace(/^\s*·\s*|\s*·\s*$/g,'').trim())}</small><br><small>Lê o QR com a app Orientação · NFC: encostar aqui</small></div><div class="pqb"><span>Baliza</span></div><div class="pqr"><img src="logo-projeto.jpg?v=1" alt=""></div>${pqApoios()}<i class="pqc">© Paulo Gonçalves 2026</i></div>`).join('');
+ $('#printArea').innerHTML=items.map(i=>`<div class="pq"><div class="pqh">${pn(i.lines)?'<b class="pqn">'+esc(pn(i.lines))+'</b>':''}<span style="font-size:${fitPt(i.lines[0],pn(i.lines)?5.4:7.1,15,6,.6)}pt">${esc(i.lines[0])}</span></div>${qrSvgCard(i.url)}<img class="pqlg" src="logo-arca.png?v=2" alt=""><div class="pqtx"><small style="font-size:${fitPt(capOf(i),7.1,9,5.5,.52)}pt!important">${esc(i.lines.slice(1).join(' · ').replace(/\bP\d{2,4}\b/g,'').replace(/(\s*·\s*){2,}/g,' · ').replace(/^\s*·\s*|\s*·\s*$/g,'').trim())}</small><br><small>Lê o QR com a app Orientação · NFC: encostar aqui</small></div><div class="pqb"><span>Baliza</span></div><div class="pqr"><img src="logo-projeto.jpg?v=1" alt=""></div>${pqApoios()}<i class="pqc">© Paulo Gonçalves 2026</i></div>`).join('');
  apoFit($('#printArea'));
  try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}
 }
@@ -15692,7 +15694,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='2.02';
+ let shown=false;const APP_V='2.03';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
