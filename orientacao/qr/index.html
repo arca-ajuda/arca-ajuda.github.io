@@ -555,6 +555,19 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 #printArea:not(.res) .pq svg{width:5.4cm!important;height:5.4cm!important;flex:none;display:block;margin:0 auto}
 #printArea .pq .pqb,#printArea .pq .pqal{display:none}
 @media print{#printArea:not(.res) .pq .pqb{display:flex;flex-direction:column;position:absolute;top:.3cm;right:.3cm;width:1.8cm;height:1.8cm;border:1px solid #000;background:#fff;box-sizing:border-box;align-items:center;z-index:2}#printArea:not(.res) .pq .pqb span{font-size:6pt;line-height:1;margin-top:.08cm;color:#000;letter-spacing:.03em;text-transform:uppercase}}
+/* cartão 1.98: QR grande com logo ao centro */
+#printArea:not(.res) .pq svg{top:.8cm!important;left:.8cm!important;width:7.4cm!important;height:7.4cm!important}
+#printArea:not(.res) .pq .pqlg{position:absolute;left:3.45cm;top:3.45cm;width:2.1cm;height:2.1cm;padding:.15cm;box-sizing:border-box;background:#fff;border-radius:.22cm;object-fit:contain;z-index:2;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#printArea:not(.res) .pq .pqtx{top:8.28cm!important;left:.6cm!important;width:3.7cm!important;text-align:left!important;line-height:1.12!important}
+#printArea:not(.res) .pq .pqtx small{font-size:4.1pt!important;line-height:1.05!important;white-space:nowrap}
+#printArea:not(.res) .pq .pqtx small:first-child{font-size:7.5pt!important;font-weight:700;display:block;white-space:nowrap;overflow:hidden;line-height:1.15!important}
+#printArea:not(.res) .pq .pqb{top:8.3cm!important;right:.3cm!important;width:4.2cm!important;height:1.2cm!important}
+#printArea:not(.res) .pq .pqr{left:.6cm!important;top:8.85cm!important;width:3.7cm!important;height:.6cm!important;padding:0!important;border:0!important;font-size:5pt!important;line-height:1.1!important;display:block!important}
+#printArea:not(.res) .pq .pqr img{display:none!important}
+#printArea .pq .pqm{font-size:12pt!important}
+#printArea:not(.res) .pq .pqtx br{display:none}
+#printArea:not(.res) .pq .pqc{top:4.4cm!important}
+#printArea:not(.res) .pq .pqa img,#printArea:not(.res) .pq .pqa.pqa img{filter:none!important}
 #printArea:not(.res) .pq>br{display:none}
 #printArea:not(.res) .pq>small{display:block;text-align:center;line-height:1.25}
 
@@ -677,7 +690,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.97</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>1.98</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -13907,6 +13920,7 @@ const appBase=()=>{let u=(S.settings.appUrl||(LIVE?DEFAULT_APP:location.href.spl
 function pointUrl(id){return appBase()+'#p='+id}
 const pointComplete=p=>!!p&&String(p.name||'').length>=3&&!!p.concelho&&!!p.freguesia&&String(p.local||'').trim().length>=3&&isFinite(p.lat)&&isFinite(p.lng)&&p.lat!==''&&p.lng!=='';
 const pointCaption=p=>[p.name,p.local||'',p.id+' · '+p.freguesia+', '+p.concelho].filter(Boolean);
+function qrSvgCard(text){try{const q=qrcode(0,'H');q.addData(text);q.make();return q.createSvgTag({cellSize:5,margin:0,scalable:true})}catch(e){return '<p class="mut">Não foi possível gerar o QR.</p>'}}
 function qrSvg(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:5,margin:2,scalable:true})}catch(e){return '<p class="mut">Não foi possível gerar o QR.</p>'}}
 function renderPoints(){
  const pa=$('#btnPrintAll');if(pa)pa.parentNode.style.display=adminUser?'':'none';const pn=$('#ptsNote');if(pn)pn.textContent=adminUser?'Cada QR contém um endereço com o ID do ponto. O NFC grava o mesmo endereço. Usa «Simular leitura» se ainda não imprimiste nada.':'Lista dos pontos do percurso. Os QR para imprimir só estão disponíveis para a organização.';
@@ -13961,26 +13975,24 @@ async function cardCanvas(lines,url,dpi){
   const x0=4.5*u-(bw+(pn?gp:0)+tw)/2,by=.48*u;x.textAlign='left';
   if(pn){x.fillStyle='#000';const rx=x0,ry=by-sz*.95*u,rw=bw,rh=sz*1.35*u,r=rh*.25;x.beginPath();x.moveTo(rx+r,ry);x.arcTo(rx+rw,ry,rx+rw,ry+rh,r);x.arcTo(rx+rw,ry+rh,rx,ry+rh,r);x.arcTo(rx,ry+rh,rx,ry,r);x.arcTo(rx,ry,rx+rw,ry,r);x.fill();x.fillStyle='#fff';x.font=F(sz,1);x.fillText(pn,x0+pd,by);x.fillStyle='#000'}
   x.font=F(sz,1);x.fillText(nm,x0+bw+(pn?gp:0),by);x.textAlign='center'}
- const q=qrcode(0,'M');q.addData(url);q.make();const n=q.getModuleCount(),cell=Math.floor(6.7*u/(n+4)),qs=(n+4)*cell,ox=Math.round((W-qs)/2),oy=Math.round(.55*u);
- for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+(k+2)*cell,oy+(r+2)*cell,cell,cell);
- const cap=lines.slice(1).join(' · ').replace(/\bP\d{2,4}\b/g,'').replace(/(\s*·\s*){2,}/g,' · ').replace(/^\s*·\s*|\s*·\s*$/g,'').trim();
- x.font=F(.3);x.fillText(cap,4.5*u,7.12*u,8.4*u);
- x.font=F(.26);x.fillText('Lê o QR com a app Orientação · NFC: encostar aqui',4.5*u,7.45*u,8.4*u);
- x.strokeStyle='#999';x.lineWidth=Math.max(1,Math.round(.015*u));x.beginPath();x.moveTo(.3*u,7.6*u);x.lineTo(8.7*u,7.6*u);x.stroke();
- x.lineWidth=Math.max(1,Math.round(.02*u));x.strokeStyle='#000';x.strokeRect(4.5*u,7.75*u,4.2*u,1.8*u);x.font=F(.2);x.textAlign='center';x.fillText('BALIZA',6.6*u,8*u);
- const cx=2.6*u,lx=.6*u;
+ const q=qrcode(0,'H');q.addData(url);q.make();const n=q.getModuleCount(),cell=Math.floor(7.4*u/n),qs=n*cell,ox=Math.round((W-qs)/2),oy=Math.round(.8*u);
+ for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))x.fillRect(ox+k*cell,oy+r*cell,cell,cell);
  const lg=await cardImg('logo-arca.png?v=2');
- {const h=.95*u,w=lg?lg.naturalWidth/lg.naturalHeight*h:0,gap=lg?.18*u:0,N="ARCA d'Ajuda",T2='Orientação por QR';try{await document.fonts.load('40px ArcaMistral',N)}catch(e){}
-  const room=4.3*u-lx-w-gap;let nz=.85;do{x.font=nz*u+'px ArcaMistral,"Segoe Script",cursive';nz-=.02}while(x.measureText(N).width>room&&nz>.3);
-  x.font=F(.26);const w2=x.measureText(T2).width;x.font=Math.round((nz+.02)*u)+'px ArcaMistral,"Segoe Script",cursive';const w1=x.measureText(N).width,tw=Math.max(w1,w2),sx=lx;
-  if(lg)x.drawImage(lg,sx,8.1*u,w,h);
-  x.textAlign='left';x.fillStyle='#0b2a5b';x.fillText(N,sx+w+gap,8.58*u);x.fillStyle='#000';x.font=F(.26);x.fillText(T2,sx+w+gap,8.92*u)}
- x.save();x.translate(.42*u,5.6*u);x.rotate(-Math.PI/2);x.textAlign='center';x.font=F(.18);x.fillText('© Paulo Gonçalves 2026',0,0);x.restore();
+ if(lg){const pl=2.1*u,px0=W/2-pl/2,py0=oy+qs/2-pl/2,rr=.22*u;x.fillStyle='#fff';x.beginPath();x.moveTo(px0+rr,py0);x.arcTo(px0+pl,py0,px0+pl,py0+pl,rr);x.arcTo(px0+pl,py0+pl,px0,py0+pl,rr);x.arcTo(px0,py0+pl,px0,py0,rr);x.arcTo(px0,py0,px0+pl,py0,rr);x.fill();
+  const li=1.8*u,lh=li,lw=lg.naturalWidth/lg.naturalHeight*lh,sc=lw>li?li/lw:1;x.drawImage(lg,W/2-lw*sc/2,oy+qs/2-lh*sc/2,lw*sc,lh*sc);x.fillStyle='#000'}
+ const cap=lines.slice(1).join(' · ').replace(/\bP\d{2,4}\b/g,'').replace(/(\s*·\s*){2,}/g,' · ').replace(/^\s*·\s*|\s*·\s*$/g,'').trim();
+ x.textAlign='left';
+ {let cz=.3;do{x.font=F(cz,1);cz-=.01}while(x.measureText(cap).width>3.7*u&&cz>.16);x.fillText(cap,.6*u,8.52*u,3.7*u)}
+ x.font=F(.17);x.fillText('Lê o QR com a app Orientação',.6*u,8.76*u,3.7*u);x.fillText('NFC: encostar aqui',.6*u,8.93*u,3.7*u);
+ x.lineWidth=Math.max(1,Math.round(.02*u));x.strokeStyle='#000';x.strokeRect(4.5*u,8.3*u,4.2*u,1.2*u);x.font=F(.2);x.textAlign='center';x.fillText('BALIZA',6.6*u,8.55*u);
+ {const N="ARCA d'Ajuda",T2='Orientação por QR';try{await document.fonts.load('40px ArcaMistral',N)}catch(e){}
+  let nz=.5;do{x.font=nz*u+'px ArcaMistral,"Segoe Script",cursive';nz-=.02}while(x.measureText(N).width>3.7*u&&nz>.3);
+  x.textAlign='left';x.fillStyle='#0b2a5b';x.fillText(N,.6*u,9.25*u);x.fillStyle='#000';x.font=F(.17);x.fillText(T2,.6*u,9.47*u)}
+ x.save();x.translate(.42*u,4.4*u);x.rotate(-Math.PI/2);x.textAlign='center';x.font=F(.18);x.fillText('© Paulo Gonçalves 2026',0,0);x.restore();
  try{const L=apoiosOf();if(L.length){x.textAlign='left';x.font=F(.2,1);x.fillStyle='#000';const lt='Apoios institucionais',lw=x.measureText(lt).width;x.fillText(lt,.3*u,9.73*u);x.strokeStyle='#999';x.lineWidth=Math.max(1,Math.round(.015*u));x.beginPath();x.moveTo(.3*u+lw+.15*u,9.66*u);x.lineTo(8.7*u,9.66*u);x.stroke();x.textAlign='center';const ims=(await Promise.all(L.map(a=>cardImg(adSrc(a))))).filter(Boolean);
   if(ims.length){let h=.55*u;const gap=.3*u,avail=8.2*u,tot=()=>ims.reduce((a,i)=>a+i.naturalWidth/i.naturalHeight*h,0)+gap*(ims.length-1);
    if(tot()>avail)h=h*(avail-gap*(ims.length-1))/(tot()-gap*(ims.length-1));
-   let px=(W-tot())/2;try{x.filter='grayscale(1) contrast(1.35) brightness(.8)'}catch(e){}
-   ims.forEach(i=>{const w=i.naturalWidth/i.naturalHeight*h;x.drawImage(i,px,10.07*u-h/2,w,h);px+=w+gap});try{x.filter='none'}catch(e){}}}}catch(e){}
+   let px=(W-tot())/2;   ims.forEach(i=>{const w=i.naturalWidth/i.naturalHeight*h;x.drawImage(i,px,10.07*u-h/2,w,h);px+=w+gap})}}}catch(e){}
  return c;
 }
 const cardBlob=(lines,url,dpi)=>cardCanvas(lines,url,dpi).then(c=>new Promise(res=>c.toBlob(res,'image/png')));
@@ -14011,9 +14023,10 @@ async function printCardsPhone(items){
 }
 function printCards(items){if(touchDev()){printCardsPhone(items);return}
  const pn=l=>(l.join(' ').match(/P\d{2,4}/)||[''])[0];
- $('#printArea').innerHTML=items.map(i=>`<div class="pq"><div class="pqh">${pn(i.lines)?'<b class="pqn">'+esc(pn(i.lines))+'</b>':''}${esc(i.lines[0])}</div>${qrSvg(i.url)}<div class="pqtx"><small>${esc(i.lines.slice(1).join(' · ').replace(/\bP\d{2,4}\b/g,'').replace(/(\s*·\s*){2,}/g,' · ').replace(/^\s*·\s*|\s*·\s*$/g,'').trim())}</small><br><small>Lê o QR com a app Orientação · NFC: encostar aqui</small></div><div class="pqb"><span>Baliza</span></div><div class="pqr"><img src="logo-arca.png?v=2" alt=""><span><b class="pqm">ARCA d'Ajuda</b><br>Orientação por QR</span></div>${pqApoios()}<i class="pqc">© Paulo Gonçalves 2026</i></div>`).join('');
+ const fitPt=(t,wcm,mx,mn,f)=>Math.max(mn,Math.min(mx,Math.floor(wcm*28.35/(Math.max(1,String(t).length)*f)*4)/4));
+ const capOf=i=>i.lines.slice(1).join(' · ').replace(/\bP\d{2,4}\b/g,'').replace(/(\s*·\s*){2,}/g,' · ').replace(/^\s*·\s*|\s*·\s*$/g,'').trim();
+ $('#printArea').innerHTML=items.map(i=>`<div class="pq"><div class="pqh" style="font-size:${fitPt(pn(i.lines)+' '+i.lines[0],8.2,15,8,.62)}pt">${pn(i.lines)?'<b class="pqn">'+esc(pn(i.lines))+'</b>':''}${esc(i.lines[0])}</div>${qrSvgCard(i.url)}<img class="pqlg" src="logo-arca.png?v=2" alt=""><div class="pqtx"><small style="font-size:${fitPt(capOf(i),3.5,7.5,4.5,.52)}pt!important">${esc(i.lines.slice(1).join(' · ').replace(/\bP\d{2,4}\b/g,'').replace(/(\s*·\s*){2,}/g,' · ').replace(/^\s*·\s*|\s*·\s*$/g,'').trim())}</small><br><small>Lê o QR com a app Orientação · NFC: encostar aqui</small></div><div class="pqb"><span>Baliza</span></div><div class="pqr"><img src="logo-arca.png?v=2" alt=""><span><b class="pqm">ARCA d'Ajuda</b><br>Orientação por QR</span></div>${pqApoios()}<i class="pqc">© Paulo Gonçalves 2026</i></div>`).join('');
  apoFit($('#printArea'));
- $$('#printArea .pqh').forEach(e=>{let z=15;e.style.fontSize=z+'pt';while(e.scrollWidth>e.clientWidth+1&&z>8){z-=.5;e.style.fontSize=z+'pt'}});
  try{window.print()}catch(e){toast('Impressão indisponível aqui.',true)}
 }
 $('#btnPrintAll').onclick=()=>{const ps=S.points.filter(p=>p.state!=='arquivado'&&pointComplete(p));if(!ps.length){toast('Não há pontos com os dados completos.',true);return}printCards(ps.map(p=>({lines:pointCaption(p),url:pointUrl(p.id)})))};
@@ -15679,7 +15692,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='1.97';
+ let shown=false;const APP_V='1.98';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
