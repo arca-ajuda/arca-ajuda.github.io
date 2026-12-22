@@ -941,7 +941,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.188|22/12/2026 13:08'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.189|22/12/2026 13:21'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -3584,6 +3584,60 @@ function tickNomes(){
   }catch(e){}
 }
 setInterval(tickNomes,800);
+/* ===== Aviso: documentos oficiais enviados sempre pelo email oficial da ARCA ===== */
+var AV_RE=/imprim|pdf|partilh|share|descarreg|transfer|download|marcarEnviado/i;
+var AV_NOT=/drive|sincron|eliminar|anula|cancel|closeModal|preview|duplicar|exportarCSV|guardarConfig/i;
+var AV_TXT=/^\W*(imprimir|partilhar|descarregar|transferir|guardar pdf|guardar imagem|marcar como enviado)/i;
+function avisoCss(){
+  if(document.getElementById('orxAvCss'))return;
+  var s=document.createElement('style');s.id='orxAvCss';
+  s.textContent='#orxAv{position:fixed;inset:0;z-index:2147483300;background:rgba(10,20,40,.5);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit}'
+  +'#orxAv .orxc{background:#fff;color:#12314f;border-radius:16px;max-width:480px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}'
+  +'#orxAv h3{margin:0 0 8px;font-size:18px}#orxAv p{margin:0 0 10px;font-size:15px;line-height:1.45}'
+  +'#orxAv .orxem{background:#eef4ff;border:1px solid #c9d8f5;border-radius:10px;padding:10px 12px;font-weight:700;font-size:16px;text-align:center;margin:10px 0 14px;word-break:break-all}'
+  +'#orxAv .orxb{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}'
+  +'#orxAv button{padding:10px 16px;border-radius:10px;border:0;background:#1c3f86;color:#fff;font-weight:700;cursor:pointer;font-size:15px}'
+  +'#orxAv button.orxg{background:#eef2f8;color:#12314f}';
+  document.head.appendChild(s);
+}
+function mostrarAviso(ok){
+  avisoCss();var old=document.getElementById('orxAv');if(old)old.remove();
+  var ov=document.createElement('div');ov.id='orxAv';
+  ov.innerHTML='<div class="orxc" role="alertdialog" aria-label="Lembrete de envio"><h3>📧 Lembrete importante</h3><p>Ofícios, convites, agradecimentos, declarações e protocolos devem ser enviados <b>sempre</b> a partir do email oficial da ARCA d’Ajuda:</p><div class="orxem">arcadajuda@gmail.com</div><p style="font-size:13px;color:#4a5b70;margin-bottom:14px">Não enviar de emails pessoais nem de outros acessos.</p><div class="orxb"><button class="orxg" id="orxAvN">Cancelar</button><button id="orxAvY">Percebi, continuar</button></div></div>';
+  document.body.appendChild(ov);
+  var fechar=function(){ov.remove();document.removeEventListener('keydown',kd,true)};
+  var kd=function(e){if(e.key==='Escape'){fechar()}};
+  document.addEventListener('keydown',kd,true);
+  document.getElementById('orxAvN').addEventListener('click',fechar);
+  document.getElementById('orxAvY').addEventListener('click',function(){fechar();try{ok()}catch(e){}});
+  ov.addEventListener('click',function(e){if(e.target===ov)fechar()});
+  setTimeout(function(){var y=document.getElementById('orxAvY');if(y)y.focus()},50);
+}
+function avisoWire(d,w){
+  if(d.__orxAvW)return;d.__orxAvW=1;
+  d.addEventListener('click',function(e){
+    try{
+      var b=e.target&&e.target.closest?e.target.closest('button,a,[role=button]'):null;
+      if(!b)return;
+      if(b.__orxAvOk){b.__orxAvOk=false;return}
+      var oc=b.getAttribute('onclick')||'';var tx=(b.innerText||b.title||'').trim();
+      var hit=false;
+      if(oc){hit=AV_RE.test(oc)&&!AV_NOT.test(oc)}
+      else{hit=AV_TXT.test(tx)}
+      if(!hit)return;
+      e.preventDefault();e.stopImmediatePropagation();
+      mostrarAviso(function(){b.__orxAvOk=true;b.click()});
+    }catch(err){}
+  },true);
+}
+function tickAviso(){
+  try{
+    var f=ifr();if(!f)return;var w=f.contentWindow,d=f.contentDocument;
+    if(typeof w.openModalOficio!=='function')return;
+    avisoWire(d,w);
+  }catch(e){}
+}
+setInterval(tickAviso,700);
 })();
 </script>
 </body>
