@@ -941,7 +941,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.193|22/12/2026 13:48'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.194|22/12/2026 13:53'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -3603,7 +3603,7 @@ function avisoCss(){
 function mostrarAviso(ok){
   avisoCss();var old=document.getElementById('orxAv');if(old)old.remove();
   var ov=document.createElement('div');ov.id='orxAv';
-  ov.innerHTML='<div class="orxc" role="alertdialog" aria-label="Lembrete de envio"><h3>📧 Lembrete importante</h3><p>Ofícios, convites, agradecimentos, declarações e protocolos devem ser enviados <b>sempre</b> a partir do email oficial da ARCA d’Ajuda:</p><div class="orxem">arcadajuda@gmail.com</div><p style="font-size:13px;color:#4a5b70;margin-bottom:14px">Não enviar de emails pessoais nem de outros acessos.</p><div class="orxb"><button class="orxg" id="orxAvN">Cancelar</button><button id="orxAvY">Percebi, continuar</button></div></div>';
+  ov.innerHTML='<div class="orxc" role="alertdialog" aria-label="Lembrete de envio"><h3>📧 Lembrete importante</h3><p>Ofícios, convites, agradecimentos, declarações e protocolos devem ser enviados <b>sempre</b> a partir do email oficial da ARCA d’Ajuda:</p><div class="orxem">arcadajuda@gmail.com</div><p style="font-size:13px;color:#4a5b70;margin-bottom:14px">Não enviar de emails pessoais nem de outros acessos.</p><p style="font-size:13px;color:#4a5b70;margin-bottom:14px">Se não tiver acesso a este email, peça à <b>Administrativa</b> para enviar.</p><div class="orxb"><button class="orxg" id="orxAvN">Cancelar</button><button id="orxAvY">Percebi, continuar</button></div></div>';
   document.body.appendChild(ov);
   var fechar=function(){ov.remove();document.removeEventListener('keydown',kd,true)};
   var kd=function(e){if(e.key==='Escape'){fechar()}};
