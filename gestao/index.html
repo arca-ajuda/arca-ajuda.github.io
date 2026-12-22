@@ -941,7 +941,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.190|22/12/2026 13:26'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.191|22/12/2026 13:32'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -3638,6 +3638,23 @@ function tickAviso(){
   }catch(e){}
 }
 setInterval(tickAviso,700);
+
+/* ---- 4) Nomes das aplicações nos Acessos iguais aos do menu (só visual) ---- */
+var NOMES_APPS={'Ofícios e Protocolos':'Documentos','ATL — ARCA Kids':'ATL','Gestão das Salas':'Salas','Fichas de Inscrição':'Inscrições','Cartazes e Flyers':'Cartazes'};
+function relabelApps(){
+  try{
+    var sp=document.querySelectorAll('.set-apps label.chk span');
+    for(var i=0;i<sp.length;i++){var t=(sp[i].textContent||'').trim();if(NOMES_APPS[t])sp[i].textContent=NOMES_APPS[t];}
+    var tds=document.querySelectorAll('.modal table td');
+    for(var j=0;j<tds.length;j++){
+      var td=tds[j];if(td.children.length)continue;
+      var x=td.textContent;if(!x||x.indexOf(',')<0)continue;
+      var y=x;for(var k in NOMES_APPS){if(y.indexOf(k)>=0)y=y.split(k).join(NOMES_APPS[k]);}
+      if(y!==x)td.textContent=y;
+    }
+  }catch(e){}
+}
+setInterval(relabelApps,600);
 })();
 </script>
 </body>
