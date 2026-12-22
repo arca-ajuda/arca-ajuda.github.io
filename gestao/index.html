@@ -941,7 +941,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.187|22/12/2026 12:38'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.188|22/12/2026 13:08'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -3521,6 +3521,69 @@ function tick(force){
 }
 setInterval(function(){try{tick()}catch(e){}},700);
 window.orxCriadorTick=tick;
+/* ===== Nome mostrado nos documentos (so o dono): botao nas Definicoes ===== */
+function meuEmail(){try{var j=JSON.parse(sessionStorage.getItem('arca_app_sess')||'null');return String((j&&j.user&&j.user.email)||'').toLowerCase()}catch(e){return ''}}
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function rest(path,method,body){var t=tok();if(!t)return Promise.reject(new Error('Sessão inválida. Entra de novo.'));
+  return fetch(SB+'/rest/v1/'+path,{method:method||'GET',headers:{apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(function(r){
+    if(r.ok)return r.status===204?null:r.json().catch(function(){return null});
+    return r.json().catch(function(){return {}}).then(function(j){var m=String((j&&j.message)||'Erro '+r.status);m=m.replace(/^[A-Z_]+:\s*/,'');throw new Error(m)})})}
+function nomesCss(){
+  if(document.getElementById('orxNomesCss'))return;
+  var s=document.createElement('style');s.id='orxNomesCss';
+  s.textContent='#orxNomesOv{position:fixed;inset:0;z-index:2147483200;background:rgba(10,20,40,.45);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit}'
+  +'#orxNomesOv .orxc{background:#fff;color:#12314f;border-radius:16px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:18px 18px 14px;box-shadow:0 20px 60px rgba(0,0,0,.35)}'
+  +'#orxNomesOv h3{margin:0 0 4px;font-size:18px}#orxNomesOv p{margin:0 0 12px;font-size:13px;color:#4a5b70;line-height:1.4}'
+  +'#orxNomesOv .orxr{border:1px solid #dbe3ee;border-radius:12px;padding:10px;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}'
+  +'#orxNomesOv .orxe{flex:1 1 100%;font-size:12px;color:#5b6b80;word-break:break-all}'
+  +'#orxNomesOv input{flex:1 1 180px;min-width:0;padding:9px 10px;border:1px solid #b9c6d8;border-radius:10px;font-size:15px}'
+  +'#orxNomesOv button{padding:9px 14px;border-radius:10px;border:0;background:#1c3f86;color:#fff;font-weight:700;cursor:pointer;font-size:14px}'
+  +'#orxNomesOv button.orxg{background:#eef2f8;color:#12314f}'
+  +'#orxNomesOv .orxm{flex:1 1 100%;font-size:12.5px;min-height:16px}'
+  +'#orxNomesOv .orxm.ok{color:#17783a}#orxNomesOv .orxm.er{color:#b3261e}'
+  +'#orxNomesBtn{margin:10px 0 4px;padding:9px 14px;border-radius:10px;border:1px solid #b9c6d8;background:#f4f7fc;color:#12314f;font-weight:700;cursor:pointer;font-size:14px}';
+  document.head.appendChild(s);
+}
+function abrirNomes(){
+  nomesCss();var old=document.getElementById('orxNomesOv');if(old)old.remove();
+  var ov=document.createElement('div');ov.id='orxNomesOv';
+  ov.innerHTML='<div class="orxc" role="dialog" aria-label="Nome mostrado nos documentos"><h3>🏷️ Nome mostrado nos documentos</h3><p>Escreve o nome que deve aparecer no @ dos documentos criados com cada acesso (por exemplo, o da administrativa atual). Só vale para os documentos novos: os que já existem mantêm o nome que tinham.</p><div id="orxNomesL">A carregar…</div><div style="text-align:right;margin-top:8px"><button class="orxg" id="orxNomesX">Fechar</button></div></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener('click',function(e){if(e.target===ov)ov.remove()});
+  document.getElementById('orxNomesX').addEventListener('click',function(){ov.remove()});
+  rest('perfis?select=id,nome,email,ativo&order=email.asc').then(function(rows){
+    var L=document.getElementById('orxNomesL');if(!L)return;
+    if(!rows||!rows.length){L.textContent='Sem acessos para mostrar.';return}
+    L.innerHTML=rows.map(function(r){return '<div class="orxr" data-id="'+esc(r.id)+'"><div class="orxe">'+esc(r.email)+(r.ativo===false?' · (desativado)':'')+'</div><input type="text" maxlength="60" value="'+esc(r.nome)+'" aria-label="Nome de '+esc(r.email)+'"><button type="button">Guardar</button><div class="orxm"></div></div>'}).join('');
+    L.querySelectorAll('.orxr').forEach(function(row){
+      var inp=row.querySelector('input'),btn=row.querySelector('button'),msg=row.querySelector('.orxm'),orig=inp.value;
+      btn.addEventListener('click',function(){
+        var v=inp.value.trim();if(v===orig){msg.className='orxm';msg.textContent='Sem alterações.';return}
+        btn.disabled=true;msg.className='orxm';msg.textContent='A guardar…';
+        rest('rpc/definir_nome_perfil','POST',{p_id:row.getAttribute('data-id'),p_nome:v}).then(function(){orig=v;msg.className='orxm ok';msg.textContent='Guardado ✓ — vale para os documentos novos.'}).catch(function(e){msg.className='orxm er';msg.textContent=e.message||'Não foi possível guardar.'}).then(function(){btn.disabled=false});
+      });
+    });
+  }).catch(function(e){var L=document.getElementById('orxNomesL');if(L)L.textContent=(e&&e.message)||'Não foi possível carregar.'});
+}
+function tickNomes(){
+  try{
+    if(meuEmail()!=='gestaoarcadajuda@gmail.com')return;
+    var modais=document.querySelectorAll('.modal');
+    for(var i=0;i<modais.length;i++){
+      var m=modais[i];if(m.offsetParent===null)continue;
+      if(!/Defini/.test(m.innerText.slice(0,80)))continue;
+      if(m.querySelector('#orxNomesBtn'))continue;
+      var tab=null,bs=m.querySelectorAll('button,a,[role=tab],div');
+      for(var k=0;k<bs.length;k++){if(bs[k].children.length<=2&&/^\s*.{0,3}\s*A minha conta\s*$/.test(bs[k].innerText||'')){tab=bs[k];break}}
+      if(!tab||!tab.parentElement)continue;
+      var b=document.createElement('button');b.id='orxNomesBtn';b.type='button';b.textContent='🏷️ Nome mostrado nos documentos';
+      b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();abrirNomes()});
+      tab.parentElement.insertAdjacentElement('afterend',b);
+      nomesCss();
+    }
+  }catch(e){}
+}
+setInterval(tickNomes,800);
 })();
 </script>
 </body>
