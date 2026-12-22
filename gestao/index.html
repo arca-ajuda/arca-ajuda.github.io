@@ -941,7 +941,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.191|22/12/2026 13:32'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.192|22/12/2026 13:45'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -3587,7 +3587,7 @@ setInterval(tickNomes,800);
 /* ===== Aviso: documentos oficiais enviados sempre pelo email oficial da ARCA ===== */
 var AV_RE=/imprim|pdf|partilh|share|descarreg|transfer|download|marcarEnviado/i;
 var AV_NOT=/drive|sincron|eliminar|anula|cancel|closeModal|preview|duplicar|exportarCSV|guardarConfig/i;
-var AV_TXT=/^\W*(imprimir|partilhar|descarregar|transferir|guardar pdf|guardar imagem|marcar como enviado)/i;
+var AV_TXT=/^\W*(abrir para imprimir|imprimir|partilhar|descarregar|transferir|guardar pdf|guardar imagem|marcar como enviado)/i;
 function avisoCss(){
   if(document.getElementById('orxAvCss'))return;
   var s=document.createElement('style');s.id='orxAvCss';
@@ -3623,7 +3623,7 @@ function avisoWire(d,w){
       var oc=b.getAttribute('onclick')||'';var tx=(b.innerText||b.title||'').trim();
       var hit=false;
       if(oc){hit=AV_RE.test(oc)&&!AV_NOT.test(oc)}
-      else{hit=AV_TXT.test(tx)}
+      else{hit=AV_TXT.test(tx)||AV_TXT.test((b.title||'').trim())||AV_TXT.test((b.getAttribute('aria-label')||'').trim())}
       if(!hit)return;
       e.preventDefault();e.stopImmediatePropagation();
       mostrarAviso(function(){b.__orxAvOk=true;b.click()});
