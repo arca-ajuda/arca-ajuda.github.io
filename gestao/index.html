@@ -941,7 +941,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.9.195|23/12/2026 01:12'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.9.196|23/12/2026 01:15'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 
 (function(){
   var cur=VER[0], shown=false;
@@ -3476,7 +3476,7 @@ function showTip(d,el){
   var b=d.getElementById('orxCrTip');
   if(!b){b=d.createElement('div');b.id='orxCrTip';d.body.appendChild(b)}
   b.textContent=tip(el.getAttribute('data-orx-t'),el.getAttribute('data-orx-id'));
-  b.style.display='block';
+  b.style.display='block';d.__orxShow=Date.now();
   var r=el.getBoundingClientRect(),w=d.defaultView.innerWidth;
   var x=Math.min(Math.max(8,r.left),Math.max(8,w-b.offsetWidth-8));
   var y=r.bottom+6;if(y+b.offsetHeight>d.defaultView.innerHeight-6)y=Math.max(6,r.top-b.offsetHeight-6);
@@ -3489,8 +3489,8 @@ function wire(d){
   d.addEventListener('mouseout',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('orxCr'))hideTip(d)},true);
   d.addEventListener('focusin',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('orxCr'))showTip(d,t)},true);
   d.addEventListener('focusout',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('orxCr'))hideTip(d)},true);
-  d.addEventListener('click',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('orxCr')){e.stopPropagation();e.preventDefault();showTip(d,t);try{t.focus()}catch(_){}}else{hideTip(d)}},true);
-  d.addEventListener('scroll',function(){hideTip(d)},true);
+  d.addEventListener('click',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('orxCr')){e.stopPropagation();e.preventDefault();showTip(d,t);try{t.focus({preventScroll:true})}catch(_){}}else{hideTip(d)}},true);
+  d.addEventListener('scroll',function(){if(Date.now()-(d.__orxShow||0)<600)return;hideTip(d)},true);
 }
 function chip(d,t,id,cell){
   if(!cell||cell.querySelector('.orxCr'))return;
