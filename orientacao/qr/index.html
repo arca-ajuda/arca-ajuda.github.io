@@ -628,6 +628,24 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 #splash.s3 .s3tag{padding:.28rem .65rem!important}
 @media (min-width:601px){#splash.s3 .ads,#splash.s3>.ads,#splash.s3 .apoios,#splash.s3>.apoios{max-width:30rem!important;margin-left:auto!important;margin-right:auto!important;border-radius:14px 14px 0 0}#splash.s3 .autor{max-width:30rem!important;margin:0 auto!important;border-radius:0 0 14px 14px!important}}
 @media (min-width:601px) and (max-height:900px){#splash.s3 .s3cover{height:6.5rem}#splash.s3 .s3steps li{padding:.3rem 0}#splash.s3 .s3steps:before{top:1.8rem;bottom:1.9rem}#splash.s3 .s3go{padding:.8rem!important;margin-bottom:1rem!important}#splash.s3 #splashGo{gap:.7rem!important}}
+/* 2.07: sem scroll no ecrã de entrada (ajuste automático) */
+#splash.s3{overflow:hidden!important}
+@media (max-height:700px){#splash.s3 .s3q{display:none}#splash.s3 .s3steps span{display:none}#splash.s3 .s3steps li{padding:.3rem 0}#splash.s3 .s3steps:before{top:1.6rem;bottom:1.7rem}#splash.s3 .s3cover{height:5.2rem}#splash.s3 .s3in{padding-top:.7rem}#splash.s3 .s3go{padding:.7rem!important;margin-bottom:.9rem!important}#splash.s3 .apoios small{display:none!important}}
+@media (max-height:520px){#splash.s3 .s3tag{display:none}#splash.s3 .s3cover{height:3.6rem}#splash.s3 .s3seal{width:2.8rem;height:2.8rem}#splash.s3 .s3a{font-size:1.1rem}#splash.s3 .s3b{font-size:.6rem}#splash.s3 #splashGo{gap:.5rem!important}}
+@media (max-height:520px){#splash.s3 .s3cover{display:none}#splash.s3 .s3in{padding-top:.9rem}#splash.s3 .ads,#splash.s3>.ads,#splash.s3 .apoios,#splash.s3>.apoios,#splash.s3 .autor{max-width:24rem!important;margin-left:auto!important;margin-right:auto!important}#splash.s3 .ad img{max-height:4.5rem!important;object-fit:cover!important}}
+/* capa mais fina: colinas inteiras (corredor e baliza visíveis) */
+#splash.s3 .s3cover{height:auto!important;aspect-ratio:900/150;min-height:0}
+#splash.s3 .s3cover img{width:100%!important;max-width:100%!important;transform:translateX(-50%) scale(1.0)}
+#splash.s3 .s3cover:before{background-position:60% 30%;background-size:115% auto;opacity:.7}
+#splash.s3 .s3cover:after{top:6%;width:2.4rem;height:2.4rem}
+@media (max-height:700px){#splash.s3 .s3cover{height:auto!important}}
+/* ilha da Madeira visível na capa */
+#splash.s3 .s3cover{aspect-ratio:900/175}
+#splash.s3 .s3cover:before{background:url(fundo.jpg?v=1) 62% 6%/105% auto no-repeat;opacity:1;filter:saturate(1.15) contrast(1.05)}
+#splash.s3 .s3cover:after{right:6%;top:4%;width:2rem;height:2rem;opacity:.8}
+#splash.s3 .s3cover{aspect-ratio:900/215}
+#splash.s3 .s3cover:before{background:url(fundo.jpg?v=1) 55% 12%/135% auto no-repeat;opacity:1}
+#splash.s3 .s3cover:after{display:none}
 @media print{#splash.s3{display:none!important}}
 </style>
 </head>
@@ -747,7 +765,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>2.06</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>2.07</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15751,7 +15769,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='2.06';
+ let shown=false;const APP_V='2.07';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
@@ -15835,9 +15853,12 @@ function fitAd(box,fits,cap){const im=box&&!box.hidden&&box.querySelector('img')
  if(ok)return;
  for(let i=0;i<8&&hi-lo>1;i++){const m=Math.floor((lo+hi)/2);set(m);let f=false;try{f=fits()}catch(e){}if(f)lo=m;else hi=m}
  set(lo)}
+/* entrada sem scroll: reduz proporcionalmente se não couber */
+function fitSplash(){const sp=document.getElementById('splash'),g=document.getElementById('splashGo');if(!sp||!g||sp.hidden)return;g.style.zoom='';const o=[...sp.children].filter(e=>e!==g&&!e.hidden).reduce((a,e)=>a+e.offsetHeight,0),cs=getComputedStyle(sp),av=sp.clientHeight-o-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),h=g.offsetHeight;if(h>av&&av>80)g.style.zoom=Math.max(.45,av/h-.01).toFixed(3)}
+window.addEventListener('resize',fitSplash);window.addEventListener('orientationchange',()=>setTimeout(fitSplash,250));window.addEventListener('load',()=>{fitSplash();setTimeout(fitSplash,700);setTimeout(fitSplash,2500)});
 function fitAds(){
  const h=$('#v-home'),sp=$('#splash');
- barUpdate();
+ barUpdate();setTimeout(fitSplash,0);
  if(sp&&!sp.hidden){const fits=()=>{const g=$('#splashGo').getBoundingClientRect();return sp.scrollHeight<=sp.clientHeight&&g.top>=0},lg=$('#splashGo>img'),box=$('#adsSplash'),im=box&&!box.hidden&&box.querySelector('img');
   if(lg)lg.style.maxHeight='';
   /* o logo nunca mexe (ecrã todo); o banner ocupa a largura toda e só encolhe, sem distorcer, se não couber sem scroll */
