@@ -646,6 +646,39 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 #splash.s3 .s3cover{aspect-ratio:900/215}
 #splash.s3 .s3cover:before{background:url(fundo.jpg?v=1) 55% 12%/135% auto no-repeat;opacity:1}
 #splash.s3 .s3cover:after{display:none}
+/* ===== entrada 2.10 (s4): foto do Funchal, passos em cartões ===== */
+#splash.s4{background:radial-gradient(60% 18% at 12% 6%,rgba(255,255,255,.9),transparent 70%),radial-gradient(50% 14% at 92% 22%,rgba(255,255,255,.8),transparent 70%),linear-gradient(180deg,#bfe0fa 0%,#dcedfb 30%,#eaf4fb 58%,#e6f3e2 100%)!important}
+#splash.s4:before{content:"";position:absolute;right:4%;top:max(.9rem,env(safe-area-inset-top));width:6.5rem;height:2.4rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 48'%3E%3Cpath d='M2 44 C20 40 30 30 42 26 S62 22 70 14 S88 4 98 10 S112 22 128 20' fill='none' stroke='%231b5aa6' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/contain;opacity:.75;pointer-events:none}
+#splash.s4 #splashGo{gap:.7rem!important;padding:0 0 .6rem!important;max-width:34rem!important;margin:auto!important}
+#splash.s4 .s3brand{padding:0 1.1rem;box-sizing:border-box;max-width:none}
+#splash.s4 .s3bt{border-left:2px solid #1b5aa6;padding-left:.8rem}
+#splash.s4 .s4head{text-align:center;padding:0 1.1rem}
+#splash.s4 .s3tag{background:#4fa82a;color:#fff;font-size:.7rem;letter-spacing:.1em;padding:.42rem 1rem!important;margin:0 0 .6rem}
+#splash.s4 h1{font-size:clamp(1.3rem,6vw,1.75rem);line-height:1.18;color:#04355c}
+#splash.s4 h1:after{content:"";display:block;width:55%;height:4px;margin:.5rem auto 0;border-radius:4px;background:linear-gradient(90deg,transparent,#4fa82a 30%,#7ac143 70%,transparent)}
+#splash.s4 .s4scene{width:100%;aspect-ratio:852/250;position:relative;margin:-.2rem 0 -.8rem;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 78%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 16%,#000 78%,transparent 100%)}
+#splash.s4 .s4scene img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover;display:block;max-width:none!important;border-radius:0!important;padding:0!important;background:none!important}
+#splash.s4 .s4steps{list-style:none;margin:0;padding:0 1.1rem;display:flex;flex-direction:column;gap:.55rem;position:relative}
+#splash.s4 .s4c{display:flex;align-items:center;gap:.9rem;background:#fff;border-radius:18px;padding:.7rem .9rem;box-shadow:0 6px 16px rgba(4,53,92,.13),0 1px 3px rgba(4,53,92,.08)}
+#splash.s4 .s4n{flex:none;width:2.8rem;height:2.8rem;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.18)}
+#splash.s4 .s4n svg{width:1.45rem;height:1.45rem;stroke:#fff!important}
+#splash.s4 .g .s4n{background:linear-gradient(145deg,#8ad24d,#3d9a1e)}
+#splash.s4 .b .s4n{background:linear-gradient(145deg,#38a0ff,#0d5bd1)}
+#splash.s4 .p .s4n{background:linear-gradient(145deg,#c06cf5,#7b2fd0)}
+#splash.s4 .s4t{flex:1;min-width:0}
+#splash.s4 .s4t b{display:block;color:#04355c;font-size:1.05rem;line-height:1.2}
+#splash.s4 .s4t span{display:block;color:#56657d;font-size:.84rem;line-height:1.3;margin-top:.1rem;background:none;padding:0}
+#splash.s4 .s4ch{font-style:normal;color:#1b5aa6;font-size:1.9rem;line-height:1;font-weight:300}
+#splash.s4 .s3go{width:calc(100% - 2.2rem)!important;margin:.3rem 1.1rem 0!important;border-radius:999px;border:2px solid rgba(255,255,255,.7);background:linear-gradient(180deg,#1a74d8,#0b4c9c)!important;box-shadow:0 10px 22px rgba(11,76,156,.4),0 0 0 4px rgba(27,111,208,.15);padding:.95rem!important}
+#splash.s4 .s4run{width:1.7rem;height:1.7rem}
+#splash.s4 .s3q{margin:.1rem 0 0;padding:0 1.1rem;font-size:.9rem}
+#splash.s4 .s3q:before{content:none}
+@media (min-width:601px){#splash.s4 #splashGo{max-width:30rem!important}}
+@media (max-height:700px){#splash.s4 .s4scene{aspect-ratio:852/150;margin-bottom:-.5rem}#splash.s4 .s4c{padding:.45rem .8rem}#splash.s4 .s4t span{display:none}#splash.s4 .s4n{width:2.3rem;height:2.3rem}#splash.s4 .s3q{display:none}}
+@media (max-height:520px){#splash.s4 .s4scene{display:none}#splash.s4 .s3tag{display:none}#splash.s4:before{display:none}}
+#splash.s4 .ads,#splash.s4>.ads{width:calc(100% - 2.2rem)!important;max-width:30rem!important;margin:.2rem auto 0!important;border-radius:16px;overflow:hidden;box-shadow:0 6px 16px rgba(4,53,92,.18)}
+#splash.s4 .ad{border-radius:16px}
+@media (max-width:360px){#splash.s4:before{display:none}}
 @media print{#splash.s3{display:none!important}}
 </style>
 </head>
@@ -765,7 +798,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>2.09</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>2.10</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -875,7 +908,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 <table id="printWrap"><thead><tr><td><div style="height:3cm"></div></td></tr></thead><tfoot><tr><td><div style="height:1.9cm"></div></td></tr></tfoot><tbody><tr><td><div id="printArea"></div></td></tr></tbody></table>
 <div id="printHF"><div class="prh"><img class="a" src="logo-arca.png?v=2" alt="ARCA d'Ajuda"><img class="p" src="logo-home.png?v=22" alt="Projeto ARCA"><div class="t"><b>Associação Recreativa e Cultural da Ajuda</b><br>Projeto ARCA · Orientação por QR</div></div><div class="prf"><span>arcadajuda.pt · Instagram: instagram.com/arcadajuda · Facebook: facebook.com/ArcaDajuda</span><span class="au">© 2026 Paulo Gonçalves</span></div></div>
 
-<div id="splash" class="s3" hidden><div id="splashGo" role="button" tabindex="0" aria-label="Entrar na app"><div class="s3brand"><div class="s3seal"><img src="logo-arca.png" alt=""></div><div class="s3bt"><div class="s3a">PROJETO <b>ARCA</b></div><div class="s3b">ORIENTAÇÃO POR QR</div></div></div><div class="s3card"><div class="s3cover"><img src="colinas.png?v=1" alt=""></div><div class="s3in"><span class="s3tag">Uma iniciativa da ARCA d’Ajuda</span><h1>Descobre o Funchal, supera desafios e vive novas aventuras!</h1></div><ul class="s3steps"><li><div class="s3n"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2e8b1c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></div><div><b>Escolhe um percurso</b><span>Fixo, à tua medida ou numa prova.</span></div></li><li><div class="s3n"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2e8b1c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="3" height="3"/><rect x="13" y="13" width="3" height="3"/><path d="M13 8h3M8 13h3"/></svg></div><div><b>Lê os pontos QR</b><span>Caminha ou corre e lê o QR no local.</span></div></li><li><div class="s3n"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2e8b1c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/></svg></div><div><b>Sobe no ranking</b><span>Resultado automático para todos.</span></div></li></ul><span class="s3go">Entrar <i>→</i></span></div><p class="s3q">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><div id="adsSplash" class="ads" hidden></div><div class="apoios" id="apoiosSplash" hidden></div><p class="autor">v1.0 · © 2026 Paulo Gonçalves · ARCA d'Ajuda</p></div>
+<div id="splash" class="s3 s4" hidden><div id="splashGo" role="button" tabindex="0" aria-label="Entrar na app"><div class="s3brand"><div class="s3seal"><img src="logo-arca.png" alt=""></div><div class="s3bt"><div class="s3a">PROJETO <b>ARCA</b></div><div class="s3b">ORIENTAÇÃO POR QR</div></div></div><div class="s4head"><span class="s3tag">Uma iniciativa da ARCA d’Ajuda</span><h1>Descobre o Funchal, supera desafios e vive novas aventuras!</h1></div><div class="s4scene"><img src="scene.jpg?v=1" alt=""></div><ul class="s4steps"><li class="s4c g"><div class="s4n"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2e8b1c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.6"/></svg></div><div class="s4t"><b>Escolhe um percurso</b><span>Fixo, à tua medida ou numa prova.</span></div><i class="s4ch">›</i></li><li class="s4c b"><div class="s4n"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2e8b1c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="3" height="3"/><rect x="13" y="13" width="3" height="3"/><path d="M13 8h3M8 13h3"/></svg></div><div class="s4t"><b>Lê os pontos QR</b><span>Caminha ou corre e lê o QR no local.</span></div><i class="s4ch">›</i></li><li class="s4c p"><div class="s4n"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#2e8b1c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/></svg></div><div class="s4t"><b>Sobe no ranking</b><span>Resultado automático para todos.</span></div><i class="s4ch">›</i></li></ul><span class="s3go"><svg class="s4run" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.5" cy="4.5" r="2" fill="#fff"/><path d="M5 12.5l3.5-3 3.5 1 3 3.5 3.5 1M12 10.5l-2 4.5-4 4M13.5 14l1.5 3 3.5 3"/></svg>Entrar <i>→</i></span><p class="s3q">Cada percurso é uma aventura. Cada QR é uma nova descoberta.</p></div><div id="adsSplash" class="ads" hidden></div><div class="apoios" id="apoiosSplash" hidden></div><p class="autor">v1.0 · © 2026 Paulo Gonçalves · ARCA d'Ajuda</p></div>
 
 <script>/* qrcode-generator 1.4.4 MIT */
 //---------------------------------------------------------------------
@@ -15772,7 +15805,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='2.09';
+ let shown=false;const APP_V='2.10';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
