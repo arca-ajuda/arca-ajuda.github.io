@@ -692,6 +692,18 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 #splash.s4 .autor{background:transparent!important;margin:.2rem auto 0!important;max-width:none!important;border-radius:0!important;padding:.15rem 1rem max(.5rem,env(safe-area-inset-bottom))!important;font-size:.64rem;opacity:.7}
 @media (max-height:700px){#splash.s4 .s3go{margin-top:.35rem!important;padding:.7rem!important}#splash.s4 .apoios small{display:none!important}}
 @media (max-width:400px){#splash.s4:before{width:4.6rem;height:1.7rem;right:2%;top:max(.35rem,env(safe-area-inset-top))}}
+/* ===== 2.12: botões em quadrados/retângulos ===== */
+#splash.s4 .s4steps{flex-direction:row;gap:.55rem;align-items:stretch;width:100%;box-sizing:border-box}
+#splash.s4 .s4c{flex:1 1 0;min-width:0;flex-direction:column;justify-content:flex-start;text-align:center;gap:.45rem;padding:.8rem .45rem .75rem;border-radius:14px;min-height:7.8rem;overflow:hidden;box-sizing:border-box}
+#splash.s4 .s4ch{display:none}
+#splash.s4 .s4n{width:2.9rem;height:2.9rem;border-radius:14px}
+#splash.s4 .s4n svg{width:1.55rem;height:1.55rem}
+#splash.s4 .s4t{flex:none;width:100%}
+#splash.s4 .s4t b{font-size:.92rem;line-height:1.15}
+#splash.s4 .s4t span{font-size:.7rem;line-height:1.25;margin-top:.2rem}
+#splash.s4 .s3go{border-radius:12px;border:0}
+@media (max-width:350px){#splash.s4 .s4t b{font-size:.82rem}#splash.s4 .s4t span{font-size:.64rem}}
+@media (max-height:700px){#splash.s4 .s4c{min-height:0;padding:.5rem .4rem;gap:.3rem}#splash.s4 .s4n{width:2.3rem;height:2.3rem}#splash.s4 .s4t span{display:none}}
 @media print{#splash.s3{display:none!important}}
 </style>
 </head>
@@ -811,7 +823,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>2.11</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>2.12</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15818,7 +15830,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='2.11';
+ let shown=false;const APP_V='2.12';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
