@@ -679,6 +679,19 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 #splash.s4 .ads,#splash.s4>.ads{width:calc(100% - 2.2rem)!important;max-width:30rem!important;margin:.2rem auto 0!important;border-radius:16px;overflow:hidden;box-shadow:0 6px 16px rgba(4,53,92,.18)}
 #splash.s4 .ad{border-radius:16px}
 @media (max-width:360px){#splash.s4:before{display:none}}
+/* ===== 2.11: parte de baixo da entrada (cartões, Entrar, frase, banner, apoios) ===== */
+#splash.s4 .s4steps{gap:.5rem}
+#splash.s4 .s4c{border-radius:16px;padding:.62rem .85rem;border:1px solid rgba(27,90,166,.08)}
+#splash.s4 .s4ch{width:1.7rem;height:1.7rem;border-radius:50%;background:#eaf2fc;display:grid;place-items:center;font-size:1.25rem;padding-bottom:.12rem;box-sizing:border-box;flex:none}
+#splash.s4 .s3go{margin-top:.55rem!important;padding:.85rem!important;font-size:1.15rem;box-shadow:0 8px 18px rgba(11,76,156,.35),0 0 0 3px rgba(27,111,208,.12);border:0;background:linear-gradient(180deg,#2a86e6 0%,#0f5db5 55%,#0b4c9c 100%)!important}
+#splash.s4 .s3q{margin:.7rem 0 .2rem;font-size:.84rem;font-weight:600;color:#1b4a7a}
+#splash.s4 .s3q:before{content:"";display:block;width:2rem;height:3px;border-radius:3px;background:#7ac143;margin:0 auto .5rem}
+#splash.s4 .ads,#splash.s4>.ads{margin:.5rem auto 0!important}
+#splash.s4 .apoios,#splash.s4>.apoios{width:calc(100% - 2.2rem)!important;max-width:30rem!important;margin:.55rem auto 0!important;padding:.5rem .55rem .45rem!important;background:#fff!important;border-radius:14px!important;box-shadow:0 4px 12px rgba(4,53,92,.1)}
+#splash.s4 .apoios small{margin-bottom:.3rem;font-size:.62rem;letter-spacing:.16em;color:#56657d}
+#splash.s4 .autor{background:transparent!important;margin:.2rem auto 0!important;max-width:none!important;border-radius:0!important;padding:.15rem 1rem max(.5rem,env(safe-area-inset-bottom))!important;font-size:.64rem;opacity:.7}
+@media (max-height:700px){#splash.s4 .s3go{margin-top:.35rem!important;padding:.7rem!important}#splash.s4 .apoios small{display:none!important}}
+@media (max-width:400px){#splash.s4:before{width:4.6rem;height:1.7rem;right:2%;top:max(.35rem,env(safe-area-inset-top))}}
 @media print{#splash.s3{display:none!important}}
 </style>
 </head>
@@ -798,7 +811,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>2.10</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>2.11</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15805,7 +15818,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='2.10';
+ let shown=false;const APP_V='2.11';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
