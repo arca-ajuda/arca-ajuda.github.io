@@ -765,7 +765,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>2.08</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>2.09</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -15015,8 +15015,9 @@ async function liveSync(quiet){
   await flushQueue();
   const ls=await sb('/rest/v1/lista_estado?select=ver&id=eq.1'),ver=ls[0]?ls[0].ver:0,run=S.session&&S.session.status==='run';
   let n=0;
-  if(!run&&(ver!==S.devVer||!S.points.length)){
-   const rows=await sb('/rest/v1/pontos?select=*&order=id'+(S.points.length?'&lista_ver=gt.'+S.devVer:''));
+  const sem=S.points.some(p=>typeof p.pub!=='boolean');/* pontos guardados antes da 2.08 não têm «público»: volta a pedir a lista toda */
+  if(!run&&(ver!==S.devVer||!S.points.length||sem)){
+   const rows=await sb('/rest/v1/pontos?select=*&order=id'+(S.points.length&&!sem?'&lista_ver=gt.'+S.devVer:''));
    rows.forEach(r=>{const p=dbToPoint(r,[]),i=S.points.findIndex(x=>x.id===p.id);if(i<0)S.points.push(p);else S.points[i]=p;n++});
    S.points.sort((a,b)=>a.id.localeCompare(b.id));S.devVer=ver;S.master.ver=ver;
   }
@@ -15771,7 +15772,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='2.08';
+ let shown=false;const APP_V='2.09';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
