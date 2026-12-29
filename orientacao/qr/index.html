@@ -765,7 +765,7 @@ html[data-tema=dark] .apoios .apr{background:#fff;border-radius:8px;padding:.35r
 
   <section class="view" id="v-admin">
     <h2>Administração</h2>
-    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>2.07</b> · 18/12/2026</p>
+    <p id="admVer" class="mut" style="margin:.2rem 0 .6rem;font-size:.85rem">Versão atual: <b>2.08</b> · 18/12/2026</p>
     <div id="adminBox"></div>
   </section>
 </main>
@@ -14001,7 +14001,7 @@ function renderPoints(){
  const pa=$('#btnPrintAll');if(pa)pa.parentNode.style.display=adminUser?'':'none';const pn=$('#ptsNote');if(pn)pn.textContent=adminUser?'Cada QR contém um endereço com o ID do ponto. O NFC grava o mesmo endereço. Usa «Simular leitura» se ainda não imprimiste nada.':'Lista dos pontos do percurso. Os QR para imprimir só estão disponíveis para a organização.';
  const stale=S.devVer!==S.master.ver,run=S.session&&S.session.status==='run';
  $('#listStatus').innerHTML=stale?`<div class="banner warn">A lista de pontos neste telemóvel é a versão ${S.devVer}, mas já há a versão ${S.master.ver}. ${run?'Atualiza quando acabares o percurso.':'Atualiza quando estiveres online.'}</div>`:'';const lse=$('#listStatusEnd');if(lse)lse.innerHTML=stale?'':`<p class="mut"><small>Lista de pontos atualizada · versão ${S.devVer}</small></p>`;
- const adL=adsInList();$('#pointsList').innerHTML=S.points.map((p,i)=>(i===3&&adL[0]?`<li class="adli">${adHtml(adL[0])}</li>`:'')+(i===9&&adL[1]?`<li class="adli">${adHtml(adL[1])}</li>`:'')+`<li><div class="phead"><span class="pname"><b>${esc(p.name)}</b> ${poiTag(p)}</span><button class="btn sm sec repTop" data-rep="${p.id}">⚠️ Reportar</button></div><span class="pinfo"><small class="mut">${p.id} · ${p.local?esc(p.local)+" · ":""}${esc(p.freguesia)}, ${esc(p.concelho)} · ${p.alt} m</small> <span class="badge ${p.state}">${ST_LBL[p.state]}</span></span><span class="pact">${adminUser?`<button class="btn sm sec" data-qr="${p.id}">QR</button>`:''}${(!LIVE||adminUser)?`<button class="btn sm" data-sim="${p.id}">Simular leitura</button>`:''}</span></li>`).join('');adSeen($('#pointsList'));
+ const adL=adsInList();const vpts=adminUser?S.points:S.points.filter(p=>p.pub);$('#pointsList').innerHTML=(vpts.length?'':'<li class="mut" style="padding:1rem"><small>Lista reduzida: só os pontos principais são mostrados aqui. Para começar, lê o QR de qualquer ponto no local.</small></li>')+vpts.map((p,i)=>(i===3&&adL[0]?`<li class="adli">${adHtml(adL[0])}</li>`:'')+(i===9&&adL[1]?`<li class="adli">${adHtml(adL[1])}</li>`:'')+`<li><div class="phead"><span class="pname"><b>${esc(p.name)}</b> ${poiTag(p)}</span><button class="btn sm sec repTop" data-rep="${p.id}">⚠️ Reportar</button></div><span class="pinfo"><small class="mut">${p.id} · ${p.local?esc(p.local)+" · ":""}${esc(p.freguesia)}, ${esc(p.concelho)} · ${p.alt} m</small> <span class="badge ${p.state}">${ST_LBL[p.state]}</span></span><span class="pact">${adminUser?`<button class="btn sm sec" data-qr="${p.id}">QR</button>`:''}${(!LIVE||adminUser)?`<button class="btn sm" data-sim="${p.id}">Simular leitura</button>`:''}</span></li>`).join('');adSeen($('#pointsList'));
  $$('[data-qr]').forEach(b=>b.onclick=()=>openQr(b.dataset.qr));
  $$('[data-sim]').forEach(b=>b.onclick=()=>handleScan(b.dataset.sim));
  $$('[data-rep]').forEach(b=>b.onclick=()=>openReport(b.dataset.rep));
@@ -14172,7 +14172,7 @@ function validatePoint(d,id){
  return {er,wa};
 }
 function newPoint(d,now,by,txt){
- const p={id:nextPointId(),name:d.name,local:d.local||'',concelho:d.concelho,freguesia:d.freguesia,lat:d.lat,lng:d.lng,alt:d.alt,nfc:d.nfc,state:d.state||'ativo',ver:1,photos:d.photos&&d.photos.length?d.photos:['📍'],color:'#e5e7eb',
+ const p={id:nextPointId(),name:d.name,local:d.local||'',concelho:d.concelho,freguesia:d.freguesia,lat:d.lat,lng:d.lng,alt:d.alt,nfc:d.nfc,state:d.state||'ativo',pub:!!d.pub,ver:1,photos:d.photos&&d.photos.length?d.photos:['📍'],color:'#e5e7eb',
   content:{pt:{title:d.name,text:d.textPt||'Texto por preencher.'},en:{title:d.nameEn||d.name,text:d.textEn||'Text to be filled in.',local:d.localEn||'',auto:!!d.autoEn},caps:capsFor(d)},updatedAt:now,hist:[{t:now,by,txt}]};
  S.master.points.push(p);return p;
 }
@@ -14378,6 +14378,7 @@ function pointFormHtml(p){
  <div class="row2"><div><label for="edLat">Latitude</label><input type="text" id="edLat" inputmode="decimal" value="${v.lat}" placeholder="${n?'a obter…':''}"></div><div><label for="edLng">Longitude</label><input type="text" id="edLng" inputmode="decimal" value="${v.lng}" placeholder="${n?'a obter…':''}"></div><div><label for="edAlt">Altitude (m)</label><input type="text" id="edAlt" inputmode="decimal" value="${v.alt}"></div></div>
  <p class="mut"><small>A latitude, a longitude e a altitude definem a distância, o desnível e o nível de dificuldade dos percursos. No próprio local, a app preenche-as sozinha com o GPS do telemóvel; só as escreves à mão se alguém te passar os dados e não estiveres lá.</small></p>
  <label for="edNfc">Código do cartão ou selo NFC (opcional)</label><input type="text" id="edNfc" maxlength="40" value="${esc(v.nfc)}" placeholder="ex.: 04A3B2C1D2E380" autocapitalize="characters" autocomplete="off">
+ <label class="chk" style="display:flex;gap:.5rem;align-items:center;margin:.6rem 0"><input type="checkbox" id="edPub" ${v.pub?'checked':''} style="width:auto;margin:0"> <span><b>Visível ao público</b> na lista Pontos da app aberta (ponto crucial). Desligado: só aparece no Admin; o QR funciona sempre.</span></label>
  ${n?'':`<label for="edState">Estado</label><select id="edState">${['ativo','manutencao','arquivado'].map(s=>`<option value="${s}" ${v.state===s?'selected':''}>${ST_LBL[s]}</option>`).join('')}</select>`}
  <label for="edPt">Texto (PT)</label><textarea id="edPt">${esc(v.content.pt.text)}</textarea>
  <p class="mut"><small>🌐 <b>Inglês automático:</b> escreve só em português. Ao guardar, a app traduz o título, o local e o texto para inglês. Os campos abaixo são opcionais: preenche-os só se quiseres corrigir a tradução.</small></p>
@@ -14457,7 +14458,7 @@ function readPointForm(){
  const r6=x=>Math.round(x*1e6)/1e6;
  return {name:$('#edName').value.trim().replace(/\s+/g,' '),local:$('#edLocal').value.trim().replace(/\s+/g,' '),caps:fCap.map(c=>({pt:(c.pt||'').trim(),en:(c.en||'').trim()})),concelho:canon($('#edConc').value,concList()),freguesia:canon($('#edFreg').value,distinct('freguesia')),
   photos:fPh.slice(),lat:r6(num($('#edLat').value)),lng:r6(num($('#edLng').value)),alt:num($('#edAlt').value||0),nfc:normNfc($('#edNfc').value),
-  state:$('#edState')?$('#edState').value:'ativo',textPt:$('#edPt').value.trim(),nameEn:$('#edEnT').value.trim(),localEn:$('#edLocalEn')?$('#edLocalEn').value.trim().replace(/\s+/g,' '):'',textEn:$('#edEn').value.trim()};
+  state:$('#edState')?$('#edState').value:'ativo',pub:!!($('#edPub')&&$('#edPub').checked),textPt:$('#edPt').value.trim(),nameEn:$('#edEnT').value.trim(),localEn:$('#edLocalEn')?$('#edLocalEn').value.trim().replace(/\s+/g,' '):'',textEn:$('#edEn').value.trim()};
 }
 const EN_PH='Text to be filled in.';
 const trEn=async t=>{
@@ -14499,6 +14500,7 @@ async function savePointForm(){
  if(adding){const p=newPoint(d,now,by,'Criado');const okp=await masterChanged(`Ponto ${p.id} criado.`);if(okp===false)return;openQr(p.id,'✅ Ponto criado. O QR foi gerado com os dados que escreveste. Partilha, envia ou imprime.');return}
  const p=MP(id),ch=[];
  Object.keys(FIELD_LBL).forEach(k=>{if(p[k]!==d[k]){ch.push(`${FIELD_LBL[k]}: ${p[k]===''?'—':p[k]} → ${d[k]===''?'—':d[k]}`);p[k]=d[k]}});
+ if(!!p.pub!==!!d.pub){ch.push('Visível ao público: '+(p.pub?'sim':'não')+' → '+(d.pub?'sim':'não'));p.pub=!!d.pub}
  if(p.state==='ativo')p.motivo='';
  const tp=d.textPt||'Texto por preencher.',te=d.textEn||'Text to be filled in.',tn=d.nameEn||d.name;
  if(p.content.pt.text!==tp){p.content.pt.text=tp;ch.push('texto PT')}
@@ -14999,10 +15001,10 @@ function liveLogout(){
 /* conversões */
 const HK={nome:'nome',concelho:'concelho',freguesia:'freguesia',lat:'latitude',lng:'longitude',alt:'altitude',nfc:'NFC',estado:'estado',motivo:'motivo',conteudo:'texto',fotos:'fotos',local:'local'};
 function dbToPoint(r,hist){
- return {id:r.id,name:r.nome,local:r.local||'',concelho:r.concelho,freguesia:r.freguesia,lat:r.lat,lng:r.lng,alt:r.alt,nfc:r.nfc||'',state:r.estado,motivo:r.motivo||'',ver:r.versao,updatedAt:Date.parse(r.atualizado_em)||0,hist:hist||[],
+ return {id:r.id,name:r.nome,local:r.local||'',concelho:r.concelho,freguesia:r.freguesia,lat:r.lat,lng:r.lng,alt:r.alt,nfc:r.nfc||'',state:r.estado,pub:!!r.publico,motivo:r.motivo||'',ver:r.versao,updatedAt:Date.parse(r.atualizado_em)||0,hist:hist||[],
   photos:Array.isArray(r.fotos)&&r.fotos.length?r.fotos:['📍'],color:'#e5e7eb',content:r.conteudo&&r.conteudo.pt?r.conteudo:{pt:{title:r.nome,text:''},en:{title:r.nome,text:''}}};
 }
-const pointToDb=p=>({id:p.id,nome:p.name,local:p.local||'',concelho:p.concelho,freguesia:p.freguesia,lat:p.lat,lng:p.lng,alt:p.alt,nfc:p.nfc||null,estado:p.state,motivo:p.motivo||'',conteudo:p.content,fotos:p.photos});
+const pointToDb=p=>({id:p.id,nome:p.name,local:p.local||'',concelho:p.concelho,freguesia:p.freguesia,lat:p.lat,lng:p.lng,alt:p.alt,nfc:p.nfc||null,estado:p.state,publico:!!p.pub,motivo:p.motivo||'',conteudo:p.content,fotos:p.photos});
 const dbToRoute=r=>({id:r.id,type:r.tipo,name:r.nome,year:r.ano||undefined,slug:r.slug||undefined,date:r.data||'',open:!!r.inscricoes_abertas,live:!!r.a_decorrer,ids:r.pontos,nums:r.numeros||undefined,cor:r.cor||undefined,gmUntil:r.mapas_google_ate?Date.parse(r.mapas_google_ate):0});
 const routeToDb=r=>({id:r.id,tipo:r.type,nome:r.name,ano:r.year||null,slug:r.slug||null,data:r.date||null,inscricoes_abertas:!!r.open,a_decorrer:!!r.live,pontos:r.ids,numeros:r.nums||null,cor:r.cor||null,mapas_google_ate:r.gmUntil?new Date(r.gmUntil).toISOString():null});
 
@@ -15769,7 +15771,7 @@ window.addEventListener('load',()=>{try{renderInstall()}catch(e){}});
 try{fetch('versao.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const e=document.getElementById('admVer');if(e&&j&&j.v)e.innerHTML='Versão atual: <b>'+j.v+'</b>'+(j.data?' · '+j.data.split('-').reverse().join('/'):'')+(j.notas&&j.notas[0]?'<br><span style="opacity:.8">Última alteração: '+j.notas[0]+'</span>':'')}).catch(()=>{})}catch(e){}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
  const hadCtl=!!navigator.serviceWorker.controller;
- let shown=false;const APP_V='2.07';
+ let shown=false;const APP_V='2.08';
  const cmpv=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let k=0;k<3;k++){const d=(x[k]||0)-(y[k]||0);if(d)return d}return 0};
  const safe=()=>!(S.session&&S.session.status==='run')&&!document.querySelector('.modal.on,.modal.show,.modal.open')&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
  const hardReload=async()=>{try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));const ks=await caches.keys();await Promise.all(ks.filter(k=>k!=='ori-fotos').map(k=>caches.delete(k)))}catch(e){}location.replace(location.pathname+'?u='+Date.now()+location.hash)};
